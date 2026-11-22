@@ -21,12 +21,19 @@ briefings/
     └── YYYY-MM-DD-<slug>/      # 회차별 웹 브리핑·이미지·자막·대본
 ```
 
-## 자동 발행 및 갱신
+## 제작 및 YouTube 업로드 후 갱신 절차 (`require_youtube = true`)
 
-대용량 오디오(`MP3`)·영상(`MP4`) 원본은 포함하지 않으며, 경량 웹 정적 파일만 관리합니다. `podcast-research-o-matic`에서 새 회차를 제작하거나 아래 명령으로 일괄 동기화할 수 있습니다.
+대용량 오디오(`MP3`)·영상(`MP4`) 원본은 포함하지 않으며, **YouTube 공개가 확인된 회차만** 정적 사이트에 발행해 로컬 검수 중이거나 미업로드된 회차가 먼저 노출되지 않도록 관리합니다.
+
+1. **에피소드 제작:** `podcast-research-o-matic`에서 `./run.sh "주제명"` 또는 `./run.sh gundam "주제명"`을 실행합니다. `MP4`·`thumbnail.png`·`upload.md` 등 로컬 산출물만 생성되며 `briefings` 반영은 자동 보류됩니다.
+2. **YouTube 업로드 및 공개:** 생성된 `outputs/<채널>/<폴더>/upload.md` 내용을 참고해 YouTube Studio에 영상을 올리고 **공개(Public) 상태로** 게시합니다.
+3. **`briefings` 동기화 및 배포:** 아래 두 방법 중 하나로 웹 아카이브를 갱신합니다.
 
 ```bash
 cd ../podcast-research-o-matic
-./run.sh --sync-pages
-./run.sh --from-script outputs/oslab/<폴더> --sync-pages --youtube-id <VIDEO_ID>
+# 방법 1 (권장): 채널의 최신 공개 영상 목록을 조회해 공개 확인된 회차만 일괄 반영 (커밋·푸시 포함)
+./run.sh --sync-pages --fetch-youtube --push-pages
+
+# 방법 2: 업로드 직후 영상 ID를 직접 지정해 해당 회차만 즉시 반영 (예약·일부 공개 선개통 시)
+./run.sh --from-script outputs/oslab/<폴더> --sync-pages --youtube-id <VIDEO_ID_또는_URL> --push-pages
 ```
