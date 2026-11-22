@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>우주세기역사가의 다락방 — 아카이브</title>
+  <link rel="canonical" href="https://electronicnomad.net/briefings/gundam/" />
+  <meta property="og:url" content="https://electronicnomad.net/briefings/gundam/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="우주세기역사가의 다락방" />
+  <meta property="og:title" content="우주세기역사가의 다락방 — 아카이브" />
+  <meta property="og:description" content="기동전사 건담 우주세기(Universal Century) 세계관의 역사·설정·인물·기체 계보 및 애니메이션·소설·외전 작품사" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #0D121A;
+      color: #F4F6FA;
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.6;
+    }
+    .arch-masthead {
+      background: #131B26;
+      color: #F4F6FA;
+      border-bottom: 2px solid #34D387;
+      padding: 16px 24px;
+    }
+    .arch-masthead-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .arch-brand {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      text-decoration: none;
+      color: #F4F6FA;
+      font-weight: 900;
+      font-size: 20px;
+    }
+    .arch-brand small {
+      font-family: 'Roboto Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      opacity: 0.8;
+    }
+    .arch-nav {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .arch-nav a {
+      font-family: 'Roboto Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: #F4F6FA;
+      text-decoration: none;
+    }
+    .arch-wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 34px 24px 72px;
+    }
+    .arch-hero h1 {
+      margin: 0 0 8px;
+      font-size: clamp(26px, 3.6vw, 38px);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+    .arch-hero p {
+      margin: 0 0 10px;
+      color: #9FB0C8;
+      font-size: 15.5px;
+      word-break: keep-all;
+    }
+    .arch-stats {
+      font-family: 'Roboto Mono', monospace;
+      font-size: 12px;
+      color: #9FB0C8;
+      margin-bottom: 22px;
+    }
+    .arch-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #283548;
+    }
+    .arch-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .arch-tab {
+      background: #1E293B;
+      color: #F4F6FA;
+      border: 1px solid #283548;
+      padding: 7px 13px;
+      font-family: 'Noto Sans KR', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .arch-tab.is-active {
+      background: #34D387;
+      color: #131B26;
+      border-color: #34D387;
+    }
+    .arch-search {
+      background: #151D29;
+      color: #F4F6FA;
+      border: 1px solid #283548;
+      padding: 8px 12px;
+      min-width: 240px;
+      font-size: 13.5px;
+    }
+    .arch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 22px;
+    }
+    .arch-card {
+      background: #151D29;
+      border: 1px solid #283548;
+      display: flex;
+      flex-direction: column;
+    }
+    .arch-card[hidden] {
+      display: none;
+    }
+    .arch-thumb-link {
+      position: relative;
+      display: block;
+      aspect-ratio: 16 / 9;
+      background: #141820;
+      overflow: hidden;
+    }
+    .arch-thumb-link img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .arch-thumb-empty {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      color: #8892A0;
+      font-family: 'Roboto Mono', monospace;
+      font-size: 12px;
+    }
+    .arch-theme-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 4px;
+    }
+    .arch-card-body {
+      padding: 16px 18px 18px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+    .arch-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .arch-prog-badge {
+      font-family: 'Roboto Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      letter-spacing: 0.06em;
+    }
+    .arch-mono {
+      font-family: 'Roboto Mono', monospace;
+      font-size: 11.5px;
+      color: #9FB0C8;
+    }
+    .arch-chip {
+      margin-left: auto;
+      font-family: 'Roboto Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border: 1px solid #283548;
+    }
+    .arch-chip.is-yt {
+      color: #0B875B;
+      border-color: #0B875B;
+    }
+    .arch-chip.is-draft {
+      color: #9FB0C8;
+    }
+    .arch-card-title {
+      margin: 0 0 8px;
+      font-size: 17px;
+      font-weight: 900;
+      line-height: 1.38;
+      word-break: keep-all;
+    }
+    .arch-card-title a {
+      color: #F4F6FA;
+      text-decoration: none;
+    }
+    .arch-card-title a:hover {
+      text-decoration: underline;
+    }
+    .arch-card-summary {
+      margin: 0 0 14px;
+      font-size: 13.5px;
+      color: #9FB0C8;
+      word-break: keep-all;
+      flex: 1;
+    }
+    .arch-tags {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .arch-tag {
+      font-family: 'Roboto Mono', monospace;
+      font-size: 11px;
+      background: #1E293B;
+      color: #9FB0C8;
+      padding: 2px 7px;
+    }
+  </style>
+</head>
+<body>
+  <header class="arch-masthead">
+    <div class="arch-masthead-inner">
+      <a class="arch-brand" href="index.html">
+        <span>우주세기역사가의 다락방</span>
+        <small>UNIVERSAL CENTURY HISTORIAN&#x27;S ATTIC</small>
+      </a>
+      <nav class="arch-nav"><a href="https://electronicnomad.net/">HOME</a><a href="../index.html">ALL ARCHIVES</a></nav>
+    </div>
+  </header>
+  <main class="arch-wrap">
+    <section class="arch-hero">
+      <h1>우주세기역사가의 다락방</h1>
+      <p>기동전사 건담 우주세기(Universal Century) 세계관의 역사·설정·인물·기체 계보 및 애니메이션·소설·외전 작품사</p>
+      <div class="arch-stats">총 3편 · YouTube 연동 1편 · 정적 배포 총 용량 2.9 MB (MP3/MP4 0개)</div>
+    </section>
+    
+        <div class="arch-controls">
+          <div class="arch-tabs">
+            <a class="arch-tab" href="../index.html" style="text-decoration:none;">&larr; 전체 아카이브로</a>
+          </div>
+          <input type="search" id="arch-search" class="arch-search" placeholder="제목·태그·키워드 검색..." aria-label="에피소드 검색" />
+        </div>
+        
+    <section class="arch-grid" id="arch-grid">
+      
+            <article class="arch-card" data-prog="gundam" data-search="cyber-newtype이란 무엇인가? 왜 뉴타입을 넘지 못했나 전일 에피소드 &#x27;뉴타입이란 무엇인가?&#x27;의 후속 심화편으로, 뉴타입의 군사적 복제품인 cyber-newtype의 성립 배경과 세대별 진화, 그리고 스펙상 열등하지 않았음에도 결코 천연 뉴타입을 넘지 못한 전술·정신·기술사적 3가지 구조적 이유와 매체별 설정 변천을 집중 분석한다. 우주세기역사가의 다락방 기동전사 건담 우주세기 강화인간 뉴타입 z gundam">
+              <a class="arch-thumb-link" href="2026-11-22-cyber-newtype-limits-analysis/index.html">
+                <img src="2026-11-22-cyber-newtype-limits-analysis/thumbnail.png" alt="Cyber-Newtype이란 무엇인가? 왜 뉴타입을 넘지 못했나" loading="lazy" />
+                <span class="arch-theme-bar" style="background:#0B875B;"></span>
+              </a>
+              <div class="arch-card-body">
+                <div class="arch-meta-row">
+                  <span class="arch-prog-badge" style="background:#0B875B;color:#FFFFFF;">GUNDAM</span>
+                  <span class="arch-mono">2026-11-22 · 06:55</span>
+                  <span class="arch-chip is-draft">ARTICLE READY</span>
+                </div>
+                <h2 class="arch-card-title"><a href="2026-11-22-cyber-newtype-limits-analysis/index.html">Cyber-Newtype이란 무엇인가? 왜 뉴타입을 넘지 못했나</a></h2>
+                <p class="arch-card-summary">전일 에피소드 &#x27;뉴타입이란 무엇인가?&#x27;의 후속 심화편으로, 뉴타입의 군사적 복제품인 Cyber-Newtype의 성립 배경과 세대별 진화, 그리고 스펙상 열등하지 않았음에도 결코 천연 뉴타입을 넘지 못한 전술·정신·기술사적 3가지 구조적 이유와 매체별 설정 변천을 집중 분석한다.</p>
+                <div class="arch-tags"><span class="arch-tag">#기동전사 건담</span><span class="arch-tag">#우주세기</span><span class="arch-tag">#강화인간</span><span class="arch-tag">#뉴타입</span></div>
+              </div>
+            </article>
+            
+            <article class="arch-card" data-prog="gundam" data-search="뉴타입이란 무엇인가? 우주세기 인물 4분류와 47년 설정 변천 집중 분석 우주세기 건담의 핵심 개념인 &#x27;뉴타입&#x27;이 지온 줌 다이쿤의 상호 이해 사상에서 출발해 플래너건 기관의 사이코뮤 병기화로 변질된 과정, 그리고 &#x27;에스퍼가 싫어서 만든 조어&#x27;라는 토미노 요시유키 감독의 현실 제작 비화를 짚는다. 이어 자연발생 뉴타입·편린 묘사 인물·강화인간 및 클론·올드타입 4분류로 &#x27;누가 뉴타입이었나&#x27;를 공식 설정과 1차 사료 기준으로 검증하고, 샤아 아즈나블 저능력설의 진실과 the origin·uc/nt·gquuuuuux·킬케의 마녀까지 이어지는 시대별 재해석, 카미유 비단 최강설의 근거를 종합 분석한다. 우주세기역사가의 다락방 기동전사 건담 뉴타입 우주세기 u.c. 토미노 요시유키">
+              <a class="arch-thumb-link" href="2026-11-21-what-is-newtype-and-who/index.html">
+                <img src="2026-11-21-what-is-newtype-and-who/thumbnail.png" alt="뉴타입이란 무엇인가? 우주세기 인물 4분류와 47년 설정 변천 집중 분석" loading="lazy" />
+                <span class="arch-theme-bar" style="background:#0B875B;"></span>
+              </a>
+              <div class="arch-card-body">
+                <div class="arch-meta-row">
+                  <span class="arch-prog-badge" style="background:#0B875B;color:#FFFFFF;">GUNDAM</span>
+                  <span class="arch-mono">2026-11-21 · 06:58</span>
+                  <span class="arch-chip is-draft">ARTICLE READY</span>
+                </div>
+                <h2 class="arch-card-title"><a href="2026-11-21-what-is-newtype-and-who/index.html">뉴타입이란 무엇인가? 우주세기 인물 4분류와 47년 설정 변천 집중 분석</a></h2>
+                <p class="arch-card-summary">우주세기 건담의 핵심 개념인 &#x27;뉴타입&#x27;이 지온 줌 다이쿤의 상호 이해 사상에서 출발해 플래너건 기관의 사이코뮤 병기화로 변질된 과정, 그리고 &#x27;에스퍼가 싫어서 만든 조어&#x27;라는 토미노 요시유키 감독의 현실 제작 비화를 짚는다. 이어 자연발생 뉴타입·편린 묘사 인물·강화인간 및 클론·올드타입 4분류로 &#x27;누가 뉴타입이었나&#x27;를 공식 설정과 1차 사료 기준으로 검증하고, 샤아 아즈나블 저능력설의 진실과 THE ORIGIN·UC/NT·GQuuuuuuX·킬케의 마녀까지 이어지는 시대별 재해석, 카미유 비단 최강설의 근거를 종합 분석한다.</p>
+                <div class="arch-tags"><span class="arch-tag">#기동전사 건담</span><span class="arch-tag">#뉴타입</span><span class="arch-tag">#우주세기</span><span class="arch-tag">#U.C.</span></div>
+              </div>
+            </article>
+            
+            <article class="arch-card" data-prog="gundam" data-search="스페이스 콜로니 공학 심층 분석: 제럴드 오닐의 현실 물리학 고증과 u.c. 설정의 결정적 차이 18m 거대 ms의 전투 무대를 확보하기 위해 제럴드 오닐 박사의 &#x27;아일랜드 3호&#x27; 구상을 도입한 우주세기 스페이스 콜로니의 탄생 배경부터, 단일 원통 묘사로 인한 자이로 세차운동 문제, l1~l5 라그랑주점 역학에 기반한 개방형 대 밀폐형 콜로니의 구조 비교, 그리고 작품별 인구 설정 변화와 콜로니 낙하의 궤도역학적 충격까지 현실 우주공학과 건담 설정의 차이를 심층 분석합니다. 우주세기역사가의 다락방 기동전사 건담 우주세기 스페이스 콜로니 제럴드 오닐 오닐 실린더">
+              <a class="arch-thumb-link" href="2026-11-21-space-colony-physics-and-settings/index.html">
+                <img src="2026-11-21-space-colony-physics-and-settings/thumbnail.png" alt="스페이스 콜로니 공학 심층 분석: 제럴드 오닐의 현실 물리학 고증과 U.C. 설정의 결정적 차이" loading="lazy" />
+                <span class="arch-theme-bar" style="background:#0B875B;"></span>
+              </a>
+              <div class="arch-card-body">
+                <div class="arch-meta-row">
+                  <span class="arch-prog-badge" style="background:#0B875B;color:#FFFFFF;">GUNDAM</span>
+                  <span class="arch-mono">2026-11-21 · 09:08</span>
+                  <span class="arch-chip is-yt">YOUTUBE LINKED</span>
+                </div>
+                <h2 class="arch-card-title"><a href="2026-11-21-space-colony-physics-and-settings/index.html">스페이스 콜로니 공학 심층 분석: 제럴드 오닐의 현실 물리학 고증과 U.C. 설정의 결정적 차이</a></h2>
+                <p class="arch-card-summary">18m 거대 MS의 전투 무대를 확보하기 위해 제럴드 오닐 박사의 &#x27;아일랜드 3호&#x27; 구상을 도입한 우주세기 스페이스 콜로니의 탄생 배경부터, 단일 원통 묘사로 인한 자이로 세차운동 문제, L1~L5 라그랑주점 역학에 기반한 개방형 대 밀폐형 콜로니의 구조 비교, 그리고 작품별 인구 설정 변화와 콜로니 낙하의 궤도역학적 충격까지 현실 우주공학과 건담 설정의 차이를 심층 분석합니다.</p>
+                <div class="arch-tags"><span class="arch-tag">#기동전사 건담</span><span class="arch-tag">#우주세기</span><span class="arch-tag">#스페이스 콜로니</span><span class="arch-tag">#제럴드 오닐</span></div>
+              </div>
+            </article>
+            
+    </section>
+  </main>
+  <script>
+    (function () {
+      var currentProg = 'all';
+      var tabs = Array.prototype.slice.call(document.querySelectorAll('.arch-tab[data-filter]'));
+      var searchInput = document.getElementById('arch-search');
+      var cards = Array.prototype.slice.call(document.querySelectorAll('.arch-card'));
+
+      function applyFilter() {
+        var q = (searchInput ? searchInput.value : '').trim().toLowerCase();
+        for (var i = 0; i < cards.length; i++) {
+          var c = cards[i];
+          var progOk = (currentProg === 'all') || (c.getAttribute('data-prog') === currentProg);
+          var text = c.getAttribute('data-search') || '';
+          var queryOk = !q || text.indexOf(q) !== -1;
+          c.hidden = !(progOk && queryOk);
+        }
+      }
+
+      tabs.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          currentProg = btn.getAttribute('data-filter') || 'all';
+          tabs.forEach(function (t) { t.classList.toggle('is-active', t === btn); });
+          applyFilter();
+        });
+      });
+      if (searchInput) {
+        searchInput.addEventListener('input', applyFilter);
+      }
+    })();
+  </script>
+</body>
+</html>

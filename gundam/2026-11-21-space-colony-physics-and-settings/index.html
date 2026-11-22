@@ -1,0 +1,2416 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme-color="green">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>스페이스 콜로니 공학 심층 분석: 제럴드 오닐의 현실 물리학 고증과 U.C. 설정의 결정적 차이 — 우주세기역사가의 다락방</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Noto+Sans+KR:wght@500;700;900&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="canonical" href="https://electronicnomad.net/briefings/gundam/2026-11-21-space-colony-physics-and-settings/" />
+  <meta property="og:url" content="https://electronicnomad.net/briefings/gundam/2026-11-21-space-colony-physics-and-settings/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="우주세기역사가의 다락방 (Universal Century Historian&#x27;s Attic)" />
+  <meta property="og:title" content="스페이스 콜로니 공학 심층 분석: 제럴드 오닐의 현실 물리학 고증과 U.C. 설정의 결정적 차이" />
+  <meta property="og:description" content="18m 거대 MS의 전투 무대를 확보하기 위해 제럴드 오닐 박사의 &#x27;아일랜드 3호&#x27; 구상을 도입한 우주세기 스페이스 콜로니의 탄생 배경부터, 단일 원통 묘사로 인한 자이로 세차운동 문제, L1~L5 라그랑주점 역학에 기반한 개방형 대 밀폐형 콜로니의 구조 비교, 그리고 작품별 인구 설정 변화와 콜로니 낙하의 궤도역학적 충격까지 현실 우주공학과 건담 설정의 차이를 심층 분석합니다." />
+  <meta property="og:image" content="https://electronicnomad.net/briefings/gundam/2026-11-21-space-colony-physics-and-settings/thumbnail.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <style>
+    :root {
+      --vox-accent: #3EF09A;
+      --vox-on-accent: #131313;
+      --vox-marker: #86F7C0;
+      --vox-pale: #E5FBF0;
+      --vox-pale-soft: rgba(229, 251, 240, 0.62);
+      --vox-chart-primary: #0B7A53;
+      --vox-chart-area: rgba(11, 122, 83, 0.10);
+      --vox-yellow: #3EF09A;
+      --vox-yellow-pale: #E5FBF0;
+      --vox-ink: #131313;
+      --vox-muted: #4A4A4A;
+      --vox-subtle: #636363;
+      --vox-bg: #FFFFFF;
+      --vox-callout: #FBFBFB;
+      --vox-paper-tint: #F6F4EE;
+      --vox-hairline: #E9E9E9;
+      --vox-cobalt: #1D5BFF;
+      --vox-emerald: #0B875B;
+      --vox-coral: #EE0033;
+      --font-sans: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-serif: 'Nanum Myeongjo', Georgia, 'Times New Roman', serif;
+      --font-mono: 'Roboto Mono', 'Noto Sans Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--vox-bg);
+      color: var(--vox-ink);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-serif);
+      color: var(--vox-ink);
+      background: var(--vox-bg);
+      line-height: 1.75;
+    }
+
+    /* Top Vox.com Signature Accent Masthead */
+    .vox-masthead {
+      background: var(--vox-yellow);
+      border-bottom: 1px solid var(--vox-ink);
+      padding: 14px 24px;
+    }
+
+    .vox-masthead-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .vox-brand {
+      display: flex;
+      align-items: baseline;
+      gap: 6px 12px;
+      flex-wrap: wrap;
+      text-decoration: none;
+      color: var(--vox-ink);
+      word-break: keep-all;
+    }
+
+    .vox-brand-ko {
+      font-family: var(--font-sans);
+      font-weight: 900;
+      font-size: 19px;
+      letter-spacing: -0.02em;
+    }
+
+    .vox-brand-en {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--vox-ink);
+      opacity: 0.78;
+    }
+
+    .vox-nav {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .vox-nav a {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--vox-ink);
+      text-decoration: none;
+      padding-bottom: 2px;
+      border-bottom: 1px solid transparent;
+    }
+
+    .vox-nav a:hover {
+      border-bottom-color: var(--vox-ink);
+    }
+
+    /* Sticky 54px Accent Context Bar on Scroll (Live Vox.com Pattern) */
+    .vox-sticky-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 54px;
+      background: var(--vox-yellow);
+      border-bottom: 1px solid var(--vox-ink);
+      z-index: 200;
+      transform: translateY(-105%);
+      transition: transform 0.2s ease;
+      display: flex;
+      align-items: center;
+    }
+
+    .vox-sticky-bar.is-visible {
+      transform: translateY(0);
+    }
+
+    .vox-sticky-inner {
+      max-width: 1080px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .vox-sticky-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .vox-sticky-part {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      background: var(--vox-ink);
+      color: var(--vox-yellow);
+      padding: 3px 8px;
+      white-space: nowrap;
+    }
+
+    .vox-sticky-title {
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--vox-ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .vox-sticky-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .vox-sticky-play {
+      background: var(--vox-ink);
+      color: var(--vox-yellow);
+      border: none;
+      padding: 6px 12px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .vox-sticky-progress {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 3px;
+      width: 0%;
+      background: var(--vox-ink);
+    }
+
+    /* Vox Signature Link Treatment (Zero Radius, Inset Highlighter Hover) */
+    .vox-link {
+      color: var(--vox-ink);
+      text-decoration: none;
+      box-shadow: inset 0 -1px 0 0 var(--vox-ink);
+      transition: box-shadow 0.14s ease;
+    }
+
+    .vox-link:hover {
+      box-shadow: inset 0 -9px 0 0 var(--vox-marker);
+    }
+
+    /* Dotted Baseline Utility (4px Repeat Pitch) */
+    .vox-dotted-baseline {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='2' viewBox='0 0 4 2'%3E%3Ccircle cx='1' cy='1' r='0.85' fill='%23131313'/%3E%3C/svg%3E");
+      background-repeat: repeat-x;
+      background-position: 0 1.06em;
+      background-size: 4px 2px;
+      padding-bottom: 3px;
+    }
+
+    /* Feature Hero Header */
+    .vox-hero {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 52px 24px 32px;
+      border-bottom: 1px dotted var(--vox-ink);
+    }
+
+    .vox-rubric-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .vox-badge-yellow {
+      background: var(--vox-yellow);
+      color: var(--vox-ink);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 4px 9px;
+    }
+
+    .vox-kicker-mono {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--vox-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vox-kicker-unit {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--vox-subtle);
+      border-left: 1px solid var(--vox-hairline);
+      padding-left: 10px;
+    }
+
+    .vox-hero-h1 {
+      font-family: var(--font-sans);
+      font-weight: 900;
+      font-size: clamp(32px, 4.4vw, 48px);
+      line-height: 1.16;
+      letter-spacing: -0.025em;
+      margin: 0 0 20px;
+      word-break: keep-all;
+    }
+
+    .vox-hero-dek {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: clamp(18px, 2.1vw, 22px);
+      line-height: 1.55;
+      color: var(--vox-muted);
+      margin: 0 0 26px;
+      word-break: keep-all;
+    }
+
+    .vox-byline-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-top: 16px;
+      border-top: 1px solid var(--vox-hairline);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--vox-subtle);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vox-tags-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .vox-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--vox-muted);
+      background: var(--vox-paper-tint);
+      padding: 3px 8px;
+    }
+
+    .vox-asset-links {
+      margin-top: 12px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--vox-subtle);
+    }
+
+    /* Inline Podcast Audio Player (Zero Drop-Shadow, 1px Hairline + 12px Yellow Top Bar) */
+    .vox-audio-card {
+      max-width: 860px;
+      margin: 28px auto 8px;
+      padding: 0 24px;
+    }
+
+    .vox-player-main {
+      background: var(--vox-callout);
+      border-top: 12px solid var(--vox-yellow);
+      border-left: 1px solid var(--vox-hairline);
+      border-right: 1px solid var(--vox-hairline);
+      border-bottom: 1px solid var(--vox-hairline);
+      padding: 20px 22px;
+      display: flex;
+      align-items: flex-start;
+      gap: 18px;
+    }
+
+    .vox-play-btn {
+      width: 54px;
+      height: 54px;
+      background: var(--vox-yellow);
+      border: 1.5px solid var(--vox-ink);
+      color: var(--vox-ink);
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .vox-play-btn:hover {
+      background: var(--vox-ink);
+      color: var(--vox-yellow);
+    }
+
+    .vox-player-TrackCol {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .vox-player-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .vox-player-controls-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .vox-player-ctrl-btn {
+      background: #FFFFFF;
+      border: 1px solid var(--vox-hairline);
+      color: var(--vox-ink);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      cursor: pointer;
+    }
+
+    .vox-player-ctrl-btn.is-active {
+      background: var(--vox-yellow-pale);
+      border-color: var(--vox-ink);
+    }
+
+    .vox-time-mono {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--vox-ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vox-scrubber {
+      position: relative;
+      height: 10px;
+      background: #E5E2DA;
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
+
+    .vox-scrubber-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      background: var(--vox-ink);
+    }
+
+    .vox-scrubber-tick {
+      position: absolute;
+      top: -2px;
+      bottom: -2px;
+      width: 2px;
+      background: var(--vox-bg);
+      border-right: 1px solid var(--vox-ink);
+      z-index: 2;
+    }
+
+    .vox-chapter-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .vox-chapter-chip {
+      background: #FFFFFF;
+      border: 1px solid var(--vox-hairline);
+      padding: 4px 9px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--vox-ink);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .vox-chapter-chip:hover {
+      background: var(--vox-yellow-pale);
+      border-color: var(--vox-ink);
+    }
+
+    .vox-chip-time {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--vox-subtle);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vox-video-drawer {
+      border-left: 1px solid var(--vox-hairline);
+      border-right: 1px solid var(--vox-hairline);
+      border-bottom: 1px solid var(--vox-hairline);
+      background: #0F1011;
+      padding: 16px;
+    }
+
+    .vox-video-drawer video {
+      width: 100%;
+      max-height: 480px;
+      display: block;
+    }
+
+    /* Main Article Stream */
+    .vox-main {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 24px 24px 88px;
+    }
+
+    .vox-article-section {
+      margin-top: 44px;
+    }
+
+    .vox-sec-header {
+      max-width: 720px;
+      margin: 0 auto 28px;
+      padding-top: 28px;
+      border-top: 1px dotted var(--vox-ink);
+    }
+
+    .vox-sec-kicker-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .vox-brick-inline {
+      display: inline-block;
+      width: 36px;
+      height: 8px;
+      background: var(--vox-yellow);
+    }
+
+    .vox-brick-70 {
+      display: block;
+      width: 70px;
+      height: 14px;
+      background: var(--vox-yellow);
+      margin-bottom: 10px;
+    }
+
+    .vox-sec-time-mono {
+      margin-left: auto;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--vox-subtle);
+    }
+
+    .vox-sec-title {
+      font-family: var(--font-sans);
+      font-weight: 900;
+      font-size: clamp(24px, 3.1vw, 34px);
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+      margin: 0 0 10px;
+      word-break: keep-all;
+    }
+
+    .vox-sec-dek {
+      font-family: var(--font-serif);
+      font-size: 17.5px;
+      line-height: 1.5;
+      color: var(--vox-muted);
+      margin: 0;
+      word-break: keep-all;
+    }
+
+    /* Section Key Takeaways Box */
+    .vox-section-brief {
+      max-width: 660px;
+      margin: 0 auto 30px;
+      background: var(--vox-callout);
+      border-top: 6px solid var(--vox-yellow);
+      border-left: 1px solid var(--vox-hairline);
+      border-right: 1px solid var(--vox-hairline);
+      border-bottom: 1px solid var(--vox-hairline);
+      padding: 18px 22px;
+    }
+
+    .vox-brief-list {
+      list-style: none;
+      padding: 0;
+      margin: 12px 0 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .vox-brief-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.45;
+      color: var(--vox-ink);
+      word-break: keep-all;
+    }
+
+    .vox-step-circle {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--vox-yellow);
+      color: var(--vox-ink);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    /* Paragraph Subheads & Body Prose (640px Measure + Timestamp Gutter) */
+    .vox-para-subhead {
+      max-width: 640px;
+      margin: 34px auto 10px;
+    }
+
+    .vox-subhead-kicker {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--vox-subtle);
+      margin-bottom: 4px;
+    }
+
+    .vox-para-h3 {
+      font-family: var(--font-sans);
+      font-weight: 900;
+      font-size: 21px;
+      line-height: 1.28;
+      margin: 0;
+      color: var(--vox-ink);
+      word-break: keep-all;
+    }
+
+    .vox-para-block {
+      max-width: 720px;
+      margin: 0 auto 22px;
+      display: grid;
+      grid-template-columns: 64px minmax(0, 640px);
+      gap: 16px;
+      align-items: baseline;
+      padding: 6px 8px;
+      border-left: 3px solid transparent;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .vox-para-block.is-playing {
+      background: var(--vox-pale-soft);
+      border-left-color: var(--vox-accent);
+    }
+
+    .vox-para-gutter {
+      text-align: right;
+    }
+
+    .vox-para-time,
+    .vox-para-time-static {
+      background: transparent;
+      border: none;
+      padding: 2px 4px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--vox-subtle);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vox-para-time {
+      cursor: pointer;
+    }
+
+    .vox-para-time:hover {
+      background: var(--vox-yellow);
+      color: var(--vox-ink);
+    }
+
+    .vox-prose {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 19px;
+      line-height: 1.82;
+      letter-spacing: -0.005em;
+      color: var(--vox-ink);
+      word-break: keep-all;
+    }
+
+    .vox-prose.has-dropcap::first-letter {
+      float: left;
+      font-family: var(--font-sans);
+      font-weight: 900;
+      font-size: 54px;
+      line-height: 0.92;
+      padding: 4px 10px 0 0;
+      color: var(--vox-ink);
+    }
+
+    /* Shared Inline Visual Figure Frame */
+    .vox-figure {
+      margin: 34px auto 38px;
+      background: var(--vox-callout);
+      border-left: 1px solid var(--vox-hairline);
+      border-right: 1px solid var(--vox-hairline);
+      border-bottom: 1px solid var(--vox-hairline);
+      padding: 26px 28px;
+    }
+
+    .vox-box-head-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .vox-kicker-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .vox-seek-chip {
+      background: #FFFFFF;
+      border: 1px solid var(--vox-hairline);
+      padding: 3px 9px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--vox-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vox-seek-chip:hover {
+      background: var(--vox-yellow);
+      border-color: var(--vox-ink);
+      color: var(--vox-ink);
+    }
+
+    .vox-seek-icon {
+      font-size: 9px;
+    }
+
+    .vox-fig-title {
+      font-family: var(--font-sans);
+      font-weight: 900;
+      font-size: clamp(20px, 2.4vw, 26px);
+      line-height: 1.22;
+      letter-spacing: -0.02em;
+      margin: 0 0 6px;
+      color: var(--vox-ink);
+      word-break: keep-all;
+    }
+
+    .vox-fig-dek {
+      font-family: var(--font-serif);
+      font-size: 15.5px;
+      line-height: 1.48;
+      color: var(--vox-muted);
+      margin: 0 0 20px;
+      word-break: keep-all;
+    }
+
+    .vox-fig-source {
+      margin-top: 18px;
+      padding-top: 10px;
+      border-top: 1px solid var(--vox-hairline);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.4;
+      color: var(--vox-subtle);
+    }
+
+    /* 1. Concept Card (12px Accent Top Bar) */
+    .vox-concept-box {
+      max-width: 720px;
+      border-top: 12px solid var(--vox-yellow);
+    }
+
+    .vox-concept-term {
+      font-family: var(--font-sans);
+      font-weight: 900;
+      font-size: 27px;
+      line-height: 1.2;
+      margin: 4px 0 14px;
+    }
+
+    .vox-concept-def {
+      font-family: var(--font-serif);
+      font-size: 17px;
+      line-height: 1.68;
+      color: var(--vox-ink);
+      margin: 0 0 16px;
+      word-break: keep-all;
+    }
+
+    .vox-concept-points {
+      list-style: none;
+      padding: 14px 0 0;
+      margin: 0;
+      border-top: 1px dotted var(--vox-ink);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .vox-concept-points li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.45;
+      word-break: keep-all;
+    }
+
+    /* 1b. Archival Hardware Photo Card (12px Accent Top Bar + 2-Column Matte Frame) */
+    .vox-hardware-figure {
+      border-top: 12px solid var(--vox-yellow);
+    }
+
+    .vox-hardware-grid {
+      display: grid;
+      grid-template-columns: 1.06fr 0.94fr;
+      gap: 24px;
+      align-items: center;
+      margin-top: 8px;
+    }
+
+    .vox-hardware-frame {
+      background: #161614;
+      border: 2px solid var(--vox-ink);
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 220px;
+    }
+
+    .vox-hardware-frame img {
+      width: 100%;
+      max-height: 320px;
+      height: auto;
+      object-fit: contain;
+      display: block;
+    }
+
+    .vox-hardware-meta {
+      min-width: 0;
+    }
+
+    /* 2. Horizontal Bar & Line Chart Figures (8px Accent Top Bar) */
+    .vox-chart-figure {
+      border-top: 8px solid var(--vox-yellow);
+    }
+
+    .vox-hbar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .vox-hbar-row {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      gap: 16px;
+      align-items: center;
+      padding-bottom: 12px;
+      border-bottom: 1px dotted #D5D2C8;
+    }
+
+    .vox-hbar-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .vox-hbar-label {
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--vox-muted);
+      text-align: right;
+      line-height: 1.3;
+      word-break: keep-all;
+    }
+
+    .vox-hbar-row.is-highlight .vox-hbar-label {
+      font-weight: 900;
+      color: var(--vox-ink);
+    }
+
+    .vox-hbar-track {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-left: 2px solid var(--vox-ink);
+      min-height: 36px;
+    }
+
+    .vox-hbar-fill {
+      height: 28px;
+      background: #78746C;
+      min-width: 6px;
+    }
+
+    .vox-hbar-fill.is-highlight {
+      background: var(--vox-chart-primary);
+      border-right: 5px solid var(--vox-accent);
+    }
+
+    .vox-hbar-val {
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--vox-ink);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vox-hbar-val.is-highlight {
+      background: var(--vox-yellow);
+      padding: 2px 8px;
+    }
+
+    .vox-svg-wrap {
+      width: 100%;
+      margin-top: 10px;
+      background: #FFFFFF;
+      border: 1px solid var(--vox-hairline);
+      padding: 8px;
+    }
+
+    .vox-svg-wrap svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* 3. Split Compare Zebra Table (6px Accent Top Bar + Pale Highlight Column) */
+    .vox-table-figure {
+      border-top: 6px solid var(--vox-yellow);
+    }
+
+    .vox-table-scroll {
+      overflow-x: auto;
+      margin-top: 16px;
+    }
+
+    .vox-compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #FFFFFF;
+      border: 1px solid var(--vox-hairline);
+    }
+
+    .vox-compare-table th,
+    .vox-compare-table td {
+      padding: 13px 16px;
+      text-align: left;
+      vertical-align: middle;
+      word-break: keep-all;
+    }
+
+    .vox-compare-table thead tr {
+      border-bottom: 2px solid var(--vox-ink);
+      background: #F5F3EE;
+    }
+
+    .vox-th-dim {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--vox-subtle);
+      border-right: 1px dotted var(--vox-ink);
+      width: 22%;
+    }
+
+    .vox-th-left {
+      font-family: var(--font-sans);
+      font-size: 15.5px;
+      font-weight: 900;
+      color: var(--vox-muted);
+      border-right: 1px dotted var(--vox-ink);
+      width: 39%;
+    }
+
+    .vox-th-right {
+      font-family: var(--font-sans);
+      font-size: 15.5px;
+      font-weight: 900;
+      color: var(--vox-ink);
+      background: var(--vox-yellow-pale);
+      width: 39%;
+    }
+
+    .vox-sq-yellow {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      background: var(--vox-yellow);
+      border: 1.5px solid var(--vox-ink);
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+
+    .vox-compare-table tbody tr {
+      border-bottom: 1px solid var(--vox-hairline);
+    }
+
+    .vox-compare-table tbody tr:nth-child(even) {
+      background: #FAF8F3;
+    }
+
+    .vox-td-dim {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--vox-muted);
+      border-right: 1px dotted var(--vox-ink);
+    }
+
+    .vox-td-left {
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      font-weight: 500;
+      color: var(--vox-muted);
+      border-right: 1px dotted var(--vox-ink);
+      line-height: 1.45;
+    }
+
+    .vox-td-right {
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--vox-ink);
+      background: var(--vox-pale-soft);
+      line-height: 1.45;
+    }
+
+    .vox-compare-table tbody tr:nth-child(even) .vox-td-right {
+      background: var(--vox-yellow-pale);
+    }
+
+    /* 4. Flow Diagram Cards */
+    .vox-flow-figure {
+      border-top: 6px solid var(--vox-ink);
+    }
+
+    .vox-flow-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .vox-flow-card {
+      background: #FFFFFF;
+      border-top: 3px solid var(--vox-ink);
+      border-left: 1px solid var(--vox-hairline);
+      border-right: 1px solid var(--vox-hairline);
+      border-bottom: 1px solid var(--vox-hairline);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .vox-flow-card.is-final {
+      background: var(--vox-yellow-pale);
+      border-top: 6px solid var(--vox-yellow);
+    }
+
+    .vox-flow-step-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .vox-flow-title {
+      font-family: var(--font-sans);
+      font-size: 16px;
+      font-weight: 900;
+      line-height: 1.3;
+      color: var(--vox-ink);
+      word-break: keep-all;
+    }
+
+    .vox-flow-sub {
+      margin: 4px 0 0;
+      padding-top: 8px;
+      border-top: 1px dotted #D5D2C8;
+      font-family: var(--font-serif);
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--vox-muted);
+      word-break: keep-all;
+    }
+
+    .vox-flow-takeaway {
+      margin: 16px 0 0;
+      border-left: 4px solid var(--vox-yellow);
+      padding-left: 14px;
+      font-family: var(--font-serif);
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--vox-ink);
+    }
+
+    /* 5. Stat Callout */
+    .vox-stat-figure {
+      max-width: 680px;
+      border-top: 1px solid var(--vox-hairline);
+    }
+
+    .vox-stat-number {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: clamp(40px, 6vw, 62px);
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      margin: 6px 0 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vox-stat-number span {
+      box-shadow: inset 0 -12px 0 0 var(--vox-marker);
+      padding: 0 4px;
+    }
+
+    .vox-stat-headline {
+      font-family: var(--font-sans);
+      font-size: 21px;
+      font-weight: 900;
+      line-height: 1.3;
+      margin: 0 0 6px;
+      word-break: keep-all;
+    }
+
+    .vox-stat-label {
+      font-family: var(--font-serif);
+      font-size: 15.5px;
+      color: var(--vox-muted);
+      margin: 0;
+    }
+
+    /* 6. Pull Quote / Article Highlight */
+    .vox-pullquote {
+      max-width: 680px;
+      border-top: 1px solid var(--vox-hairline);
+    }
+
+    .vox-pullquote blockquote {
+      margin: 8px 0 0;
+      font-family: var(--font-serif);
+      font-size: 19px;
+      line-height: 1.72;
+      color: var(--vox-ink);
+      word-break: keep-all;
+    }
+
+    .vox-highlight {
+      background: transparent;
+      color: var(--vox-ink);
+      font-weight: 700;
+      box-shadow: inset 0 -10px 0 0 var(--vox-marker);
+      padding: 0 2px;
+    }
+
+    /* 7. Summary Checklist (The Bottom Line) */
+    .vox-bottomline {
+      max-width: 720px;
+      border-top: 12px solid var(--vox-yellow);
+    }
+
+    .vox-check-list {
+      list-style: none;
+      padding: 0;
+      margin: 18px 0 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .vox-check-item {
+      background: #FFFFFF;
+      border: 1px solid var(--vox-hairline);
+      border-left-width: 5px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .vox-check-item.is-proven {
+      border-left-color: var(--vox-emerald);
+    }
+
+    .vox-check-item.is-key {
+      border-left-color: var(--vox-yellow);
+    }
+
+    .vox-check-item.is-caution {
+      border-left-color: var(--vox-coral);
+    }
+
+    .vox-check-icon {
+      width: 24px;
+      height: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      background: var(--vox-paper-tint);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .vox-check-item.is-key .vox-check-icon {
+      background: var(--vox-yellow);
+    }
+
+    .vox-check-text {
+      font-family: var(--font-sans);
+      font-size: 15.5px;
+      font-weight: 700;
+      line-height: 1.45;
+      color: var(--vox-ink);
+      margin-top: 2px;
+      word-break: keep-all;
+    }
+
+    /* References & Footer */
+    .vox-references {
+      max-width: 720px;
+      margin: 64px auto 0;
+      padding-top: 28px;
+      border-top: 2px solid var(--vox-ink);
+    }
+
+    .vox-ref-heading {
+      font-family: var(--font-sans);
+      font-size: 20px;
+      font-weight: 900;
+      margin: 6px 0 16px;
+    }
+
+    .vox-ref-list {
+      margin: 0;
+      padding-left: 22px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.75;
+      color: var(--vox-muted);
+    }
+
+    .vox-footer {
+      border-top: 1px solid var(--vox-hairline);
+      background: var(--vox-paper-tint);
+      padding: 28px 24px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--vox-subtle);
+    }
+
+    .vox-footer-inner {
+      max-width: 860px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    @media (max-width: 720px) {
+      .vox-para-block {
+        grid-template-columns: 1fr;
+        gap: 4px;
+      }
+      .vox-para-gutter {
+        text-align: left;
+      }
+      .vox-hbar-row {
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+      .vox-hbar-label {
+        text-align: left;
+      }
+      .vox-player-main {
+        flex-direction: column;
+      }
+      .vox-hardware-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+      }
+    }
+
+    .vox-yt-card {
+      max-width: 860px;
+      margin: 28px auto 8px;
+      padding: 0 24px;
+    }
+
+    .vox-yt-shell {
+      background: var(--vox-callout);
+      border-top: 12px solid var(--vox-yellow);
+      border-left: 1px solid var(--vox-hairline);
+      border-right: 1px solid var(--vox-hairline);
+      border-bottom: 1px solid var(--vox-hairline);
+      padding: 18px 22px 20px;
+    }
+
+    .vox-yt-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .vox-yt-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #111317;
+      border: 1px solid var(--vox-ink);
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .vox-yt-stage[hidden] {
+      display: none;
+    }
+
+    .vox-yt-stage iframe,
+    .vox-yt-stage #vox-yt-player {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .vox-yt-poster {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: block;
+      text-decoration: none;
+      color: #FFFFFF;
+      z-index: 2;
+    }
+
+    .vox-yt-poster[hidden] {
+      display: none;
+    }
+
+    .vox-yt-poster img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: brightness(0.86);
+    }
+
+    .vox-yt-poster-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: rgba(17, 19, 23, 0.42);
+      text-align: center;
+      padding: 18px;
+    }
+
+    .vox-yt-poster-cta {
+      background: var(--vox-yellow);
+      color: var(--vox-ink);
+      border: 1.5px solid var(--vox-ink);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 9px 18px;
+      letter-spacing: 0.04em;
+    }
+
+    .vox-yt-poster-note {
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, 0.92);
+      background: rgba(17, 19, 23, 0.72);
+      padding: 4px 10px;
+    }
+
+    .vox-yt-pending {
+      max-width: 860px;
+      margin: 24px auto 6px;
+      padding: 0 24px;
+    }
+
+    .vox-yt-pending-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      background: var(--vox-callout);
+      border-top: 6px solid var(--vox-yellow);
+      border-left: 1px solid var(--vox-hairline);
+      border-right: 1px solid var(--vox-hairline);
+      border-bottom: 1px solid var(--vox-hairline);
+      padding: 14px 20px;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      color: var(--vox-muted);
+    }
+
+  </style>
+</head>
+<body>
+  <header class="vox-masthead">
+    <div class="vox-masthead-inner">
+      <a href="../index.html" class="vox-brand">
+        <span class="vox-brand-ko">우주세기역사가의 다락방</span>
+        <span class="vox-brand-en">UNIVERSAL CENTURY HISTORIAN&#x27;S ATTIC</span>
+      </a>
+      <nav class="vox-nav" aria-label="아티클 섹션 이동">
+        <a href="../index.html">CHANNEL</a><a href="../../index.html">ALL ARCHIVES</a><a href="#sec-1">PROLOGUE</a><a href="#sec-2">PART 01</a><a href="#sec-3">PART 02</a><a href="#sec-4">PART 03</a><a href="#sec-5">BOTTOM LINE</a>
+      </nav>
+    </div>
+  </header>
+
+  <div id="vox-sticky-bar" class="vox-sticky-bar" aria-hidden="true">
+    <div class="vox-sticky-inner">
+      <div class="vox-sticky-left">
+        <span id="vox-sticky-part" class="vox-sticky-part">PROLOGUE</span>
+        <span class="vox-sticky-title">스페이스 콜로니 공학 심층 분석: 제럴드 오닐의 현실 물리학 고증과 U.C. 설정의 결정적 차이</span>
+      </div>
+      <div class="vox-sticky-right"><button type="button" id="vox-sticky-yt-play" class="vox-sticky-play">&#9654; WATCH</button></div>
+    </div>
+    <div id="vox-sticky-progress" class="vox-sticky-progress"></div>
+  </div>
+
+  <header id="vox-hero" class="vox-hero">
+    <div class="vox-rubric-row">
+      <span class="vox-badge-yellow">EXPLANATORY BRIEFING</span>
+      <span class="vox-kicker-mono">스페이스 코로니의 실현 가능성과 현실의 이론적 고증과 작품 내의 설정 비교</span>
+    </div>
+    <h1 class="vox-hero-h1"><span class="vox-dotted-baseline">스페이스 콜로니 공학 심층 분석: 제럴드 오닐의 현실 물리학 고증과 U.C. 설정의 결정적 차이</span></h1>
+    <p class="vox-hero-dek">18m 거대 MS의 전투 무대를 확보하기 위해 제럴드 오닐 박사의 &#x27;아일랜드 3호&#x27; 구상을 도입한 우주세기 스페이스 콜로니의 탄생 배경부터, 단일 원통 묘사로 인한 자이로 세차운동 문제, L1~L5 라그랑주점 역학에 기반한 개방형 대 밀폐형 콜로니의 구조 비교, 그리고 작품별 인구 설정 변화와 콜로니 낙하의 궤도역학적 충격까지 현실 우주공학과 건담 설정의 차이를 심층 분석합니다.</p>
+    <div class="vox-byline-bar">
+      <span>BY <strong>우주세기역사가의 다락방</strong> · 2026-11-21</span>
+      <span>오디오 09:08 · 읽기 약 8분 (4,001자)</span>
+    </div>
+    <div class="vox-tags-row">
+      <span class="vox-tag">#기동전사 건담</span><span class="vox-tag">#우주세기</span><span class="vox-tag">#스페이스 콜로니</span><span class="vox-tag">#제럴드 오닐</span><span class="vox-tag">#오닐 실린더</span>
+    </div>
+    <div class="vox-asset-links"><span class="vox-kicker-mono">FILES:</span> <a class="vox-link" href="https://youtu.be/BW23dYMNShY" target="_blank" rel="noopener">YouTube 영상 &#8599;</a> · <a class="vox-link" href="subtitles.srt" download>SRT 자막</a> · <a class="vox-link" href="script.md">원문 대본(.md)</a></div>
+  </header>
+
+  
+
+  
+  <section class="vox-yt-card" aria-label="YouTube 영상 브리핑 플레이어">
+    <div class="vox-yt-shell">
+      <div class="vox-yt-head">
+        <span class="vox-kicker-mono">YOUTUBE BRIEFING · WATCH &amp; FOLLOW</span>
+        <div class="vox-player-controls-right">
+          <button type="button" id="vox-yt-autofollow-btn" class="vox-player-ctrl-btn is-active" title="재생 중인 문단 자동 하이라이트 및 스크롤">문단 추적 ON</button>
+          <button type="button" id="vox-yt-toggle-stage" class="vox-player-ctrl-btn">영상 접기</button>
+          <span id="vox-yt-time-label" class="vox-time-mono">00:00 / 09:08</span>
+          <a class="vox-player-ctrl-btn" style="text-decoration:none;" href="https://youtu.be/BW23dYMNShY" target="_blank" rel="noopener">YouTube &#8599;</a>
+        </div>
+      </div>
+      <div id="vox-yt-stage" class="vox-yt-stage">
+        <div id="vox-yt-player"></div>
+        <a id="vox-yt-poster" class="vox-yt-poster" href="https://youtu.be/BW23dYMNShY" target="_blank" rel="noopener" hidden>
+          <img src="thumbnail.png" alt="YouTube 에피소드 썸네일" />
+          <span class="vox-yt-poster-overlay">
+            <span class="vox-yt-poster-cta">&#9654; YouTube에서 영상 재생</span>
+            <span class="vox-yt-poster-note">GitHub Pages(HTTPS) 또는 로컬 HTTP 서버에서는 이 화면에서 바로 재생되며 문단 타임스탬프가 연동됩니다.</span>
+          </span>
+        </a>
+      </div>
+      <div id="vox-yt-scrubber" class="vox-scrubber" role="slider" tabindex="0" aria-label="영상 탐색 바" aria-valuemin="0" aria-valuemax="548" aria-valuenow="0">
+        <div id="vox-yt-scrubber-fill" class="vox-scrubber-fill"></div>
+        <span class="vox-scrubber-tick" style="left: 9.78%;" title="PART 01"></span><span class="vox-scrubber-tick" style="left: 33.60%;" title="PART 02"></span><span class="vox-scrubber-tick" style="left: 63.78%;" title="PART 03"></span><span class="vox-scrubber-tick" style="left: 89.93%;" title="CONCLUSION · THE BOTTOM LINE"></span>
+      </div>
+      <div class="vox-chapter-row">
+        <button type="button" class="vox-chapter-chip" data-seek="0.00"><span class="vox-chip-time">00:00</span> PROLOGUE · BRIEFING OVERVIEW</button><button type="button" class="vox-chapter-chip" data-seek="53.57"><span class="vox-chip-time">00:54</span> PART 01</button><button type="button" class="vox-chapter-chip" data-seek="184.05"><span class="vox-chip-time">03:04</span> PART 02</button><button type="button" class="vox-chapter-chip" data-seek="349.36"><span class="vox-chip-time">05:49</span> PART 03</button><button type="button" class="vox-chapter-chip" data-seek="492.62"><span class="vox-chip-time">08:13</span> CONCLUSION · THE BOTTOM LINE</button>
+      </div>
+    </div>
+  </section>
+
+  <main class="vox-main">
+    
+            <section class="vox-article-section" id="sec-1" data-sec-kicker="PROLOGUE · BRIEFING OVERVIEW" data-sec-title="스페이스 콜로니 공학 심층 분석: 제럴드 오닐의 현실 물리학 고증과 U.C. 설정의 결정적 차이">
+              
+              
+              
+                
+                <div class="vox-para-block" data-start="0.000" data-end="26.170" id="turn-1">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="0.000" title="00:00 구간부터 재생">00:00</button></div>
+                  <p class="vox-prose has-dropcap">안녕하세요, 우주세기 역사가의 다락방입니다. 우주세기라는 거대한 역사의 시작점에는 언제나 스페이스 콜로니, 즉 우주 공간에 건설된 거대한 원통형 인공 거주지가 자리하고 있습니다. 인류가 지구와 달 사이의 중력 균형점인 라그랑주 점에 거대한 원통을 띄우고 이주하면서 모든 이야기가 시작되거든요.</p>
+                </div>
+                
+                
+                
+                <div class="vox-para-block" data-start="26.170" data-end="53.570" id="turn-2">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="26.170" title="00:26 구간부터 재생">00:26</button></div>
+                  <p class="vox-prose">이 장대한 풍경은 1976년 물리학자 제럴드 오닐 박사가 제시한 아일랜드 삼호 구상을 1979년 TVA 제작진이 작품 속으로 가져오면서 탄생한 결과물인 셈이죠. 이번 시간에는 현실의 우주공학 이론이 우주세기 공식 설정과 어떻게 맞닿아 있고, 또 어떤 지점에서 독자적으로 변주되었는지 차분히 짚어보겠습니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-hardware-figure" data-beat-id="beat_004">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-badge-yellow">ARCHIVE PHOTO</span>
+          <span class="vox-kicker-mono">NASA ARCHIVE · ISLAND THREE</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="26.17" title="오디오 00:26 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 00:26</button>
+      </div>
+      <div class="vox-hardware-grid">
+        <div class="vox-hardware-frame">
+          <img src="images/beat_004_o_neill_cylinder_island_three.jpg" alt="O&#x27;Neill Cylinder (Island Three)" loading="lazy" />
+        </div>
+        <div class="vox-hardware-meta">
+          <h3 class="vox-concept-term"><span class="vox-dotted-baseline">O&#x27;Neill Cylinder (Island Three)</span></h3>
+          <p class="vox-concept-def">1976년 제럴드 오닐이 제시하고 1979년 TVA 제작진이 차용한 원통형 콜로니 구상</p>
+          <ul class="vox-concept-points"><li><span class="vox-step-circle">1</span><span>1976년 제럴드 오닐 박사 고안</span></li><li><span class="vox-step-circle">2</span><span>1979년 TVA 애니메이션 설정 차용</span></li><li><span class="vox-step-circle">3</span><span>실제 우주공학 이론 기반 설계</span></li></ul>
+        </div>
+      </div>
+      <figcaption class="vox-fig-source">— Photo: <a class="vox-link" href="https://www.rawpixel.com/image/9975510/image-clouds-shadow-sunsets" target="_blank" rel="noopener noreferrer">Wikimedia Commons Contributor</a> · <a class="vox-link" href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0</a></figcaption>
+    </figure>
+    
+                
+            </section>
+            
+            <section class="vox-article-section" id="sec-2" data-sec-kicker="PART 01" data-sec-title="18m MS를 위한 역발상과 U.C. 콜로니 이주사">
+              
+            <header class="vox-sec-header">
+              <div class="vox-sec-kicker-row">
+                <span class="vox-brick-inline" aria-hidden="true"></span>
+                <span class="vox-kicker-mono">PART 01</span>
+                <span class="vox-sec-time-mono">00:54</span>
+              </div>
+              <h2 class="vox-sec-title">18m MS를 위한 역발상과 U.C. 콜로니 이주사</h2>
+              <p class="vox-sec-dek">스탠퍼드 토러스에서 오닐 실린더 아일랜드 3호로의 진화</p>
+            </header>
+            
+              
+    <aside class="vox-section-brief" aria-label="이 파트의 핵심 논점">
+      <div class="vox-kicker-mono">KEY TAKEAWAYS · PART 01</div>
+      <ul class="vox-brief-list">
+        <li><span class="vox-step-circle">1</span><span>전고 18m MS의 실내외 전투를 위해 채택된 거대 우주 거주구</span></li><li><span class="vox-step-circle">2</span><span>제럴드 오닐의 1976년 저서 『더 하이 프론티어』와 아일랜드 3호</span></li><li><span class="vox-step-circle">3</span><span>U.C.0001 라플라스(스탠퍼드 토러스)에서 대형 원통형으로 발전</span></li><li><span class="vox-step-circle">4</span><span>L1~L5 라그랑주점 사이드 군집 형성과 어스노이드·스페이스노이드 갈등</span></li>
+      </ul>
+    </aside>
+    
+              
+                
+                <div class="vox-para-block" data-start="53.570" data-end="97.500" id="turn-3">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="53.570" title="00:54 구간부터 재생">00:54</button></div>
+                  <p class="vox-prose">1979년 방영된 TVA 기동전사 건담의 초기 기획 단계에서, 제작진은 예상치 못한 연출상의 난관에 부딪혔습니다. 스폰서의 요청으로 전고 십팔 미터에 달하는 거대 인간형 병기인 엠에스가 등장하게 되었는데, 당초 구상했던 일반적인 우주 정거장 내부는 이 거대한 로봇이 대지에 발을 딛고 뛰어다니기에 너무 비좁았던 것이죠. 이때 미술 감독 나카무라 미츠키가 소장하던 해외 우주 공학 서적에서 프린스턴 대학교의 물리학자 제럴드 오닐 박사가 1976년 저서 더 하이 프론티어를 통해 대중화한 원통형 거주 구상인 아일랜드 삼호를 발견하면서, 우주세기의 핵심 무대가 탄생하게 됩니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-concept-box" data-beat-id="beat_010">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-badge-yellow">EXPLAINER</span>
+          <span class="vox-kicker-mono">SPACE ARCHITECTURE · 1976</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="77.83" title="오디오 01:18 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 01:18</button>
+      </div>
+      <h3 class="vox-concept-term"><span class="vox-dotted-baseline">O&#x27;Neill Cylinder (Island Three)</span></h3>
+      <p class="vox-concept-def">제럴드 오닐 박사가 제안하고 더 하이 프론티어로 대중화한 거대 원통형 콜로니.</p>
+      <ul class="vox-concept-points"><li><span class="vox-step-circle">1</span><span>이중 역회전 원통 구조</span></li><li><span class="vox-step-circle">2</span><span>원심력 기반 인공 중력</span></li><li><span class="vox-step-circle">3</span><span>나카무라 미츠키 미술 고증</span></li></ul>
+      <figcaption class="vox-fig-source">— Source: Gerard K. O&#x27;Neill, The High Frontier (1976)</figcaption>
+    </figure>
+    
+                
+                
+                <div class="vox-para-subhead">
+                  <span class="vox-subhead-kicker">U.C.0001 · 개력</span>
+                  <h3 class="vox-para-h3">스탠퍼드 토러스에서 원통형으로</h3>
+                </div>
+                
+                <div class="vox-para-block" data-start="97.500" data-end="138.530" id="turn-4">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="97.500" title="01:38 구간부터 재생">01:38</button></div>
+                  <p class="vox-prose">여기서 짚고 넘어가야 할 점이 있는데, 우주세기의 스페이스 콜로니도 역사적 흐름에 따라 그 형태가 진화해 왔다는 사실입니다. 후속 OVA인 기동전사 건담 유씨에서 구체화된 우주세기 공공공일년 개력 세리머니의 무대인 수상 관저 라플라스는, 1975년 스탠퍼드 대학교와 NASA의 하계 연구에서 제안된 직경 약 일점팔 킬로미터의 도넛형 스탠퍼드 토러스 모델을 고증하고 있거든요. 이후 본격적인 대규모 우주 이민이 시작되면서 직경 약 육점사 킬로미터, 길이 삼십 킬로미터 이상에 달하는 거대 원통형 구조물인 아일랜드 삼형이 우주세기의 표준 거주지로 자리 잡은 셈이죠.</p>
+                </div>
+                
+    <figure class="vox-figure vox-hardware-figure" data-beat-id="beat_013">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-badge-yellow">ARCHIVE PHOTO</span>
+          <span class="vox-kicker-mono">NASA SUMMER STUDY · 1975</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="114.80" title="오디오 01:55 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 01:55</button>
+      </div>
+      <div class="vox-hardware-grid">
+        <div class="vox-hardware-frame">
+          <img src="images/beat_013_stanford_torus_space_settlement.jpg" alt="Stanford Torus Space Settlement" loading="lazy" />
+        </div>
+        <div class="vox-hardware-meta">
+          <h3 class="vox-concept-term"><span class="vox-dotted-baseline">Stanford Torus Space Settlement</span></h3>
+          <p class="vox-concept-def">1975년 스탠퍼드 대학교와 NASA 하계 연구에서 설계된 1.8km급 도넛형 궤도 거주구.</p>
+          <ul class="vox-concept-points"><li><span class="vox-step-circle">1</span><span>직경 약 1.6~1.8km 규모</span></li><li><span class="vox-step-circle">2</span><span>스탠퍼드·NASA 공동 연구</span></li><li><span class="vox-step-circle">3</span><span>라플라스 외형 설계 기반</span></li></ul>
+        </div>
+      </div>
+      <figcaption class="vox-fig-source">— Photo: <a class="vox-link" href="https://commons.wikimedia.org/wiki/File:Stanford_Torus_cutaway.jpg" target="_blank" rel="noopener noreferrer">NASA/Rick Guidice</a> · Public domain</figcaption>
+    </figure>
+    
+                
+                
+                <div class="vox-para-subhead">
+                  <span class="vox-subhead-kicker">U.C.0079 · L1~L5</span>
+                  <h3 class="vox-para-h3">라그랑주점의 사이드와 계급 갈등</h3>
+                </div>
+                
+                <div class="vox-para-block" data-start="138.530" data-end="184.050" id="turn-5">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="138.530" title="02:19 구간부터 재생">02:19</button></div>
+                  <p class="vox-prose">이렇게 건설된 콜로니들은 지구와 달 사이의 중력이 균형을 이루는 다섯 개의 라그랑주점, 즉 엘원부터 엘파이브 주변 궤도에 수십 기씩 군집을 이루어 사이드라는 이름으로 배치되었습니다. 하지만 우주세기 공공칠구년에 이르기까지 반세기가 흐르는 동안, 지구에 남은 소수의 특권층인 어스노이드가 우주로 밀려난 다수의 이민자인 스페이스노이드를 경제적, 정치적으로 착취하는 기민 정책이 고착화되었죠. 결국 지구에서 가장 먼 달 뒷면의 사이드 쓰리가 지온 공국을 선포하고 독립 전쟁을 일으키면서, 인류가 생존을 위해 만든 거대한 인공 대지는 아이러니하게도 가장 참혹한 전장으로 변모하게 됩니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-concept-box" data-beat-id="beat_016">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-badge-yellow">EXPLAINER</span>
+          <span class="vox-kicker-mono">EARTH-MOON SYSTEM · GRAVITY</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="138.53" title="오디오 02:19 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 02:19</button>
+      </div>
+      <h3 class="vox-concept-term"><span class="vox-dotted-baseline">라그랑주점 (L1 ~ L5)</span></h3>
+      <p class="vox-concept-def">지구와 달의 중력이 균형을 이뤄 최소 연료로 안정 궤도를 유지하는 지점.</p>
+      <ul class="vox-concept-points"><li><span class="vox-step-circle">1</span><span>5개 중력 평형 궤도 존재</span></li><li><span class="vox-step-circle">2</span><span>대규모 인공 구조물 정박</span></li><li><span class="vox-step-circle">3</span><span>우주세기 인류 이주 거점</span></li></ul>
+      <figcaption class="vox-fig-source">— Source: Gerard K. O&#x27;Neill, The High Frontier: Human Colonies in Space (1976)</figcaption>
+    </figure>
+    
+                
+            </section>
+            
+            <section class="vox-article-section" id="sec-3" data-sec-kicker="PART 02" data-sec-title="현실 물리학 고증과 U.C. 설정의 구조적 차이 집중 분석">
+              
+            <header class="vox-sec-header">
+              <div class="vox-sec-kicker-row">
+                <span class="vox-brick-inline" aria-hidden="true"></span>
+                <span class="vox-kicker-mono">PART 02</span>
+                <span class="vox-sec-time-mono">03:04</span>
+              </div>
+              <h2 class="vox-sec-title">현실 물리학 고증과 U.C. 설정의 구조적 차이 집중 분석</h2>
+              <p class="vox-sec-dek">자이로 세차운동, 개방형 대 밀폐형, L1~L5 배치와 인구 설정 변천</p>
+            </header>
+            
+              
+    <aside class="vox-section-brief" aria-label="이 파트의 핵심 논점">
+      <div class="vox-kicker-mono">KEY TAKEAWAYS · PART 02</div>
+      <ul class="vox-brief-list">
+        <li><span class="vox-step-circle">1</span><span>직경 6.4km·2분 1회전 1G 생성은 동일하나 단일 원통 묘사로 자이로 한계 발생</span></li><li><span class="vox-step-circle">2</span><span>개방형(3개 육지·3개 채광창) vs L2 달 그림자·안장점 역학이 낳은 사이드 3 밀폐형</span></li><li><span class="vox-step-circle">3</span><span>안정 궤도(L4·L5)와 불안정 평형점(L1~L3) 고증 및 Z Gundam 이후 재배치 설정</span></li><li><span class="vox-step-circle">4</span><span>사이드당 인구 10억~20억 명에서 THE ORIGIN 1억 2,000만 명으로 현실화</span></li>
+      </ul>
+    </aside>
+    
+              
+                
+                <div class="vox-para-block" data-start="184.050" data-end="241.460" id="turn-6">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="184.050" title="03:04 구간부터 재생">03:04</button></div>
+                  <p class="vox-prose">제럴드 오닐 박사의 아일랜드 쓰리 구상과 우주세기 콜로니는 직경 약 육 점 사 킬로미터, 길이 삼십 킬로미터 남짓의 원통이 약 이 분에 한 바퀴를 돌아 지구와 같은 일 지의 인공 중력을 만든다는 기본 제원에서 거의 일치합니다. 하지만 현실 물리학의 관점에서 보면 결정적인 구조적 차이가 하나 존재하거든요. 거대한 원통이 회전할 때 발생하는 자이로 효과를 상쇄해 태양을 향한 자세를 유지하려면 반드시 두 기의 실린더를 한 쌍으로 묶어 반대 방향으로 회전시켜야 하지만, 작중 영상에서는 극적인 연출을 위해 대부분 단일 원통으로 묘사됩니다. 또한 수 미터 두께의 달 토양 차폐벽으로 방사선과 내부 공기압을 견뎌야 하는 현실 설계와 달리, 작품 속에서는 MS-06F 자쿠 투의 머신건 유탄이나 RX-78-2 건담의 빔 라이플 한 발에 외벽이 쉽게 뚫리는 장면이 등장하는 셈이죠.</p>
+                </div>
+                
+    <figure class="vox-figure vox-table-figure" data-beat-id="beat_026">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-brick-inline" aria-hidden="true"></span>
+          <span class="vox-kicker-mono">구조적 괴리</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="217.73" title="오디오 03:38 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 03:38</button>
+      </div>
+      <h3 class="vox-fig-title">물리적 쌍둥이 원통 vs 작중 단일 원통</h3>
+      <p class="vox-fig-dek">영상미를 우선해 생략된 현실 물리 고증</p>
+      <div class="vox-table-scroll">
+        <table class="vox-compare-table">
+          <thead>
+            <tr>
+              <th class="vox-th-dim">DIMENSION</th>
+              <th class="vox-th-left">현실 물리학 (오닐 원안)</th>
+              <th class="vox-th-right"><span class="vox-sq-yellow" aria-hidden="true"></span>우주세기 영상 묘사</th>
+            </tr>
+          </thead>
+          <tbody>
+            
+            <tr>
+              <td class="vox-td-dim">원통 구성</td>
+              <td class="vox-td-left">2기 1쌍 역회전 필수</td>
+              <td class="vox-td-right">대부분 1기 단독 묘사</td>
+            </tr>
+            
+            <tr>
+              <td class="vox-td-dim">자세 제어</td>
+              <td class="vox-td-left">세차운동 토크 상쇄</td>
+              <td class="vox-td-right">단일 회전 연출 우선</td>
+            </tr>
+            
+          </tbody>
+        </table>
+      </div>
+      
+    </figure>
+    
+                
+                
+                <div class="vox-para-subhead">
+                  <span class="vox-subhead-kicker">1981년 건담 센추리</span>
+                  <h3 class="vox-para-h3">개방형 콜로니와 사이드 3 밀폐형</h3>
+                </div>
+                
+                <div class="vox-para-block" data-start="241.460" data-end="288.400" id="turn-7">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="241.460" title="04:01 구간부터 재생">04:01</button></div>
+                  <p class="vox-prose">여기서 짚고 넘어가야 할 점이 바로 일천구백팔십일 년 발간된 설정집 건담 센추리에서 정립된 개방형과 밀폐형 콜로니의 구분입니다. 대다수의 사이드는 세 개의 육지 면과 세 개의 채광창이 번갈아 배치되고 외부 거울로 햇빛을 들이는 개방형 구조를 채택하고 있습니다. 반면 달 뒷면 너머 엘투 라그랑주 점에 위치한 사이드 쓰리, 즉 지온 공국 본토는 거울과 유리창을 모두 없앤 밀폐형으로 지어졌거든요. 이는 불안정한 평형점인 엘투 궤도를 수정할 때 거대한 반사 거울이 방해가 되는 데다 달 그림자로 인해 일조량도 부족했기 때문인데, 내벽 전체를 거주와 공업 구역으로 쓴 이 밀폐형 구조가 훗날 직경 육 킬로미터의 거대 병기 소라 레이로 개조되는 설정적 기반이 되었습니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-concept-box" data-beat-id="beat_032">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-badge-yellow">EXPLAINER</span>
+          <span class="vox-kicker-mono">ORBITAL MECHANICS · LAGRANGE L2</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="269.24" title="오디오 04:29 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 04:29</button>
+      </div>
+      <h3 class="vox-concept-term"><span class="vox-dotted-baseline">L2 안장점 (Saddle Point) 제약</span></h3>
+      <p class="vox-concept-def">달 뒷면 L2 지점의 궤도 불안정성과 일조량 부족으로 대형 반사 거울 운용이 불리한 환경</p>
+      <ul class="vox-concept-points"><li><span class="vox-step-circle">1</span><span>안장점 궤도 수정 시 거울이 방해</span></li><li><span class="vox-step-circle">2</span><span>달 그림자 차폐로 일조량 절대 부족</span></li></ul>
+      <figcaption class="vox-fig-source">— Source: 건담 센추리 (Gundam Century, 1981)</figcaption>
+    </figure>
+    
+                
+                
+                <div class="vox-para-subhead">
+                  <span class="vox-subhead-kicker">L1~L5 · 인구 변천</span>
+                  <h3 class="vox-para-h3">라그랑주 점 배치와 수용 인구의 재조정</h3>
+                </div>
+                
+                <div class="vox-para-block" data-start="288.400" data-end="349.360" id="turn-8">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="288.400" title="04:48 구간부터 재생">04:48</button></div>
+                  <p class="vox-prose">천체역학적으로 볼 때 완전한 안정 궤도인 엘포와 엘파이브뿐만 아니라 불안정 평형점인 엘원부터 엘쓰리까지 모든 라그랑주 점에 콜로니 집단인 사이드를 배치한 것 역시 우주세기만의 독자적인 설정입니다. Z Gundam 이후 작품마다 사이드의 상대적 위치가 달라진 혼선은 공식 설정에서 콜로니 재생 계획에 따른 이동으로 설명하고 있죠. 아울러 오닐의 원안에서는 콜로니 한 기당 수십만 명 수준이었던 수용 인구가 작품 초기 설정에서는 우주 이주 서사의 규모를 맞추기 위해 한 사이드당 십억에서 이십억 명으로 설정되기도 했습니다. 그러나 이러한 과밀화 설정은 극장판 삼부작에서 사이드 쓰리 인구를 일억 오천만 명으로 언급하고, 후속 리메이크 작품인 THE ORIGIN에서 한 사이드당 약 일억 이천만 명 수준으로 하향 조정하면서 점차 현실적인 밀도로 다듬어지게 됩니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-chart-figure" data-beat-id="beat_038">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-kicker-mono">인구 설정 현실화</span>
+          <span class="vox-kicker-unit">UNIT: 억 명</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="337.74" title="오디오 05:38 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 05:38</button>
+      </div>
+      <h3 class="vox-fig-title">약 10분의 1로 하향 조정된 사이드당 인구</h3>
+      <p class="vox-fig-dek">THE ORIGIN에서 1억 2,000만 명 수준으로 정착</p>
+      <div class="vox-svg-wrap">
+        <svg viewBox="0 0 760 260" role="img" aria-label="약 10분의 1로 하향 조정된 사이드당 인구">
+          <line x1="52" y1="44.0" x2="708" y2="44.0" stroke="#D9D6CE" stroke-width="1" stroke-dasharray="3 4" /><line x1="52" y1="100.1" x2="708" y2="100.1" stroke="#D9D6CE" stroke-width="1" stroke-dasharray="3 4" /><line x1="52" y1="156.2" x2="708" y2="156.2" stroke="#D9D6CE" stroke-width="1" stroke-dasharray="3 4" /><line x1="52" y1="214.0" x2="708" y2="214.0" stroke="#131313" stroke-width="1.6"  />
+          <polygon points="68.0,214.0 68.0,44.0 380.0,188.5 692.0,193.6 692.0,214.0" fill="rgba(11, 122, 83, 0.10)" />
+          <polyline points="68.0,44.0 380.0,188.5 692.0,193.6" fill="none" stroke="#0B7A53" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="68.0" cy="44.0" r="4.2" fill="#FFFFFF" stroke="#0B7A53" stroke-width="2.4" /><text x="68.0" y="32.0" text-anchor="middle" font-family="Roboto Mono, Noto Sans Mono, monospace" font-size="12.5" font-weight="700" fill="#131313">10억~20억 명</text><text x="68.0" y="238.0" text-anchor="middle" font-family="Roboto Mono, Noto Sans Mono, monospace" font-size="12" font-weight="400" fill="#4A4A4A">초기 설정집</text><circle cx="380.0" cy="188.5" r="4.2" fill="#FFFFFF" stroke="#0B7A53" stroke-width="2.4" /><text x="380.0" y="176.5" text-anchor="middle" font-family="Roboto Mono, Noto Sans Mono, monospace" font-size="12.5" font-weight="700" fill="#131313">1.5억 명</text><text x="380.0" y="238.0" text-anchor="middle" font-family="Roboto Mono, Noto Sans Mono, monospace" font-size="12" font-weight="400" fill="#4A4A4A">극장판 III</text><circle cx="692.0" cy="193.6" r="6.5" fill="#3EF09A" stroke="#131313" stroke-width="2.4" /><rect x="659.0" y="162.6" width="66" height="22" fill="#3EF09A" /><text x="692.0" y="177.6" text-anchor="middle" font-family="Roboto Mono, Noto Sans Mono, monospace" font-size="12.5" font-weight="700" fill="#131313">1.2억 명</text><text x="692.0" y="238.0" text-anchor="middle" font-family="Roboto Mono, Noto Sans Mono, monospace" font-size="12" font-weight="700" fill="#131313">THE ORIGIN</text>
+        </svg>
+      </div>
+      <figcaption class="vox-fig-source">— Source: 기동전사 건담 THE ORIGIN</figcaption>
+    </figure>
+    
+                
+            </section>
+            
+            <section class="vox-article-section" id="sec-4" data-sec-kicker="PART 03" data-sec-title="과학적 낙관주의의 전복: 콜로니 낙하와 후기 우주세기의 변주">
+              
+            <header class="vox-sec-header">
+              <div class="vox-sec-kicker-row">
+                <span class="vox-brick-inline" aria-hidden="true"></span>
+                <span class="vox-kicker-mono">PART 03</span>
+                <span class="vox-sec-time-mono">05:49</span>
+              </div>
+              <h2 class="vox-sec-title">과학적 낙관주의의 전복: 콜로니 낙하와 후기 우주세기의 변주</h2>
+              <p class="vox-sec-dek">브리티시 작전의 궤도역학부터 스윗 워터, F91, 기민 정책의 경제적 역설까지</p>
+            </header>
+            
+              
+    <aside class="vox-section-brief" aria-label="이 파트의 핵심 논점">
+      <div class="vox-kicker-mono">KEY TAKEAWAYS · PART 03</div>
+      <ul class="vox-brief-list">
+        <li><span class="vox-step-circle">1</span><span>장미빛 미래 거주구를 인류 최악의 질량 병기로 뒤집은 토미노 요시유키의 연출</span></li><li><span class="vox-step-circle">2</span><span>공전 감속과 내열 처리를 거친 브리티시 작전(아일랜드 이피쉬)의 궤도역학</span></li><li><span class="vox-step-circle">3</span><span>역습의 샤아 &#x27;스윗 워터&#x27;(개방형+밀폐형 접합)와 F91(1기당 300만 명 현실화)</span></li><li><span class="vox-step-circle">4</span><span>초고비용 인공 낙원을 빈민 추방용으로 썼다는 &#x27;기민 정책&#x27;의 경제적 역설</span></li>
+      </ul>
+    </aside>
+    
+              
+                
+                <div class="vox-para-block" data-start="349.360" data-end="395.900" id="turn-9">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="349.360" title="05:49 구간부터 재생">05:49</button></div>
+                  <p class="vox-prose">1970년대 제럴드 오닐이 구상한 스페이스 콜로니는 원래 인류를 구원할 낙관적인 미래 과학의 상징이었습니다. 하지만 토미노 요시유키 감독은 1979년 첫 방영된 기동전사 건담 1화 오프닝부터 이 제2의 고향을 거대한 대량살상병기로 뒤집어 버렸거든요. 우주세기 0079년 1월 지온 공국이 감행한 브리티시 작전을 보면, 사이드 투의 8번치 콜로니 아일랜드 이피쉬에 핵열 펄스 엔진을 장착해 공전 속도를 늦추고 지구 중력권으로 궤도를 전이시킵니다. 연방군의 요격으로 대기권에서 쪼개졌음에도 그 전반부가 시드니에 떨어져 호주 대륙의 상당 부분을 소멸시켰으니, 이후 ZZ Gundam의 더블린 낙하에 이르기까지 우주세기 전체를 관통하는 깊은 상흔이 된 셈이죠.</p>
+                </div>
+                
+    <figure class="vox-figure vox-hardware-figure" data-beat-id="beat_040">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-badge-yellow">ARCHIVE PHOTO</span>
+          <span class="vox-kicker-mono">CREATOR ARCHIVE · DIRECTOR</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="357.18" title="오디오 05:57 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 05:57</button>
+      </div>
+      <div class="vox-hardware-grid">
+        <div class="vox-hardware-frame">
+          <img src="images/beat_040_yoshiyuki_tomino.jpg" alt="Yoshiyuki Tomino" loading="lazy" />
+        </div>
+        <div class="vox-hardware-meta">
+          <h3 class="vox-concept-term"><span class="vox-dotted-baseline">Yoshiyuki Tomino</span></h3>
+          <p class="vox-concept-def">1979년 첫 방영부터 스페이스 콜로니를 대량살상병기로 전복시킨 감독</p>
+          <ul class="vox-concept-points"><li><span class="vox-step-circle">1</span><span>1979년 제1화 오프닝 내레이션</span></li><li><span class="vox-step-circle">2</span><span>우주 이민 이상향의 파괴적 재해석</span></li><li><span class="vox-step-circle">3</span><span>전쟁의 비극을 각인한 하드 SF 연출</span></li></ul>
+        </div>
+      </div>
+      <figcaption class="vox-fig-source">— Photo: <a class="vox-link" href="https://commons.wikimedia.org/wiki/File:Yoshiyuki_Tomino_20181205_(cropped).jpg" target="_blank" rel="noopener noreferrer">Shin Suzuki</a> · <a class="vox-link" href="https://creativecommons.org/licenses/by/4.0" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> (cropped)</figcaption>
+    </figure>
+    
+                
+                
+                <div class="vox-para-subhead">
+                  <span class="vox-subhead-kicker">U.C.0093 ~ U.C.0123</span>
+                  <h3 class="vox-para-h3">스윗 워터와 F91의 현실적 교정</h3>
+                </div>
+                
+                <div class="vox-para-block" data-start="395.900" data-end="443.970" id="turn-10">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="395.900" title="06:36 구간부터 재생">06:36</button></div>
+                  <p class="vox-prose">시대가 흐르면서 콜로니라는 공간은 작품의 주제와 고증에 맞춰 한층 입체적으로 변주됩니다. 우주세기 0093년을 다룬 기동전사 건담 역습의 샤아에 등장하는 스윗 워터는 파괴된 밀폐형과 개방형 콜로니의 잔해를 절반씩 억지로 이어 붙여서 우주 난민들의 열악한 처지를 시각적으로 보여주었죠. 나아가 우주세기 0123년이 배경인 F91에 이르면, 초창기에 한 기당 수천만 명으로 과장되었던 인구 설정을 도쿄 23구 수준인 약 300만 명으로 현실화합니다. 특히 무중력 상태인 중심축에서 전투가 벌어질 때 원심력이 작용하는 외벽 거주구로 거대한 탄피가 비처럼 쏟아져 내리는 묘사는 원통형 구조물의 물리적 특성을 극적으로 살려낸 대목입니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-concept-box" data-beat-id="beat_046">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-badge-yellow">EXPLAINER</span>
+          <span class="vox-kicker-mono">U.C.0093 · HYBRID COLONY</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="402.68" title="오디오 06:43 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 06:43</button>
+      </div>
+      <h3 class="vox-concept-term"><span class="vox-dotted-baseline">스윗 워터 (Sweet Water)</span></h3>
+      <p class="vox-concept-def">파괴된 밀폐형과 개방형 콜로니 잔해를 절반씩 억지로 접합해 만든 난민 거주구</p>
+      <ul class="vox-concept-points"><li><span class="vox-step-circle">1</span><span>이질적인 두 구조체의 기형적 결합</span></li><li><span class="vox-step-circle">2</span><span>열악한 거주 환경과 빈곤의 시각화</span></li><li><span class="vox-step-circle">3</span><span>네오 지온 봉기의 정치적 명분 상징</span></li></ul>
+      <figcaption class="vox-fig-source">— Source: 기동전사 건담 역습의 샤아 (1988)</figcaption>
+    </figure>
+    
+                
+                
+                <div class="vox-para-subhead">
+                  <span class="vox-subhead-kicker">THE ORIGIN · 경제적 역설</span>
+                  <h3 class="vox-para-h3">기민 정책을 둘러싼 고증과 재해석</h3>
+                </div>
+                
+                <div class="vox-para-block" data-start="443.970" data-end="492.620" id="turn-11">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="443.970" title="07:24 구간부터 재생">07:24</button></div>
+                  <p class="vox-prose">여기서 마지막으로 짚고 넘어가야 할 점이 바로 우주 이민, 즉 기민 정책의 경제적 역설입니다. 야나기다 리카오 같은 과학 고증 연구가들과 팬들 사이에서는 직경 6킬로미터, 길이 30킬로미터에 달하는 초거대 구조물을 수백 기나 짓는 천문학적 비용을 들여가며 가난한 하층민을 우주로 내쫓는다는 설정이 경제적으로 모순이라는 지적이 꾸준히 제기되었거든요. 흥미로운 건 후대 리메이크 작품인 THE ORIGIN이 이러한 비판을 서사 내부로 끌어안았다는 점입니다. 작중에서 차라리 그 예산으로 지구의 사막이나 툰드라를 개발하는 편이 낫다고 비판하는 여론을 직접 묘사함으로써, 현실의 이론적 한계를 세계관의 정치적 모순으로 설득력 있게 녹여낸 것이죠.</p>
+                </div>
+                
+    <figure class="vox-figure vox-table-figure" data-beat-id="beat_052">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-brick-inline" aria-hidden="true"></span>
+          <span class="vox-kicker-mono">COST VS PURPOSE</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="463.49" title="오디오 07:43 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 07:43</button>
+      </div>
+      <h3 class="vox-fig-title">초고가 인프라와 빈민 추방의 불일치</h3>
+      <p class="vox-fig-dek">투입 자본 대비 정책 목적의 심각한 비합리성</p>
+      <div class="vox-table-scroll">
+        <table class="vox-compare-table">
+          <thead>
+            <tr>
+              <th class="vox-th-dim">DIMENSION</th>
+              <th class="vox-th-left">투입된 건설 자원</th>
+              <th class="vox-th-right"><span class="vox-sq-yellow" aria-hidden="true"></span>실제 정책적 목적</th>
+            </tr>
+          </thead>
+          <tbody>
+            
+            <tr>
+              <td class="vox-td-dim">거주 환경</td>
+              <td class="vox-td-left">최첨단 인공 생태계</td>
+              <td class="vox-td-right">가난한 하층민 이주</td>
+            </tr>
+            
+            <tr>
+              <td class="vox-td-dim">예산 규모</td>
+              <td class="vox-td-left">수백 기 천문학적 비용</td>
+              <td class="vox-td-right">지구 과밀 해소·추방</td>
+            </tr>
+            
+            <tr>
+              <td class="vox-td-dim">경제 논리</td>
+              <td class="vox-td-left">초고가 럭셔리 인프라</td>
+              <td class="vox-td-right">기민(棄民) 정책 수행</td>
+            </tr>
+            
+          </tbody>
+        </table>
+      </div>
+      
+    </figure>
+    
+                
+            </section>
+            
+            <section class="vox-article-section" id="sec-5" data-sec-kicker="CONCLUSION · THE BOTTOM LINE" data-sec-title="결론 및 향후 관전 포인트">
+              
+            <header class="vox-sec-header">
+              <div class="vox-sec-kicker-row">
+                <span class="vox-brick-inline" aria-hidden="true"></span>
+                <span class="vox-kicker-mono">CONCLUSION · THE BOTTOM LINE</span>
+                <span class="vox-sec-time-mono">08:13</span>
+              </div>
+              <h2 class="vox-sec-title">결론 및 향후 관전 포인트</h2>
+              <p class="vox-sec-dek">스페이스 코로니의 실현 가능성과 현실의 이론적 고증과 작품 내의 설정 비교</p>
+            </header>
+            
+              
+              
+                
+                <div class="vox-para-block" data-start="492.620" data-end="521.510" id="turn-12">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="492.620" title="08:13 구간부터 재생">08:13</button></div>
+                  <p class="vox-prose">이번 시간에 살펴본 스페이스 콜로니는 현실의 우주공학 이론이 애니메이션 연출과 만나 어떻게 변주되었는지를 잘 보여줍니다. 단일 원통 묘사로 인한 자이로 효과 문제는 분명 고증상의 한계이지만, 라그랑주 점 엘원부터 엘파이브까지의 역학적 특성을 반영한 배치는 당시로서 상당히 치밀한 설정이었거든요. 열여덟 미터의 엠에스가 활약할 무대를 만들기 위해 실제 물리학 모델을 과감히 수용했던 셈이죠.</p>
+                </div>
+                
+    <figure class="vox-figure vox-concept-box" data-beat-id="beat_058">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-badge-yellow">EXPLAINER</span>
+          <span class="vox-kicker-mono">ORBITAL MECHANICS · L1-L5</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="506.62" title="오디오 08:27 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 08:27</button>
+      </div>
+      <h3 class="vox-concept-term"><span class="vox-dotted-baseline">라그랑주 점 L1~L5 배치</span></h3>
+      <p class="vox-concept-def">지구와 달의 중력이 균형을 이루는 5개 지점에 각 사이드를 배치한 역학 설계</p>
+      <ul class="vox-concept-points"><li><span class="vox-step-circle">1</span><span>중력 평형점 기반 궤도 유지</span></li><li><span class="vox-step-circle">2</span><span>L1~L5 위치별 역학 특성 반영</span></li><li><span class="vox-step-circle">3</span><span>당시 기준 치밀한 우주공학 설정</span></li></ul>
+      
+    </figure>
+    
+                
+                
+                <div class="vox-para-subhead">
+                  <span class="vox-subhead-kicker">U.C.0079 · 유산</span>
+                  <h3 class="vox-para-h3">우주세기 리얼리티의 출발점</h3>
+                </div>
+                
+                <div class="vox-para-block" data-start="521.510" data-end="547.790" id="turn-13">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="521.510" title="08:42 구간부터 재생">08:42</button></div>
+                  <p class="vox-prose">결국 우주세기의 콜로니는 완벽한 과학적 설계도라기보다, 인류가 우주로 나아간 시대의 공기를 설득력 있게 그려낸 역사적 무대라고 볼 수 있습니다. 현실의 이론과 작품 속 상상력이 맞물린 이 지점이야말로 건담 세계관이 오랜 시간 생명력을 유지한 비결이 아닐까 싶네요. 지금까지 우주세기 역사가의 다락방였습니다. 고맙습니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-bottomline" data-beat-id="beat_061">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-badge-yellow">THE BOTTOM LINE</span>
+          <span class="vox-kicker-mono">KEY TAKEAWAYS</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="532.69" title="오디오 08:53 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 08:53</button>
+      </div>
+      <h3 class="vox-fig-title"><span class="vox-dotted-baseline">현실 이론과 상상력이 만든 생명력</span></h3>
+      <p class="vox-fig-dek">지금까지 우주세기 역사가의 다락방이었습니다</p>
+      <ul class="vox-check-list">
+        
+            <li class="vox-check-item is-proven">
+              <span class="vox-check-icon" aria-hidden="true">&#10003;</span>
+              <div>
+                <div class="vox-kicker-mono">VERIFIED</div>
+                <div class="vox-check-text">오닐 실린더·L1~L5 역학의 적극적 차용</div>
+              </div>
+            </li>
+            
+            <li class="vox-check-item is-caution">
+              <span class="vox-check-icon" aria-hidden="true">&#10005;</span>
+              <div>
+                <div class="vox-kicker-mono">LIMITATION</div>
+                <div class="vox-check-text">단일 원통의 자이로 세차운동 고증 한계</div>
+              </div>
+            </li>
+            
+            <li class="vox-check-item is-key">
+              <span class="vox-check-icon" aria-hidden="true">&#8594;</span>
+              <div>
+                <div class="vox-kicker-mono">KEY FACTOR</div>
+                <div class="vox-check-text">18 m MS 액션과 과학적 설득력의 조화</div>
+              </div>
+            </li>
+            
+      </ul>
+    </figure>
+    
+                
+            </section>
+            
+    
+        <section class="vox-references" aria-label="참고 문헌 및 기술 표준">
+          <div class="vox-kicker-mono">REFERENCES &amp; STANDARDS</div>
+          <h2 class="vox-ref-heading">참고 문헌 및 아키텍처 표준 레퍼런스</h2>
+          <ol class="vox-ref-list">
+            <li><span>Gerard K. O&#x27;Neill, The High Frontier: Human Colonies in Space (1976)</span></li><li><span>NASA SP-413 Space Settlements: A Design Study (1977)</span></li><li><span>기동전사 건담 UC (OVA 설정 자료)</span></li><li><a class="vox-link" href="https://note.com/tobita_kaoru/n/na4c9931996a9" target="_blank" rel="noopener noreferrer">note.com</a></li><li><a class="vox-link" href="https://gudamer.sakura.ne.jp/wiki/wiki.cgi/GUNDAM?page=%A5%B8%A5%AA%A5%F3%B8%F8%B9%F1" target="_blank" rel="noopener noreferrer">sakura.ne.jp</a></li><li><span>건담 센추리 (Gundam Century, 1981)</span></li><li><span>기동전사 건담 우주세기 vol.1 (라포트 사)</span></li><li><span>기동전사 건담 III 해후의 우주 편 &amp; 기동전사 건담 THE ORIGIN</span></li><li><span>기동전사 건담 (1979 TVA 1화 및 오프닝 내레이션)</span></li><li><span>기동전사 건담 역습의 샤아 (1988) &amp; 기동전사 건담 F91 (1991)</span></li><li><span>야나기다 리카오, 공상과학독본 (SF 고증 비평)</span></li><li><a class="vox-link" href="https://www.rawpixel.com/image/9975510/image-clouds-shadow-sunsets" target="_blank" rel="noopener noreferrer">[자료화면] O&#x27;Neill Cylinder (Island Three) — Photo: Archive Contributor (CC0)</a> · <a class="vox-link" href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">License</a></li><li><span>Gerard K. O&#x27;Neill, The High Frontier (1976)</span></li><li><span>기동전사 건담 UC (OVA)</span></li><li><a class="vox-link" href="https://commons.wikimedia.org/wiki/File:Stanford_Torus_cutaway.jpg" target="_blank" rel="noopener noreferrer">[자료화면] Stanford Torus Space Settlement — Photo: NASA/Rick Guidice (Public domain)</a></li><li><span>NASA SP-413 (1977) · The High Frontier (1976)</span></li><li><span>기동전사 건담 III 해후의 우주 편</span></li><li><span>기동전사 건담 THE ORIGIN</span></li><li><a class="vox-link" href="https://commons.wikimedia.org/wiki/File:Yoshiyuki_Tomino_20181205_(cropped).jpg" target="_blank" rel="noopener noreferrer">[자료화면] Yoshiyuki Tomino — Photo: Shin Suzuki (CC BY 4.0, cropped)</a> · <a class="vox-link" href="https://creativecommons.org/licenses/by/4.0" target="_blank" rel="noopener noreferrer">License</a></li><li><span>기동전사 건담 0083 · ZZ Gundam</span></li><li><span>기동전사 건담 역습의 샤아 (1988)</span></li><li><span>기동전사 건담 F91 (1991)</span></li><li><span>야나기다 리카오, 『공상과학독본』</span></li>
+          </ol>
+        </section>
+        
+  </main>
+
+  <footer class="vox-footer">
+    <div class="vox-footer-inner">
+      <span>우주세기역사가의 다락방 (UNIVERSAL CENTURY HISTORIAN&#x27;S ATTIC)</span>
+      <span>2026-11-21 · Deep-Dive Systems Engineering Briefing</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var audio = document.getElementById('vox-audio-el');
+      var video = document.getElementById('vox-video-el');
+      var playBtn = document.getElementById('vox-play-btn');
+      var playIcon = document.getElementById('vox-play-icon');
+      var stickyPlay = document.getElementById('vox-sticky-play');
+      var speedBtn = document.getElementById('vox-speed-btn');
+      var followBtn = document.getElementById('vox-autofollow-btn');
+      var toggleVideoBtn = document.getElementById('vox-toggle-video');
+      var videoDrawer = document.getElementById('vox-video-drawer');
+      var timeLabel = document.getElementById('vox-time-label');
+      var scrubber = document.getElementById('vox-scrubber');
+      var scrubberFill = document.getElementById('vox-scrubber-fill');
+      var stickyBar = document.getElementById('vox-sticky-bar');
+      var stickyPart = document.getElementById('vox-sticky-part');
+      var stickyProgress = document.getElementById('vox-sticky-progress');
+      var hero = document.getElementById('vox-hero');
+      var paraBlocks = Array.prototype.slice.call(document.querySelectorAll('.vox-para-block'));
+      var sectionEls = Array.prototype.slice.call(document.querySelectorAll('.vox-article-section'));
+
+      var speeds = [1.0, 1.25, 1.5, 1.75];
+      var speedIdx = 0;
+      var autoFollow = true;
+      var lastActivePara = null;
+      var fallbackDuration = 547.790;
+
+      function fmtTime(sec) {
+        var s = Math.max(0, Math.round(sec || 0));
+        var m = Math.floor(s / 60);
+        var r = s % 60;
+        if (m >= 60) {
+          var h = Math.floor(m / 60);
+          m = m % 60;
+          return h + ':' + (m < 10 ? '0' + m : m) + ':' + (r < 10 ? '0' + r : r);
+        }
+        return (m < 10 ? '0' + m : m) + ':' + (r < 10 ? '0' + r : r);
+      }
+
+      function getDuration() {
+        if (audio && audio.duration && isFinite(audio.duration) && audio.duration > 0) {
+          return audio.duration;
+        }
+        return fallbackDuration;
+      }
+
+      function updatePlayButtons(paused) {
+        if (playIcon) playIcon.innerHTML = paused ? '&#9654;' : '&#10074;&#10074;';
+        if (stickyPlay) {
+          stickyPlay.innerHTML = (paused ? '&#9654; LISTEN ' : '&#10074;&#10074; PAUSE ') + fmtTime(audio ? audio.currentTime : 0);
+        }
+      }
+
+      function togglePlay() {
+        if (!audio) return;
+        if (audio.paused) {
+          if (video && !video.paused) video.pause();
+          audio.play();
+        } else {
+          audio.pause();
+        }
+      }
+
+      function seekTo(targetSec) {
+        if (videoDrawer && !videoDrawer.hidden && video) {
+          video.currentTime = targetSec;
+          video.play();
+          return;
+        }
+        if (!audio) return;
+        audio.currentTime = targetSec;
+        audio.play();
+      }
+
+      if (playBtn) playBtn.addEventListener('click', togglePlay);
+      if (stickyPlay) stickyPlay.addEventListener('click', togglePlay);
+
+      if (speedBtn && audio) {
+        speedBtn.addEventListener('click', function () {
+          speedIdx = (speedIdx + 1) % speeds.length;
+          var rate = speeds[speedIdx];
+          audio.playbackRate = rate;
+          if (video) video.playbackRate = rate;
+          speedBtn.textContent = rate.toFixed(rate % 1 === 0 ? 1 : 2) + 'x';
+        });
+      }
+
+      if (followBtn) {
+        followBtn.addEventListener('click', function () {
+          autoFollow = !autoFollow;
+          followBtn.classList.toggle('is-active', autoFollow);
+          followBtn.textContent = autoFollow ? '문단 추적 ON' : '문단 추적 OFF';
+        });
+      }
+
+      if (toggleVideoBtn && videoDrawer) {
+        toggleVideoBtn.addEventListener('click', function () {
+          var willShow = videoDrawer.hidden;
+          videoDrawer.hidden = !willShow;
+          toggleVideoBtn.textContent = willShow ? '모션 영상 닫기' : '모션 영상 열기 (MP4)';
+          if (willShow && audio && !audio.paused) {
+            var t = audio.currentTime;
+            audio.pause();
+            if (video) {
+              video.currentTime = t;
+            }
+          }
+        });
+      }
+
+      if (scrubber && audio) {
+        scrubber.addEventListener('click', function (ev) {
+          var rect = scrubber.getBoundingClientRect();
+          var ratio = Math.max(0, Math.min(1, (ev.clientX - rect.left) / Math.max(rect.width, 1)));
+          seekTo(ratio * getDuration());
+        });
+      }
+
+      document.addEventListener('click', function (ev) {
+        var btn = ev.target.closest('[data-seek]');
+        if (!btn) return;
+        var sec = parseFloat(btn.getAttribute('data-seek') || '0');
+        if (!isNaN(sec)) seekTo(sec);
+      });
+
+      if (audio) {
+        audio.addEventListener('play', function () { updatePlayButtons(false); });
+        audio.addEventListener('pause', function () { updatePlayButtons(true); });
+        audio.addEventListener('timeupdate', function () {
+          var cur = audio.currentTime || 0;
+          var dur = getDuration();
+          var pct = dur > 0 ? Math.min(100, (cur / dur) * 100) : 0;
+          if (scrubberFill) scrubberFill.style.width = pct.toFixed(2) + '%';
+          if (timeLabel) timeLabel.textContent = fmtTime(cur) + ' / ' + fmtTime(dur);
+          if (!audio.paused && stickyPlay) {
+            stickyPlay.innerHTML = '&#10074;&#10074; ' + fmtTime(cur);
+          }
+
+          var active = null;
+          for (var i = 0; i < paraBlocks.length; i++) {
+            var b = paraBlocks[i];
+            var st = parseFloat(b.getAttribute('data-start') || '0');
+            var en = parseFloat(b.getAttribute('data-end') || '0');
+            if (cur >= st && cur < en) {
+              active = b;
+              break;
+            }
+          }
+          if (active !== lastActivePara) {
+            if (lastActivePara) lastActivePara.classList.remove('is-playing');
+            if (active) {
+              active.classList.add('is-playing');
+              if (autoFollow && !audio.paused) {
+                var r = active.getBoundingClientRect();
+                if (r.top < 80 || r.bottom > window.innerHeight - 60) {
+                  active.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+              }
+            }
+            lastActivePara = active;
+          }
+        });
+      }
+
+      function onScroll() {
+        var scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+        var docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        var pct = Math.max(0, Math.min(100, (scrollTop / docH) * 100));
+        if (stickyProgress) stickyProgress.style.width = pct.toFixed(2) + '%';
+
+        if (hero && stickyBar) {
+          var heroBottom = hero.getBoundingClientRect().bottom;
+          stickyBar.classList.toggle('is-visible', heroBottom < 0);
+        }
+
+        if (stickyPart && sectionEls.length) {
+          var currentKicker = sectionEls[0].getAttribute('data-sec-kicker') || 'PROLOGUE';
+          for (var i = 0; i < sectionEls.length; i++) {
+            var rect = sectionEls[i].getBoundingClientRect();
+            if (rect.top <= 140) {
+              currentKicker = sectionEls[i].getAttribute('data-sec-kicker') || currentKicker;
+            }
+          }
+          stickyPart.textContent = currentKicker;
+        }
+      }
+
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+    })();
+  </script>
+
+  <script>
+    (function () {
+      var youtubeId = "BW23dYMNShY";
+      var fallbackDuration = 547.790;
+      var isHttp = (window.location.protocol === 'http:' || window.location.protocol === 'https:');
+      var stage = document.getElementById('vox-yt-stage');
+      var mount = document.getElementById('vox-yt-player');
+      var posterFallback = document.getElementById('vox-yt-poster');
+      var toggleStageBtn = document.getElementById('vox-yt-toggle-stage');
+      var followBtn = document.getElementById('vox-yt-autofollow-btn');
+      var stickyPlay = document.getElementById('vox-sticky-yt-play');
+      var timeLabel = document.getElementById('vox-yt-time-label');
+      var scrubber = document.getElementById('vox-yt-scrubber');
+      var scrubberFill = document.getElementById('vox-yt-scrubber-fill');
+      var paraBlocks = Array.prototype.slice.call(document.querySelectorAll('.vox-para-block'));
+
+      var autoFollow = true;
+      var lastActivePara = null;
+      var player = null;
+      var playerReady = false;
+      var pendingSeek = null;
+
+      function fmtTime(sec) {
+        var s = Math.max(0, Math.round(sec || 0));
+        var m = Math.floor(s / 60);
+        var r = s % 60;
+        if (m >= 60) {
+          var h = Math.floor(m / 60);
+          m = m % 60;
+          return h + ':' + (m < 10 ? '0' + m : m) + ':' + (r < 10 ? '0' + r : r);
+        }
+        return (m < 10 ? '0' + m : m) + ':' + (r < 10 ? '0' + r : r);
+      }
+
+      function getDuration() {
+        if (playerReady && player && typeof player.getDuration === 'function') {
+          var d = player.getDuration();
+          if (d && isFinite(d) && d > 0) return d;
+        }
+        return fallbackDuration;
+      }
+
+      function updateFollowState(curSec, isPlaying) {
+        var dur = getDuration();
+        var pct = dur > 0 ? Math.min(100, (curSec / dur) * 100) : 0;
+        if (scrubberFill) scrubberFill.style.width = pct.toFixed(2) + '%';
+        if (timeLabel) timeLabel.textContent = fmtTime(curSec) + ' / ' + fmtTime(dur);
+        if (stickyPlay) {
+          stickyPlay.innerHTML = (isPlaying ? '&#10074;&#10074; PAUSE ' : '&#9654; WATCH ') + fmtTime(curSec);
+        }
+        var active = null;
+        for (var i = 0; i < paraBlocks.length; i++) {
+          var b = paraBlocks[i];
+          var st = parseFloat(b.getAttribute('data-start') || '0');
+          var en = parseFloat(b.getAttribute('data-end') || '0');
+          if (curSec >= st && curSec < en) {
+            active = b;
+            break;
+          }
+        }
+        if (active !== lastActivePara) {
+          if (lastActivePara) lastActivePara.classList.remove('is-playing');
+          if (active) {
+            active.classList.add('is-playing');
+            if (autoFollow && isPlaying) {
+              var r = active.getBoundingClientRect();
+              if (r.top < 80 || r.bottom > window.innerHeight - 60) {
+                active.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              }
+            }
+          }
+          lastActivePara = active;
+        }
+      }
+
+      function seekTo(targetSec) {
+        var sec = Math.max(0, Number(targetSec) || 0);
+        if (!isHttp) {
+          window.open('https://youtu.be/' + youtubeId + '?t=' + Math.floor(sec) + 's', '_blank', 'noopener');
+          updateFollowState(sec, false);
+          return;
+        }
+        if (stage && stage.hidden) {
+          stage.hidden = false;
+          if (toggleStageBtn) toggleStageBtn.textContent = '영상 접기';
+        }
+        if (playerReady && player) {
+          player.seekTo(sec, true);
+          player.playVideo();
+          updateFollowState(sec, true);
+        } else {
+          pendingSeek = sec;
+          if (stage) stage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
+
+      function toggleStickyPlay() {
+        if (!isHttp) {
+          window.open('https://youtu.be/' + youtubeId, '_blank', 'noopener');
+          return;
+        }
+        if (!playerReady || !player || typeof window.YT === 'undefined') {
+          if (stage) stage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
+        var st = player.getPlayerState();
+        if (st === window.YT.PlayerState.PLAYING) {
+          player.pauseVideo();
+        } else {
+          if (stage && stage.hidden) {
+            stage.hidden = false;
+            if (toggleStageBtn) toggleStageBtn.textContent = '영상 접기';
+          }
+          player.playVideo();
+        }
+      }
+
+      if (stickyPlay) stickyPlay.addEventListener('click', toggleStickyPlay);
+
+      if (followBtn) {
+        followBtn.addEventListener('click', function () {
+          autoFollow = !autoFollow;
+          followBtn.classList.toggle('is-active', autoFollow);
+          followBtn.textContent = autoFollow ? '문단 추적 ON' : '문단 추적 OFF';
+        });
+      }
+
+      if (toggleStageBtn && stage) {
+        toggleStageBtn.addEventListener('click', function () {
+          var willHide = !stage.hidden;
+          stage.hidden = willHide;
+          toggleStageBtn.textContent = willHide ? '영상 펼치기' : '영상 접기';
+        });
+      }
+
+      if (scrubber) {
+        scrubber.addEventListener('click', function (ev) {
+          var rect = scrubber.getBoundingClientRect();
+          var ratio = Math.max(0, Math.min(1, (ev.clientX - rect.left) / Math.max(rect.width, 1)));
+          seekTo(ratio * getDuration());
+        });
+      }
+
+      document.addEventListener('click', function (ev) {
+        var btn = ev.target.closest('[data-seek]');
+        if (!btn) return;
+        var sec = parseFloat(btn.getAttribute('data-seek') || '0');
+        if (!isNaN(sec)) seekTo(sec);
+      });
+
+      if (isHttp && mount) {
+        if (posterFallback) {
+          posterFallback.hidden = false;
+          posterFallback.addEventListener('click', function (ev) {
+            if (playerReady && player) {
+              ev.preventDefault();
+              posterFallback.hidden = true;
+              player.playVideo();
+            }
+          });
+        }
+        window.onYouTubeIframeAPIReady = function () {
+          player = new window.YT.Player('vox-yt-player', {
+            videoId: youtubeId,
+            playerVars: {
+              rel: 0,
+              modestbranding: 1,
+              playsinline: 1
+            },
+            events: {
+              onReady: function () {
+                playerReady = true;
+                if (posterFallback) posterFallback.hidden = true;
+                if (pendingSeek !== null) {
+                  var s = pendingSeek;
+                  pendingSeek = null;
+                  player.seekTo(s, true);
+                  player.playVideo();
+                }
+              },
+              onStateChange: function (ev) {
+                var playing = (ev.data === window.YT.PlayerState.PLAYING);
+                var cur = player && typeof player.getCurrentTime === 'function' ? player.getCurrentTime() : 0;
+                updateFollowState(cur || 0, playing);
+              }
+            }
+          });
+        };
+        var tag = document.createElement('script');
+        tag.src = 'https://www.youtube.com/iframe_api';
+        document.head.appendChild(tag);
+
+        window.setInterval(function () {
+          if (!playerReady || !player || typeof window.YT === 'undefined') return;
+          var playing = (player.getPlayerState() === window.YT.PlayerState.PLAYING);
+          if (playing) {
+            updateFollowState(player.getCurrentTime() || 0, true);
+          }
+        }, 250);
+      } else if (posterFallback) {
+        posterFallback.hidden = false;
+      }
+    })();
+  </script>
+
+</body>
+</html>

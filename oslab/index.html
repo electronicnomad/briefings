@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>전자유목민의 운영체제 연구소 — 아카이브</title>
+  <link rel="canonical" href="https://electronicnomad.net/briefings/oslab/" />
+  <meta property="og:url" content="https://electronicnomad.net/briefings/oslab/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="전자유목민의 운영체제 연구소" />
+  <meta property="og:title" content="전자유목민의 운영체제 연구소 — 아카이브" />
+  <meta property="og:description" content="컴퓨터 하드웨어, 메인프레임, UNIX 시스템, Linux 임베디드, 서버와 데이터센터, 네트워크 장비 등 전통 시스템 및 엔터프라이즈 인프라 엔지니어링" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #F7F6F1;
+      color: #141618;
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.6;
+    }
+    .arch-masthead {
+      background: #FFCB05;
+      color: #131313;
+      border-bottom: 2px solid #131313;
+      padding: 16px 24px;
+    }
+    .arch-masthead-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .arch-brand {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      text-decoration: none;
+      color: #131313;
+      font-weight: 900;
+      font-size: 20px;
+    }
+    .arch-brand small {
+      font-family: 'Roboto Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      opacity: 0.8;
+    }
+    .arch-nav {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .arch-nav a {
+      font-family: 'Roboto Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: #131313;
+      text-decoration: none;
+    }
+    .arch-wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 34px 24px 72px;
+    }
+    .arch-hero h1 {
+      margin: 0 0 8px;
+      font-size: clamp(26px, 3.6vw, 38px);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+    .arch-hero p {
+      margin: 0 0 10px;
+      color: #4E555E;
+      font-size: 15.5px;
+      word-break: keep-all;
+    }
+    .arch-stats {
+      font-family: 'Roboto Mono', monospace;
+      font-size: 12px;
+      color: #4E555E;
+      margin-bottom: 22px;
+    }
+    .arch-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #DDDAD0;
+    }
+    .arch-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .arch-tab {
+      background: #F2EFE7;
+      color: #141618;
+      border: 1px solid #DDDAD0;
+      padding: 7px 13px;
+      font-family: 'Noto Sans KR', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .arch-tab.is-active {
+      background: #131313;
+      color: #FFFFFF;
+      border-color: #131313;
+    }
+    .arch-search {
+      background: #FFFFFF;
+      color: #141618;
+      border: 1px solid #DDDAD0;
+      padding: 8px 12px;
+      min-width: 240px;
+      font-size: 13.5px;
+    }
+    .arch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 22px;
+    }
+    .arch-card {
+      background: #FFFFFF;
+      border: 1px solid #DDDAD0;
+      display: flex;
+      flex-direction: column;
+    }
+    .arch-card[hidden] {
+      display: none;
+    }
+    .arch-thumb-link {
+      position: relative;
+      display: block;
+      aspect-ratio: 16 / 9;
+      background: #141820;
+      overflow: hidden;
+    }
+    .arch-thumb-link img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .arch-thumb-empty {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      color: #8892A0;
+      font-family: 'Roboto Mono', monospace;
+      font-size: 12px;
+    }
+    .arch-theme-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 4px;
+    }
+    .arch-card-body {
+      padding: 16px 18px 18px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+    .arch-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .arch-prog-badge {
+      font-family: 'Roboto Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      letter-spacing: 0.06em;
+    }
+    .arch-mono {
+      font-family: 'Roboto Mono', monospace;
+      font-size: 11.5px;
+      color: #4E555E;
+    }
+    .arch-chip {
+      margin-left: auto;
+      font-family: 'Roboto Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border: 1px solid #DDDAD0;
+    }
+    .arch-chip.is-yt {
+      color: #0B875B;
+      border-color: #0B875B;
+    }
+    .arch-chip.is-draft {
+      color: #4E555E;
+    }
+    .arch-card-title {
+      margin: 0 0 8px;
+      font-size: 17px;
+      font-weight: 900;
+      line-height: 1.38;
+      word-break: keep-all;
+    }
+    .arch-card-title a {
+      color: #141618;
+      text-decoration: none;
+    }
+    .arch-card-title a:hover {
+      text-decoration: underline;
+    }
+    .arch-card-summary {
+      margin: 0 0 14px;
+      font-size: 13.5px;
+      color: #4E555E;
+      word-break: keep-all;
+      flex: 1;
+    }
+    .arch-tags {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .arch-tag {
+      font-family: 'Roboto Mono', monospace;
+      font-size: 11px;
+      background: #F2EFE7;
+      color: #4E555E;
+      padding: 2px 7px;
+    }
+  </style>
+</head>
+<body>
+  <header class="arch-masthead">
+    <div class="arch-masthead-inner">
+      <a class="arch-brand" href="index.html">
+        <span>전자유목민의 운영체제 연구소</span>
+        <small>ELECTRONICNOMAD&#x27;S OPERATING SYSTEM LAB</small>
+      </a>
+      <nav class="arch-nav"><a href="https://electronicnomad.net/">HOME</a><a href="../index.html">ALL ARCHIVES</a></nav>
+    </div>
+  </header>
+  <main class="arch-wrap">
+    <section class="arch-hero">
+      <h1>전자유목민의 운영체제 연구소</h1>
+      <p>컴퓨터 하드웨어, 메인프레임, UNIX 시스템, Linux 임베디드, 서버와 데이터센터, 네트워크 장비 등 전통 시스템 및 엔터프라이즈 인프라 엔지니어링</p>
+      <div class="arch-stats">총 8편 · YouTube 연동 7편 · 정적 배포 총 용량 6.6 MB (MP3/MP4 0개)</div>
+    </section>
+    
+        <div class="arch-controls">
+          <div class="arch-tabs">
+            <a class="arch-tab" href="../index.html" style="text-decoration:none;">&larr; 전체 아카이브로</a>
+          </div>
+          <input type="search" id="arch-search" class="arch-search" placeholder="제목·태그·키워드 검색..." aria-label="에피소드 검색" />
+        </div>
+        
+    <section class="arch-grid" id="arch-grid">
+      
+            <article class="arch-card" data-prog="oslab" data-search="symbolic link와 hard link 구조 분석: inode 설계부터 cow reflink·composefs까지 단순한 &#x27;바로가기&#x27;로 오해받기 쉬운 symbolic link와 hard link가 unix v1과 4.2bsd에서 각각 왜 탄생했는지 아키텍처 기원을 짚고, linux vfs 경로 해석과 ext4 fast symlink, busybox·무중단 배포·ostree 등 현업 실전 패턴을 살펴본다. 나아가 toctou·매직 링크 보안 이슈와 openat2(2), cow reflink, bind mount, composefs로 이어지는 현대 인프라의 진화를 심층 분석한다. 전자유목민의 운영체제 연구소 symbolic link hard link 심볼릭 링크 하드 링크 linux">
+              <a class="arch-thumb-link" href="2026-11-22-symbolic-link-hard-link-architecture/index.html">
+                <img src="2026-11-22-symbolic-link-hard-link-architecture/thumbnail.png" alt="Symbolic Link와 Hard Link 구조 분석: inode 설계부터 CoW Reflink·composefs까지" loading="lazy" />
+                <span class="arch-theme-bar" style="background:#FFCB05;"></span>
+              </a>
+              <div class="arch-card-body">
+                <div class="arch-meta-row">
+                  <span class="arch-prog-badge" style="background:#FFCB05;color:#131313;">OSLAB</span>
+                  <span class="arch-mono">2026-11-22 · 07:29</span>
+                  <span class="arch-chip is-draft">ARTICLE READY</span>
+                </div>
+                <h2 class="arch-card-title"><a href="2026-11-22-symbolic-link-hard-link-architecture/index.html">Symbolic Link와 Hard Link 구조 분석: inode 설계부터 CoW Reflink·composefs까지</a></h2>
+                <p class="arch-card-summary">단순한 &#x27;바로가기&#x27;로 오해받기 쉬운 Symbolic Link와 Hard Link가 UNIX V1과 4.2BSD에서 각각 왜 탄생했는지 아키텍처 기원을 짚고, Linux VFS 경로 해석과 ext4 Fast Symlink, BusyBox·무중단 배포·OSTree 등 현업 실전 패턴을 살펴본다. 나아가 TOCTOU·매직 링크 보안 이슈와 openat2(2), CoW Reflink, Bind Mount, composefs로 이어지는 현대 인프라의 진화를 심층 분석한다.</p>
+                <div class="arch-tags"><span class="arch-tag">#Symbolic Link</span><span class="arch-tag">#Hard Link</span><span class="arch-tag">#심볼릭 링크</span><span class="arch-tag">#하드 링크</span></div>
+              </div>
+            </article>
+            
+            <article class="arch-card" data-prog="oslab" data-search="8인치 메인프레임 로더에서 2026년 레거시 현장까지: 플로피디스크 하드웨어 아키텍처와 자기 기록 계보 심층 분석 1967년 ibm system/370 및 ibm 3330 컨트롤러의 마이크로코드 적재(icpl) 병목을 해결하기 위해 탄생한 8-inch 플로피디스크가 5.25-inch와 3.5-inch를 거쳐 현대 스토리지 계보에 남긴 아키텍처 유산을 심층 분석합니다. 접촉식 자기 기록과 fm/mfm/gcr 라인 코딩, nec µpd765와 apple disk ii 컨트롤러의 설계 대조, 1.44 mb 하이브리드 단위 오기의 진실, 그리고 2026년 현재까지 항공·철도 현장에서 운용되는 이유와 135 tpi 물리적 한계 및 플럭스(flux) 아카이빙 생태계를 다룹니다. 전자유목민의 운영체제 연구소 floppy disk 플로피디스크 ibm system/370 mfm">
+              <a class="arch-thumb-link" href="2026-11-21-floppy-disk-architecture-history/index.html">
+                <img src="2026-11-21-floppy-disk-architecture-history/thumbnail.png" alt="8인치 메인프레임 로더에서 2026년 레거시 현장까지: 플로피디스크 하드웨어 아키텍처와 자기 기록 계보 심층 분석" loading="lazy" />
+                <span class="arch-theme-bar" style="background:#FFCB05;"></span>
+              </a>
+              <div class="arch-card-body">
+                <div class="arch-meta-row">
+                  <span class="arch-prog-badge" style="background:#FFCB05;color:#131313;">OSLAB</span>
+                  <span class="arch-mono">2026-11-21 · 11:59</span>
+                  <span class="arch-chip is-yt">YOUTUBE LINKED</span>
+                </div>
+                <h2 class="arch-card-title"><a href="2026-11-21-floppy-disk-architecture-history/index.html">8인치 메인프레임 로더에서 2026년 레거시 현장까지: 플로피디스크 하드웨어 아키텍처와 자기 기록 계보 심층 분석</a></h2>
+                <p class="arch-card-summary">1967년 IBM System/370 및 IBM 3330 컨트롤러의 마이크로코드 적재(ICPL) 병목을 해결하기 위해 탄생한 8-inch 플로피디스크가 5.25-inch와 3.5-inch를 거쳐 현대 스토리지 계보에 남긴 아키텍처 유산을 심층 분석합니다. 접촉식 자기 기록과 FM/MFM/GCR 라인 코딩, NEC µPD765와 Apple Disk II 컨트롤러의 설계 대조, 1.44 MB 하이브리드 단위 오기의 진실, 그리고 2026년 현재까지 항공·철도 현장에서 운용되는 이유와 135 TPI 물리적 한계 및 플럭스(Flux) 아카이빙 생태계를 다룹니다.</p>
+                <div class="arch-tags"><span class="arch-tag">#Floppy Disk</span><span class="arch-tag">#플로피디스크</span><span class="arch-tag">#IBM</span><span class="arch-tag">#System/370</span></div>
+              </div>
+            </article>
+            
+            <article class="arch-card" data-prog="oslab" data-search="chroot 탈옥에서 solaris zones, docker, kubernetes까지 — 컨테이너 커널 격리와 클라우드 인프라 진화사 심층 분석 1979년 unix version 7의 chroot 시스템 콜과 jailbreak(탈옥) 메커니즘에서 출발해 2000년대 freebsd jails와 solaris containers(zones)로 완성된 상용 unix os 레벨 가상화, 이를 조합형 빌딩 블록(namespaces, cgroups v2, overlayfs)과 불변 이미지 표준으로 재정의한 linux와 docker(oci), 데이터센터 분산 운영체제로 자리 잡은 kubernetes와 ebpf 데이터패스, 그리고 공유 커널의 보안 한계를 극복하는 현대의 gvisor, aws firecracker, kata containers 기반 microvm 및 webassembly 하이브리드 런타임까지의 풀스택 아키텍처를 심층 분석합니다. 전자유목민의 운영체제 연구소 container 컨테이너 docker 도커 kubernetes">
+              <a class="arch-thumb-link" href="2026-11-19-container-kernel-isolation-kubernetes-evolution/index.html">
+                <img src="2026-11-19-container-kernel-isolation-kubernetes-evolution/thumbnail.png" alt="chroot 탈옥에서 Solaris Zones, Docker, Kubernetes까지 — 컨테이너 커널 격리와 클라우드 인프라 진화사 심층 분석" loading="lazy" />
+                <span class="arch-theme-bar" style="background:#FFCB05;"></span>
+              </a>
+              <div class="arch-card-body">
+                <div class="arch-meta-row">
+                  <span class="arch-prog-badge" style="background:#FFCB05;color:#131313;">OSLAB</span>
+                  <span class="arch-mono">2026-11-19 · 13:24</span>
+                  <span class="arch-chip is-yt">YOUTUBE LINKED</span>
+                </div>
+                <h2 class="arch-card-title"><a href="2026-11-19-container-kernel-isolation-kubernetes-evolution/index.html">chroot 탈옥에서 Solaris Zones, Docker, Kubernetes까지 — 컨테이너 커널 격리와 클라우드 인프라 진화사 심층 분석</a></h2>
+                <p class="arch-card-summary">1979년 UNIX Version 7의 chroot 시스템 콜과 Jailbreak(탈옥) 메커니즘에서 출발해 2000년대 FreeBSD Jails와 Solaris Containers(Zones)로 완성된 상용 UNIX OS 레벨 가상화, 이를 조합형 빌딩 블록(Namespaces, cgroups v2, OverlayFS)과 불변 이미지 표준으로 재정의한 Linux와 Docker(OCI), 데이터센터 분산 운영체제로 자리 잡은 Kubernetes와 eBPF 데이터패스, 그리고 공유 커널의 보안 한계를 극복하는 현대의 gVisor, AWS Firecracker, Kata Containers 기반 MicroVM 및 WebAssembly 하이브리드 런타임까지의 풀스택 아키텍처를 심층 분석합니다.</p>
+                <div class="arch-tags"><span class="arch-tag">#Container</span><span class="arch-tag">#컨테이너</span><span class="arch-tag">#Docker</span><span class="arch-tag">#도커</span></div>
+              </div>
+            </article>
+            
+            <article class="arch-card" data-prog="oslab" data-search="왜 unix와 linux는 kernel panic을 일으키는가: windows bsod부터 kdump까지 심층 분석 운영체제가 치명적 오류를 만났을 때 스스로 모든 cpu 코어를 정지시키는 unix/linux의 kernel panic과 windows의 bsod(blue screen of death)를 시스템 아키텍처 관점에서 심층 분석합니다. 단일 가상 주소 공간을 공유하는 모놀리식·하이브리드 커널에서 silent data corruption을 막기 위한 fail-stop 설계 철학, at&amp;t unix v6의 초기 코드와 하드웨어 mce/nmi 트리거, linux의 oops 대 panic 분기와 windows irql 아키텍처 및 kexec/kdump 메모리 덤프 메커니즘, 그리고 테라바이트급 서버 환경에서의 고가용성(ha) stonith 트레이드오프와 하드웨어 ras·ebpf·rust를 통한 최신 커널 안전성 기술을 종합적으로 다룹니다. 전자유목민의 운영체제 연구소 unix 유닉스 linux 리눅스 kernel panic">
+              <a class="arch-thumb-link" href="2026-11-15-unix-kernel-panic-bluescreen-architecture/index.html">
+                <img src="2026-11-15-unix-kernel-panic-bluescreen-architecture/thumbnail.png" alt="왜 UNIX와 Linux는 Kernel Panic을 일으키는가: Windows BSOD부터 kdump까지 심층 분석" loading="lazy" />
+                <span class="arch-theme-bar" style="background:#FFCB05;"></span>
+              </a>
+              <div class="arch-card-body">
+                <div class="arch-meta-row">
+                  <span class="arch-prog-badge" style="background:#FFCB05;color:#131313;">OSLAB</span>
+                  <span class="arch-mono">2026-11-15 · 10:19</span>
+                  <span class="arch-chip is-yt">YOUTUBE LINKED</span>
+                </div>
+                <h2 class="arch-card-title"><a href="2026-11-15-unix-kernel-panic-bluescreen-architecture/index.html">왜 UNIX와 Linux는 Kernel Panic을 일으키는가: Windows BSOD부터 kdump까지 심층 분석</a></h2>
+                <p class="arch-card-summary">운영체제가 치명적 오류를 만났을 때 스스로 모든 CPU 코어를 정지시키는 UNIX/Linux의 Kernel Panic과 Windows의 BSOD(Blue Screen of Death)를 시스템 아키텍처 관점에서 심층 분석합니다. 단일 가상 주소 공간을 공유하는 모놀리식·하이브리드 커널에서 Silent Data Corruption을 막기 위한 Fail-Stop 설계 철학, AT&amp;T UNIX V6의 초기 코드와 하드웨어 MCE/NMI 트리거, Linux의 Oops 대 Panic 분기와 Windows IRQL 아키텍처 및 kexec/kdump 메모리 덤프 메커니즘, 그리고 테라바이트급 서버 환경에서의 고가용성(HA) STONITH 트레이드오프와 하드웨어 RAS·eBPF·Rust를 통한 최신 커널 안전성 기술을 종합적으로 다룹니다.</p>
+                <div class="arch-tags"><span class="arch-tag">#UNIX</span><span class="arch-tag">#유닉스</span><span class="arch-tag">#Linux</span><span class="arch-tag">#리눅스</span></div>
+              </div>
+            </article>
+            
+            <article class="arch-card" data-prog="oslab" data-search="shell 아키텍처 심층 분석: kernel 인터페이스 원리부터 fork/exec 병목까지 운영체제에서 shell이 왜 kernel 밖의 user space 프로세스로 분리되었는지 그 역사적·구조적 기원을 짚어보고, tty/pty 서브시스템과 fork/execve 시스템 콜, vfs 파이프라인의 내부 동작 메커니즘을 심층 분석합니다. 나아가 unix/linux, 임베디드 busybox, 메인프레임 z/os, 네트워크 장비의 shell 스펙 차이와 대규모 메모리 환경에서의 페이지 테이블 복제 병목 및 현대 인프라에서의 위상을 종합적으로 다룹니다. 전자유목민의 운영체제 연구소 shell 셸 kernel 커널 unix">
+              <a class="arch-thumb-link" href="2026-11-15-os-shell-architecture-kernel-interface/index.html">
+                <img src="2026-11-15-os-shell-architecture-kernel-interface/thumbnail.png" alt="Shell 아키텍처 심층 분석: Kernel 인터페이스 원리부터 fork/exec 병목까지" loading="lazy" />
+                <span class="arch-theme-bar" style="background:#0B875B;"></span>
+              </a>
+              <div class="arch-card-body">
+                <div class="arch-meta-row">
+                  <span class="arch-prog-badge" style="background:#0B875B;color:#FFFFFF;">OSLAB</span>
+                  <span class="arch-mono">2026-11-15 · 09:49</span>
+                  <span class="arch-chip is-yt">YOUTUBE LINKED</span>
+                </div>
+                <h2 class="arch-card-title"><a href="2026-11-15-os-shell-architecture-kernel-interface/index.html">Shell 아키텍처 심층 분석: Kernel 인터페이스 원리부터 fork/exec 병목까지</a></h2>
+                <p class="arch-card-summary">운영체제에서 Shell이 왜 Kernel 밖의 User Space 프로세스로 분리되었는지 그 역사적·구조적 기원을 짚어보고, TTY/PTY 서브시스템과 fork/execve 시스템 콜, VFS 파이프라인의 내부 동작 메커니즘을 심층 분석합니다. 나아가 UNIX/Linux, 임베디드 BusyBox, 메인프레임 z/OS, 네트워크 장비의 Shell 스펙 차이와 대규모 메모리 환경에서의 페이지 테이블 복제 병목 및 현대 인프라에서의 위상을 종합적으로 다룹니다.</p>
+                <div class="arch-tags"><span class="arch-tag">#Shell</span><span class="arch-tag">#셸</span><span class="arch-tag">#Kernel</span><span class="arch-tag">#커널</span></div>
+              </div>
+            </article>
+            
+            <article class="arch-card" data-prog="oslab" data-search="특권의 경계: kernel land, user land, 그리고 하드웨어 protection ring 아키텍처 심층 분석 multics와 intel 80286의 4-ring 설계부터 현대 64비트 os가 ring 0와 ring 3만 사용하는 구조적 이유, mmu 페이지 테이블 격리와 syscall 하드웨어 시퀀스를 분석합니다. 이어서 x86_64, aarch64, risc-v, ibm z의 특권 레벨 규격과 시스템 콜 컨텍스트 스위칭의 정량적 레이턴시, vdso·io_uring·dpdk를 통한 현업 최적화 기법, 그리고 ebpf와 최신 intel fred에 이르는 차세대 특권 전환 아키텍처까지 폭넓게 살펴봅니다. 전자유목민의 운영체제 연구소 kernel land user land protection ring ring 0 운영체제">
+              <a class="arch-thumb-link" href="2026-11-15-kernel-user-land-protection-rings/index.html">
+                <img src="2026-11-15-kernel-user-land-protection-rings/thumbnail.png" alt="특권의 경계: Kernel Land, User Land, 그리고 하드웨어 Protection Ring 아키텍처 심층 분석" loading="lazy" />
+                <span class="arch-theme-bar" style="background:#FFCB05;"></span>
+              </a>
+              <div class="arch-card-body">
+                <div class="arch-meta-row">
+                  <span class="arch-prog-badge" style="background:#FFCB05;color:#131313;">OSLAB</span>
+                  <span class="arch-mono">2026-11-15 · 10:12</span>
+                  <span class="arch-chip is-yt">YOUTUBE LINKED</span>
+                </div>
+                <h2 class="arch-card-title"><a href="2026-11-15-kernel-user-land-protection-rings/index.html">특권의 경계: Kernel Land, User Land, 그리고 하드웨어 Protection Ring 아키텍처 심층 분석</a></h2>
+                <p class="arch-card-summary">Multics와 Intel 80286의 4-Ring 설계부터 현대 64비트 OS가 Ring 0와 Ring 3만 사용하는 구조적 이유, MMU 페이지 테이블 격리와 SYSCALL 하드웨어 시퀀스를 분석합니다. 이어서 x86_64, AArch64, RISC-V, IBM Z의 특권 레벨 규격과 시스템 콜 컨텍스트 스위칭의 정량적 레이턴시, vDSO·io_uring·DPDK를 통한 현업 최적화 기법, 그리고 eBPF와 최신 Intel FRED에 이르는 차세대 특권 전환 아키텍처까지 폭넓게 살펴봅니다.</p>
+                <div class="arch-tags"><span class="arch-tag">#Kernel Land</span><span class="arch-tag">#User Land</span><span class="arch-tag">#Protection Ring</span><span class="arch-tag">#Ring 0</span></div>
+              </div>
+            </article>
+            
+            <article class="arch-card" data-prog="oslab" data-search="ibm 메인프레임 z/os 아키텍처: 금융권 코어뱅킹이 x86 클라우드로 쉽게 대체되지 않는 이유 x86과 arm 기반 클라우드가 데이터센터를 장악한 오늘날에도 글로벌 대형 은행과 카드사의 코어뱅킹(계정계) 심장부에는 여전히 ibm 메인프레임과 z/os가 자리 잡고 있습니다. 연산 코어(cp)와 입출력 전담 프로세서(sap/dpu)의 철저한 물리적 분리, 컨텍스트 스위칭 오버헤드를 제거한 zhyperlink 동기식 i/o, 하드웨어 십진 연산 유닛부터 시작해, 99.99999% 가용성을 구현하는 raim 메모리·cpu sparing 기술, 그리고 오픈시스템 분산 db의 난제인 캐시 일관성과 락 경합을 하드웨어 벡터로 해결한 parallel sysplex 및 coupling facility의 내부 구조를 분석합니다. 나아가 분산 전환 시 직면하는 acid 정합성 딜레마와 배치 windows 병목, msu 과금 및 인력 고령화 문제, 그리고 최근 금융권이 택한 듀얼 코어뱅킹 공존 전략까지 심층 분석합니다. 전자유목민의 운영체제 연구소 ibm z/os 메인프레임 mainframe z17">
+              <a class="arch-thumb-link" href="2026-11-14-ibm-zos-mainframe-core-banking/index.html">
+                <img src="2026-11-14-ibm-zos-mainframe-core-banking/thumbnail.png" alt="IBM 메인프레임 z/OS 아키텍처: 금융권 코어뱅킹이 x86 클라우드로 쉽게 대체되지 않는 이유" loading="lazy" />
+                <span class="arch-theme-bar" style="background:#FFCB05;"></span>
+              </a>
+              <div class="arch-card-body">
+                <div class="arch-meta-row">
+                  <span class="arch-prog-badge" style="background:#FFCB05;color:#131313;">OSLAB</span>
+                  <span class="arch-mono">2026-11-14 · 09:11</span>
+                  <span class="arch-chip is-yt">YOUTUBE LINKED</span>
+                </div>
+                <h2 class="arch-card-title"><a href="2026-11-14-ibm-zos-mainframe-core-banking/index.html">IBM 메인프레임 z/OS 아키텍처: 금융권 코어뱅킹이 x86 클라우드로 쉽게 대체되지 않는 이유</a></h2>
+                <p class="arch-card-summary">x86과 ARM 기반 클라우드가 데이터센터를 장악한 오늘날에도 글로벌 대형 은행과 카드사의 코어뱅킹(계정계) 심장부에는 여전히 IBM 메인프레임과 z/OS가 자리 잡고 있습니다. 연산 코어(CP)와 입출력 전담 프로세서(SAP/DPU)의 철저한 물리적 분리, 컨텍스트 스위칭 오버헤드를 제거한 zHyperLink 동기식 I/O, 하드웨어 십진 연산 유닛부터 시작해, 99.99999% 가용성을 구현하는 RAIM 메모리·CPU Sparing 기술, 그리고 오픈시스템 분산 DB의 난제인 캐시 일관성과 락 경합을 하드웨어 벡터로 해결한 Parallel Sysplex 및 Coupling Facility의 내부 구조를 분석합니다. 나아가 분산 전환 시 직면하는 ACID 정합성 딜레마와 배치 Windows 병목, MSU 과금 및 인력 고령화 문제, 그리고 최근 금융권이 택한 듀얼 코어뱅킹 공존 전략까지 심층 분석합니다.</p>
+                <div class="arch-tags"><span class="arch-tag">#IBM</span><span class="arch-tag">#z/OS</span><span class="arch-tag">#메인프레임</span><span class="arch-tag">#Mainframe</span></div>
+              </div>
+            </article>
+            
+            <article class="arch-card" data-prog="oslab" data-search="상용 unix에서 linux로의 대전환: x86_64 numa, 커널 스케줄러, 그리고 엔터프라이즈 ras 아키텍처 분석 1990년대 엔터프라이즈 데이터센터를 지배했던 solaris, aix, hp-ux 등 수직 통합형 상용 unix 시스템이 물리적·경제적 한계에 부딪히며 x86_64 및 linux 기반 개방형 표준 인프라(u2l)로 재편된 기술적 원인을 심층 분석합니다. itanium(epic)의 실패와 x86_64 ccnuma 아키텍처의 부상, big-endian에서 little-endian으로의 메모리 정렬 전환, cfs/eevdf 스케줄러와 io_uring·ebpf 등 linux 커널의 도약, 그리고 mca/edac 기반 하드웨어 ras와 차세대 cxl 메모리 풀링까지 엔터프라이즈 서버 아키텍처의 진화사를 총망라합니다. 전자유목민의 운영체제 연구소 unix 유닉스 linux 리눅스 u2l">
+              <a class="arch-thumb-link" href="2026-11-14-commercial-unix-to-linux-migration/index.html">
+                <img src="2026-11-14-commercial-unix-to-linux-migration/thumbnail.png" alt="상용 UNIX에서 Linux로의 대전환: x86_64 NUMA, 커널 스케줄러, 그리고 엔터프라이즈 RAS 아키텍처 분석" loading="lazy" />
+                <span class="arch-theme-bar" style="background:#FFCB05;"></span>
+              </a>
+              <div class="arch-card-body">
+                <div class="arch-meta-row">
+                  <span class="arch-prog-badge" style="background:#FFCB05;color:#131313;">OSLAB</span>
+                  <span class="arch-mono">2026-11-14 · 15:56</span>
+                  <span class="arch-chip is-yt">YOUTUBE LINKED</span>
+                </div>
+                <h2 class="arch-card-title"><a href="2026-11-14-commercial-unix-to-linux-migration/index.html">상용 UNIX에서 Linux로의 대전환: x86_64 NUMA, 커널 스케줄러, 그리고 엔터프라이즈 RAS 아키텍처 분석</a></h2>
+                <p class="arch-card-summary">1990년대 엔터프라이즈 데이터센터를 지배했던 Solaris, AIX, HP-UX 등 수직 통합형 상용 UNIX 시스템이 물리적·경제적 한계에 부딪히며 x86_64 및 Linux 기반 개방형 표준 인프라(U2L)로 재편된 기술적 원인을 심층 분석합니다. Itanium(EPIC)의 실패와 x86_64 ccNUMA 아키텍처의 부상, Big-Endian에서 Little-Endian으로의 메모리 정렬 전환, CFS/EEVDF 스케줄러와 io_uring·eBPF 등 Linux 커널의 도약, 그리고 MCA/EDAC 기반 하드웨어 RAS와 차세대 CXL 메모리 풀링까지 엔터프라이즈 서버 아키텍처의 진화사를 총망라합니다.</p>
+                <div class="arch-tags"><span class="arch-tag">#UNIX</span><span class="arch-tag">#유닉스</span><span class="arch-tag">#Linux</span><span class="arch-tag">#리눅스</span></div>
+              </div>
+            </article>
+            
+    </section>
+  </main>
+  <script>
+    (function () {
+      var currentProg = 'all';
+      var tabs = Array.prototype.slice.call(document.querySelectorAll('.arch-tab[data-filter]'));
+      var searchInput = document.getElementById('arch-search');
+      var cards = Array.prototype.slice.call(document.querySelectorAll('.arch-card'));
+
+      function applyFilter() {
+        var q = (searchInput ? searchInput.value : '').trim().toLowerCase();
+        for (var i = 0; i < cards.length; i++) {
+          var c = cards[i];
+          var progOk = (currentProg === 'all') || (c.getAttribute('data-prog') === currentProg);
+          var text = c.getAttribute('data-search') || '';
+          var queryOk = !q || text.indexOf(q) !== -1;
+          c.hidden = !(progOk && queryOk);
+        }
+      }
+
+      tabs.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          currentProg = btn.getAttribute('data-filter') || 'all';
+          tabs.forEach(function (t) { t.classList.toggle('is-active', t === btn); });
+          applyFilter();
+        });
+      });
+      if (searchInput) {
+        searchInput.addEventListener('input', applyFilter);
+      }
+    })();
+  </script>
+</body>
+</html>

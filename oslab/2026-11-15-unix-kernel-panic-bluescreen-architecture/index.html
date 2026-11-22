@@ -1,0 +1,2502 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme-color="yellow">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>왜 UNIX와 Linux는 Kernel Panic을 일으키는가: Windows BSOD부터 kdump까지 심층 분석 — 전자유목민의 운영체제 연구소</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Noto+Sans+KR:wght@500;700;900&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="canonical" href="https://electronicnomad.net/briefings/oslab/2026-11-15-unix-kernel-panic-bluescreen-architecture/" />
+  <meta property="og:url" content="https://electronicnomad.net/briefings/oslab/2026-11-15-unix-kernel-panic-bluescreen-architecture/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="전자유목민의 운영체제 연구소 (electronicnomad&#x27;s Operating System Lab)" />
+  <meta property="og:title" content="왜 UNIX와 Linux는 Kernel Panic을 일으키는가: Windows BSOD부터 kdump까지 심층 분석" />
+  <meta property="og:description" content="운영체제가 치명적 오류를 만났을 때 스스로 모든 CPU 코어를 정지시키는 UNIX/Linux의 Kernel Panic과 Windows의 BSOD(Blue Screen of Death)를 시스템 아키텍처 관점에서 심층 분석합니다. 단일 가상 주소 공간을 공유하는 모놀리식·하이브리드 커널에서 Silent Data Corruption을 막기 위한 Fail-Stop 설계 철학, AT&amp;T UNIX V6의 초기 코드와 하드웨어 MCE/NMI 트리거, Linux의 Oops 대 Panic 분기와 Windows IRQL 아키텍처 및 kexec/kdump 메모리 덤프 메커니즘, 그리고 테라바이트급 서버 환경에서의 고가용성(HA) STONITH 트레이드오프와 하드웨어 RAS·eBPF·Rust를 통한 최신 커널 안전성 기술을 종합적으로 다룹니다." />
+  <meta property="og:image" content="https://electronicnomad.net/briefings/oslab/2026-11-15-unix-kernel-panic-bluescreen-architecture/thumbnail.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <style>
+    :root {
+      --vox-accent: #FFF200;
+      --vox-on-accent: #131313;
+      --vox-marker: #FFF200;
+      --vox-pale: #FDFACE;
+      --vox-pale-soft: rgba(253, 250, 206, 0.55);
+      --vox-chart-primary: #1D5BFF;
+      --vox-chart-area: rgba(29, 91, 255, 0.09);
+      --vox-yellow: #FFF200;
+      --vox-yellow-pale: #FDFACE;
+      --vox-ink: #131313;
+      --vox-muted: #4A4A4A;
+      --vox-subtle: #636363;
+      --vox-bg: #FFFFFF;
+      --vox-callout: #FBFBFB;
+      --vox-paper-tint: #F6F4EE;
+      --vox-hairline: #E9E9E9;
+      --vox-cobalt: #1D5BFF;
+      --vox-emerald: #0B875B;
+      --vox-coral: #EE0033;
+      --font-sans: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-serif: 'Nanum Myeongjo', Georgia, 'Times New Roman', serif;
+      --font-mono: 'Roboto Mono', 'Noto Sans Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--vox-bg);
+      color: var(--vox-ink);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-serif);
+      color: var(--vox-ink);
+      background: var(--vox-bg);
+      line-height: 1.75;
+    }
+
+    /* Top Vox.com Signature Accent Masthead */
+    .vox-masthead {
+      background: var(--vox-yellow);
+      border-bottom: 1px solid var(--vox-ink);
+      padding: 14px 24px;
+    }
+
+    .vox-masthead-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .vox-brand {
+      display: flex;
+      align-items: baseline;
+      gap: 6px 12px;
+      flex-wrap: wrap;
+      text-decoration: none;
+      color: var(--vox-ink);
+      word-break: keep-all;
+    }
+
+    .vox-brand-ko {
+      font-family: var(--font-sans);
+      font-weight: 900;
+      font-size: 19px;
+      letter-spacing: -0.02em;
+    }
+
+    .vox-brand-en {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--vox-ink);
+      opacity: 0.78;
+    }
+
+    .vox-nav {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .vox-nav a {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--vox-ink);
+      text-decoration: none;
+      padding-bottom: 2px;
+      border-bottom: 1px solid transparent;
+    }
+
+    .vox-nav a:hover {
+      border-bottom-color: var(--vox-ink);
+    }
+
+    /* Sticky 54px Accent Context Bar on Scroll (Live Vox.com Pattern) */
+    .vox-sticky-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 54px;
+      background: var(--vox-yellow);
+      border-bottom: 1px solid var(--vox-ink);
+      z-index: 200;
+      transform: translateY(-105%);
+      transition: transform 0.2s ease;
+      display: flex;
+      align-items: center;
+    }
+
+    .vox-sticky-bar.is-visible {
+      transform: translateY(0);
+    }
+
+    .vox-sticky-inner {
+      max-width: 1080px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .vox-sticky-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .vox-sticky-part {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      background: var(--vox-ink);
+      color: var(--vox-yellow);
+      padding: 3px 8px;
+      white-space: nowrap;
+    }
+
+    .vox-sticky-title {
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--vox-ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .vox-sticky-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .vox-sticky-play {
+      background: var(--vox-ink);
+      color: var(--vox-yellow);
+      border: none;
+      padding: 6px 12px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .vox-sticky-progress {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 3px;
+      width: 0%;
+      background: var(--vox-ink);
+    }
+
+    /* Vox Signature Link Treatment (Zero Radius, Inset Highlighter Hover) */
+    .vox-link {
+      color: var(--vox-ink);
+      text-decoration: none;
+      box-shadow: inset 0 -1px 0 0 var(--vox-ink);
+      transition: box-shadow 0.14s ease;
+    }
+
+    .vox-link:hover {
+      box-shadow: inset 0 -9px 0 0 var(--vox-marker);
+    }
+
+    /* Dotted Baseline Utility (4px Repeat Pitch) */
+    .vox-dotted-baseline {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='2' viewBox='0 0 4 2'%3E%3Ccircle cx='1' cy='1' r='0.85' fill='%23131313'/%3E%3C/svg%3E");
+      background-repeat: repeat-x;
+      background-position: 0 1.06em;
+      background-size: 4px 2px;
+      padding-bottom: 3px;
+    }
+
+    /* Feature Hero Header */
+    .vox-hero {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 52px 24px 32px;
+      border-bottom: 1px dotted var(--vox-ink);
+    }
+
+    .vox-rubric-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .vox-badge-yellow {
+      background: var(--vox-yellow);
+      color: var(--vox-ink);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 4px 9px;
+    }
+
+    .vox-kicker-mono {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--vox-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vox-kicker-unit {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--vox-subtle);
+      border-left: 1px solid var(--vox-hairline);
+      padding-left: 10px;
+    }
+
+    .vox-hero-h1 {
+      font-family: var(--font-sans);
+      font-weight: 900;
+      font-size: clamp(32px, 4.4vw, 48px);
+      line-height: 1.16;
+      letter-spacing: -0.025em;
+      margin: 0 0 20px;
+      word-break: keep-all;
+    }
+
+    .vox-hero-dek {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: clamp(18px, 2.1vw, 22px);
+      line-height: 1.55;
+      color: var(--vox-muted);
+      margin: 0 0 26px;
+      word-break: keep-all;
+    }
+
+    .vox-byline-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-top: 16px;
+      border-top: 1px solid var(--vox-hairline);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--vox-subtle);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vox-tags-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .vox-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--vox-muted);
+      background: var(--vox-paper-tint);
+      padding: 3px 8px;
+    }
+
+    .vox-asset-links {
+      margin-top: 12px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--vox-subtle);
+    }
+
+    /* Inline Podcast Audio Player (Zero Drop-Shadow, 1px Hairline + 12px Yellow Top Bar) */
+    .vox-audio-card {
+      max-width: 860px;
+      margin: 28px auto 8px;
+      padding: 0 24px;
+    }
+
+    .vox-player-main {
+      background: var(--vox-callout);
+      border-top: 12px solid var(--vox-yellow);
+      border-left: 1px solid var(--vox-hairline);
+      border-right: 1px solid var(--vox-hairline);
+      border-bottom: 1px solid var(--vox-hairline);
+      padding: 20px 22px;
+      display: flex;
+      align-items: flex-start;
+      gap: 18px;
+    }
+
+    .vox-play-btn {
+      width: 54px;
+      height: 54px;
+      background: var(--vox-yellow);
+      border: 1.5px solid var(--vox-ink);
+      color: var(--vox-ink);
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .vox-play-btn:hover {
+      background: var(--vox-ink);
+      color: var(--vox-yellow);
+    }
+
+    .vox-player-TrackCol {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .vox-player-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .vox-player-controls-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .vox-player-ctrl-btn {
+      background: #FFFFFF;
+      border: 1px solid var(--vox-hairline);
+      color: var(--vox-ink);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      cursor: pointer;
+    }
+
+    .vox-player-ctrl-btn.is-active {
+      background: var(--vox-yellow-pale);
+      border-color: var(--vox-ink);
+    }
+
+    .vox-time-mono {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--vox-ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vox-scrubber {
+      position: relative;
+      height: 10px;
+      background: #E5E2DA;
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
+
+    .vox-scrubber-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      background: var(--vox-ink);
+    }
+
+    .vox-scrubber-tick {
+      position: absolute;
+      top: -2px;
+      bottom: -2px;
+      width: 2px;
+      background: var(--vox-bg);
+      border-right: 1px solid var(--vox-ink);
+      z-index: 2;
+    }
+
+    .vox-chapter-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .vox-chapter-chip {
+      background: #FFFFFF;
+      border: 1px solid var(--vox-hairline);
+      padding: 4px 9px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--vox-ink);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .vox-chapter-chip:hover {
+      background: var(--vox-yellow-pale);
+      border-color: var(--vox-ink);
+    }
+
+    .vox-chip-time {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--vox-subtle);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vox-video-drawer {
+      border-left: 1px solid var(--vox-hairline);
+      border-right: 1px solid var(--vox-hairline);
+      border-bottom: 1px solid var(--vox-hairline);
+      background: #0F1011;
+      padding: 16px;
+    }
+
+    .vox-video-drawer video {
+      width: 100%;
+      max-height: 480px;
+      display: block;
+    }
+
+    /* Main Article Stream */
+    .vox-main {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 24px 24px 88px;
+    }
+
+    .vox-article-section {
+      margin-top: 44px;
+    }
+
+    .vox-sec-header {
+      max-width: 720px;
+      margin: 0 auto 28px;
+      padding-top: 28px;
+      border-top: 1px dotted var(--vox-ink);
+    }
+
+    .vox-sec-kicker-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .vox-brick-inline {
+      display: inline-block;
+      width: 36px;
+      height: 8px;
+      background: var(--vox-yellow);
+    }
+
+    .vox-brick-70 {
+      display: block;
+      width: 70px;
+      height: 14px;
+      background: var(--vox-yellow);
+      margin-bottom: 10px;
+    }
+
+    .vox-sec-time-mono {
+      margin-left: auto;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--vox-subtle);
+    }
+
+    .vox-sec-title {
+      font-family: var(--font-sans);
+      font-weight: 900;
+      font-size: clamp(24px, 3.1vw, 34px);
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+      margin: 0 0 10px;
+      word-break: keep-all;
+    }
+
+    .vox-sec-dek {
+      font-family: var(--font-serif);
+      font-size: 17.5px;
+      line-height: 1.5;
+      color: var(--vox-muted);
+      margin: 0;
+      word-break: keep-all;
+    }
+
+    /* Section Key Takeaways Box */
+    .vox-section-brief {
+      max-width: 660px;
+      margin: 0 auto 30px;
+      background: var(--vox-callout);
+      border-top: 6px solid var(--vox-yellow);
+      border-left: 1px solid var(--vox-hairline);
+      border-right: 1px solid var(--vox-hairline);
+      border-bottom: 1px solid var(--vox-hairline);
+      padding: 18px 22px;
+    }
+
+    .vox-brief-list {
+      list-style: none;
+      padding: 0;
+      margin: 12px 0 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .vox-brief-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.45;
+      color: var(--vox-ink);
+      word-break: keep-all;
+    }
+
+    .vox-step-circle {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--vox-yellow);
+      color: var(--vox-ink);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    /* Paragraph Subheads & Body Prose (640px Measure + Timestamp Gutter) */
+    .vox-para-subhead {
+      max-width: 640px;
+      margin: 34px auto 10px;
+    }
+
+    .vox-subhead-kicker {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--vox-subtle);
+      margin-bottom: 4px;
+    }
+
+    .vox-para-h3 {
+      font-family: var(--font-sans);
+      font-weight: 900;
+      font-size: 21px;
+      line-height: 1.28;
+      margin: 0;
+      color: var(--vox-ink);
+      word-break: keep-all;
+    }
+
+    .vox-para-block {
+      max-width: 720px;
+      margin: 0 auto 22px;
+      display: grid;
+      grid-template-columns: 64px minmax(0, 640px);
+      gap: 16px;
+      align-items: baseline;
+      padding: 6px 8px;
+      border-left: 3px solid transparent;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .vox-para-block.is-playing {
+      background: var(--vox-pale-soft);
+      border-left-color: var(--vox-accent);
+    }
+
+    .vox-para-gutter {
+      text-align: right;
+    }
+
+    .vox-para-time,
+    .vox-para-time-static {
+      background: transparent;
+      border: none;
+      padding: 2px 4px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--vox-subtle);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vox-para-time {
+      cursor: pointer;
+    }
+
+    .vox-para-time:hover {
+      background: var(--vox-yellow);
+      color: var(--vox-ink);
+    }
+
+    .vox-prose {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 19px;
+      line-height: 1.82;
+      letter-spacing: -0.005em;
+      color: var(--vox-ink);
+      word-break: keep-all;
+    }
+
+    .vox-prose.has-dropcap::first-letter {
+      float: left;
+      font-family: var(--font-sans);
+      font-weight: 900;
+      font-size: 54px;
+      line-height: 0.92;
+      padding: 4px 10px 0 0;
+      color: var(--vox-ink);
+    }
+
+    /* Shared Inline Visual Figure Frame */
+    .vox-figure {
+      margin: 34px auto 38px;
+      background: var(--vox-callout);
+      border-left: 1px solid var(--vox-hairline);
+      border-right: 1px solid var(--vox-hairline);
+      border-bottom: 1px solid var(--vox-hairline);
+      padding: 26px 28px;
+    }
+
+    .vox-box-head-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .vox-kicker-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .vox-seek-chip {
+      background: #FFFFFF;
+      border: 1px solid var(--vox-hairline);
+      padding: 3px 9px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--vox-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vox-seek-chip:hover {
+      background: var(--vox-yellow);
+      border-color: var(--vox-ink);
+      color: var(--vox-ink);
+    }
+
+    .vox-seek-icon {
+      font-size: 9px;
+    }
+
+    .vox-fig-title {
+      font-family: var(--font-sans);
+      font-weight: 900;
+      font-size: clamp(20px, 2.4vw, 26px);
+      line-height: 1.22;
+      letter-spacing: -0.02em;
+      margin: 0 0 6px;
+      color: var(--vox-ink);
+      word-break: keep-all;
+    }
+
+    .vox-fig-dek {
+      font-family: var(--font-serif);
+      font-size: 15.5px;
+      line-height: 1.48;
+      color: var(--vox-muted);
+      margin: 0 0 20px;
+      word-break: keep-all;
+    }
+
+    .vox-fig-source {
+      margin-top: 18px;
+      padding-top: 10px;
+      border-top: 1px solid var(--vox-hairline);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.4;
+      color: var(--vox-subtle);
+    }
+
+    /* 1. Concept Card (12px Accent Top Bar) */
+    .vox-concept-box {
+      max-width: 720px;
+      border-top: 12px solid var(--vox-yellow);
+    }
+
+    .vox-concept-term {
+      font-family: var(--font-sans);
+      font-weight: 900;
+      font-size: 27px;
+      line-height: 1.2;
+      margin: 4px 0 14px;
+    }
+
+    .vox-concept-def {
+      font-family: var(--font-serif);
+      font-size: 17px;
+      line-height: 1.68;
+      color: var(--vox-ink);
+      margin: 0 0 16px;
+      word-break: keep-all;
+    }
+
+    .vox-concept-points {
+      list-style: none;
+      padding: 14px 0 0;
+      margin: 0;
+      border-top: 1px dotted var(--vox-ink);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .vox-concept-points li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.45;
+      word-break: keep-all;
+    }
+
+    /* 1b. Archival Hardware Photo Card (12px Accent Top Bar + 2-Column Matte Frame) */
+    .vox-hardware-figure {
+      border-top: 12px solid var(--vox-yellow);
+    }
+
+    .vox-hardware-grid {
+      display: grid;
+      grid-template-columns: 1.06fr 0.94fr;
+      gap: 24px;
+      align-items: center;
+      margin-top: 8px;
+    }
+
+    .vox-hardware-frame {
+      background: #161614;
+      border: 2px solid var(--vox-ink);
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 220px;
+    }
+
+    .vox-hardware-frame img {
+      width: 100%;
+      max-height: 320px;
+      height: auto;
+      object-fit: contain;
+      display: block;
+    }
+
+    .vox-hardware-meta {
+      min-width: 0;
+    }
+
+    /* 2. Horizontal Bar & Line Chart Figures (8px Accent Top Bar) */
+    .vox-chart-figure {
+      border-top: 8px solid var(--vox-yellow);
+    }
+
+    .vox-hbar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .vox-hbar-row {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      gap: 16px;
+      align-items: center;
+      padding-bottom: 12px;
+      border-bottom: 1px dotted #D5D2C8;
+    }
+
+    .vox-hbar-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .vox-hbar-label {
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--vox-muted);
+      text-align: right;
+      line-height: 1.3;
+      word-break: keep-all;
+    }
+
+    .vox-hbar-row.is-highlight .vox-hbar-label {
+      font-weight: 900;
+      color: var(--vox-ink);
+    }
+
+    .vox-hbar-track {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-left: 2px solid var(--vox-ink);
+      min-height: 36px;
+    }
+
+    .vox-hbar-fill {
+      height: 28px;
+      background: #78746C;
+      min-width: 6px;
+    }
+
+    .vox-hbar-fill.is-highlight {
+      background: var(--vox-chart-primary);
+      border-right: 5px solid var(--vox-accent);
+    }
+
+    .vox-hbar-val {
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--vox-ink);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vox-hbar-val.is-highlight {
+      background: var(--vox-yellow);
+      padding: 2px 8px;
+    }
+
+    .vox-svg-wrap {
+      width: 100%;
+      margin-top: 10px;
+      background: #FFFFFF;
+      border: 1px solid var(--vox-hairline);
+      padding: 8px;
+    }
+
+    .vox-svg-wrap svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* 3. Split Compare Zebra Table (6px Accent Top Bar + Pale Highlight Column) */
+    .vox-table-figure {
+      border-top: 6px solid var(--vox-yellow);
+    }
+
+    .vox-table-scroll {
+      overflow-x: auto;
+      margin-top: 16px;
+    }
+
+    .vox-compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #FFFFFF;
+      border: 1px solid var(--vox-hairline);
+    }
+
+    .vox-compare-table th,
+    .vox-compare-table td {
+      padding: 13px 16px;
+      text-align: left;
+      vertical-align: middle;
+      word-break: keep-all;
+    }
+
+    .vox-compare-table thead tr {
+      border-bottom: 2px solid var(--vox-ink);
+      background: #F5F3EE;
+    }
+
+    .vox-th-dim {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--vox-subtle);
+      border-right: 1px dotted var(--vox-ink);
+      width: 22%;
+    }
+
+    .vox-th-left {
+      font-family: var(--font-sans);
+      font-size: 15.5px;
+      font-weight: 900;
+      color: var(--vox-muted);
+      border-right: 1px dotted var(--vox-ink);
+      width: 39%;
+    }
+
+    .vox-th-right {
+      font-family: var(--font-sans);
+      font-size: 15.5px;
+      font-weight: 900;
+      color: var(--vox-ink);
+      background: var(--vox-yellow-pale);
+      width: 39%;
+    }
+
+    .vox-sq-yellow {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      background: var(--vox-yellow);
+      border: 1.5px solid var(--vox-ink);
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+
+    .vox-compare-table tbody tr {
+      border-bottom: 1px solid var(--vox-hairline);
+    }
+
+    .vox-compare-table tbody tr:nth-child(even) {
+      background: #FAF8F3;
+    }
+
+    .vox-td-dim {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--vox-muted);
+      border-right: 1px dotted var(--vox-ink);
+    }
+
+    .vox-td-left {
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      font-weight: 500;
+      color: var(--vox-muted);
+      border-right: 1px dotted var(--vox-ink);
+      line-height: 1.45;
+    }
+
+    .vox-td-right {
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--vox-ink);
+      background: var(--vox-pale-soft);
+      line-height: 1.45;
+    }
+
+    .vox-compare-table tbody tr:nth-child(even) .vox-td-right {
+      background: var(--vox-yellow-pale);
+    }
+
+    /* 4. Flow Diagram Cards */
+    .vox-flow-figure {
+      border-top: 6px solid var(--vox-ink);
+    }
+
+    .vox-flow-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .vox-flow-card {
+      background: #FFFFFF;
+      border-top: 3px solid var(--vox-ink);
+      border-left: 1px solid var(--vox-hairline);
+      border-right: 1px solid var(--vox-hairline);
+      border-bottom: 1px solid var(--vox-hairline);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .vox-flow-card.is-final {
+      background: var(--vox-yellow-pale);
+      border-top: 6px solid var(--vox-yellow);
+    }
+
+    .vox-flow-step-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .vox-flow-title {
+      font-family: var(--font-sans);
+      font-size: 16px;
+      font-weight: 900;
+      line-height: 1.3;
+      color: var(--vox-ink);
+      word-break: keep-all;
+    }
+
+    .vox-flow-sub {
+      margin: 4px 0 0;
+      padding-top: 8px;
+      border-top: 1px dotted #D5D2C8;
+      font-family: var(--font-serif);
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--vox-muted);
+      word-break: keep-all;
+    }
+
+    .vox-flow-takeaway {
+      margin: 16px 0 0;
+      border-left: 4px solid var(--vox-yellow);
+      padding-left: 14px;
+      font-family: var(--font-serif);
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--vox-ink);
+    }
+
+    /* 5. Stat Callout */
+    .vox-stat-figure {
+      max-width: 680px;
+      border-top: 1px solid var(--vox-hairline);
+    }
+
+    .vox-stat-number {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: clamp(40px, 6vw, 62px);
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      margin: 6px 0 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vox-stat-number span {
+      box-shadow: inset 0 -12px 0 0 var(--vox-marker);
+      padding: 0 4px;
+    }
+
+    .vox-stat-headline {
+      font-family: var(--font-sans);
+      font-size: 21px;
+      font-weight: 900;
+      line-height: 1.3;
+      margin: 0 0 6px;
+      word-break: keep-all;
+    }
+
+    .vox-stat-label {
+      font-family: var(--font-serif);
+      font-size: 15.5px;
+      color: var(--vox-muted);
+      margin: 0;
+    }
+
+    /* 6. Pull Quote / Article Highlight */
+    .vox-pullquote {
+      max-width: 680px;
+      border-top: 1px solid var(--vox-hairline);
+    }
+
+    .vox-pullquote blockquote {
+      margin: 8px 0 0;
+      font-family: var(--font-serif);
+      font-size: 19px;
+      line-height: 1.72;
+      color: var(--vox-ink);
+      word-break: keep-all;
+    }
+
+    .vox-highlight {
+      background: transparent;
+      color: var(--vox-ink);
+      font-weight: 700;
+      box-shadow: inset 0 -10px 0 0 var(--vox-marker);
+      padding: 0 2px;
+    }
+
+    /* 7. Summary Checklist (The Bottom Line) */
+    .vox-bottomline {
+      max-width: 720px;
+      border-top: 12px solid var(--vox-yellow);
+    }
+
+    .vox-check-list {
+      list-style: none;
+      padding: 0;
+      margin: 18px 0 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .vox-check-item {
+      background: #FFFFFF;
+      border: 1px solid var(--vox-hairline);
+      border-left-width: 5px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .vox-check-item.is-proven {
+      border-left-color: var(--vox-emerald);
+    }
+
+    .vox-check-item.is-key {
+      border-left-color: var(--vox-yellow);
+    }
+
+    .vox-check-item.is-caution {
+      border-left-color: var(--vox-coral);
+    }
+
+    .vox-check-icon {
+      width: 24px;
+      height: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      background: var(--vox-paper-tint);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .vox-check-item.is-key .vox-check-icon {
+      background: var(--vox-yellow);
+    }
+
+    .vox-check-text {
+      font-family: var(--font-sans);
+      font-size: 15.5px;
+      font-weight: 700;
+      line-height: 1.45;
+      color: var(--vox-ink);
+      margin-top: 2px;
+      word-break: keep-all;
+    }
+
+    /* References & Footer */
+    .vox-references {
+      max-width: 720px;
+      margin: 64px auto 0;
+      padding-top: 28px;
+      border-top: 2px solid var(--vox-ink);
+    }
+
+    .vox-ref-heading {
+      font-family: var(--font-sans);
+      font-size: 20px;
+      font-weight: 900;
+      margin: 6px 0 16px;
+    }
+
+    .vox-ref-list {
+      margin: 0;
+      padding-left: 22px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.75;
+      color: var(--vox-muted);
+    }
+
+    .vox-footer {
+      border-top: 1px solid var(--vox-hairline);
+      background: var(--vox-paper-tint);
+      padding: 28px 24px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--vox-subtle);
+    }
+
+    .vox-footer-inner {
+      max-width: 860px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    @media (max-width: 720px) {
+      .vox-para-block {
+        grid-template-columns: 1fr;
+        gap: 4px;
+      }
+      .vox-para-gutter {
+        text-align: left;
+      }
+      .vox-hbar-row {
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+      .vox-hbar-label {
+        text-align: left;
+      }
+      .vox-player-main {
+        flex-direction: column;
+      }
+      .vox-hardware-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+      }
+    }
+
+    .vox-yt-card {
+      max-width: 860px;
+      margin: 28px auto 8px;
+      padding: 0 24px;
+    }
+
+    .vox-yt-shell {
+      background: var(--vox-callout);
+      border-top: 12px solid var(--vox-yellow);
+      border-left: 1px solid var(--vox-hairline);
+      border-right: 1px solid var(--vox-hairline);
+      border-bottom: 1px solid var(--vox-hairline);
+      padding: 18px 22px 20px;
+    }
+
+    .vox-yt-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .vox-yt-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #111317;
+      border: 1px solid var(--vox-ink);
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .vox-yt-stage[hidden] {
+      display: none;
+    }
+
+    .vox-yt-stage iframe,
+    .vox-yt-stage #vox-yt-player {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .vox-yt-poster {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: block;
+      text-decoration: none;
+      color: #FFFFFF;
+      z-index: 2;
+    }
+
+    .vox-yt-poster[hidden] {
+      display: none;
+    }
+
+    .vox-yt-poster img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: brightness(0.86);
+    }
+
+    .vox-yt-poster-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: rgba(17, 19, 23, 0.42);
+      text-align: center;
+      padding: 18px;
+    }
+
+    .vox-yt-poster-cta {
+      background: var(--vox-yellow);
+      color: var(--vox-ink);
+      border: 1.5px solid var(--vox-ink);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 9px 18px;
+      letter-spacing: 0.04em;
+    }
+
+    .vox-yt-poster-note {
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, 0.92);
+      background: rgba(17, 19, 23, 0.72);
+      padding: 4px 10px;
+    }
+
+    .vox-yt-pending {
+      max-width: 860px;
+      margin: 24px auto 6px;
+      padding: 0 24px;
+    }
+
+    .vox-yt-pending-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      background: var(--vox-callout);
+      border-top: 6px solid var(--vox-yellow);
+      border-left: 1px solid var(--vox-hairline);
+      border-right: 1px solid var(--vox-hairline);
+      border-bottom: 1px solid var(--vox-hairline);
+      padding: 14px 20px;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      color: var(--vox-muted);
+    }
+
+  </style>
+</head>
+<body>
+  <header class="vox-masthead">
+    <div class="vox-masthead-inner">
+      <a href="../index.html" class="vox-brand">
+        <span class="vox-brand-ko">전자유목민의 운영체제 연구소</span>
+        <span class="vox-brand-en">ELECTRONICNOMAD&#x27;S OPERATING SYSTEM LAB</span>
+      </a>
+      <nav class="vox-nav" aria-label="아티클 섹션 이동">
+        <a href="../index.html">CHANNEL</a><a href="../../index.html">ALL ARCHIVES</a><a href="#sec-1">PROLOGUE</a><a href="#sec-2">PART 01</a><a href="#sec-3">PART 02</a><a href="#sec-4">PART 03</a><a href="#sec-5">BOTTOM LINE</a>
+      </nav>
+    </div>
+  </header>
+
+  <div id="vox-sticky-bar" class="vox-sticky-bar" aria-hidden="true">
+    <div class="vox-sticky-inner">
+      <div class="vox-sticky-left">
+        <span id="vox-sticky-part" class="vox-sticky-part">PROLOGUE</span>
+        <span class="vox-sticky-title">왜 UNIX와 Linux는 Kernel Panic을 일으키는가: Windows BSOD부터 kdump까지 심층 분석</span>
+      </div>
+      <div class="vox-sticky-right"><button type="button" id="vox-sticky-yt-play" class="vox-sticky-play">&#9654; WATCH</button></div>
+    </div>
+    <div id="vox-sticky-progress" class="vox-sticky-progress"></div>
+  </div>
+
+  <header id="vox-hero" class="vox-hero">
+    <div class="vox-rubric-row">
+      <span class="vox-badge-yellow">EXPLANATORY BRIEFING</span>
+      <span class="vox-kicker-mono">왜 Unix 시스템은 Panic을 일으키는가? (윈도에서는 bluescreen)</span>
+    </div>
+    <h1 class="vox-hero-h1"><span class="vox-dotted-baseline">왜 UNIX와 Linux는 Kernel Panic을 일으키는가: Windows BSOD부터 kdump까지 심층 분석</span></h1>
+    <p class="vox-hero-dek">운영체제가 치명적 오류를 만났을 때 스스로 모든 CPU 코어를 정지시키는 UNIX/Linux의 Kernel Panic과 Windows의 BSOD(Blue Screen of Death)를 시스템 아키텍처 관점에서 심층 분석합니다. 단일 가상 주소 공간을 공유하는 모놀리식·하이브리드 커널에서 Silent Data Corruption을 막기 위한 Fail-Stop 설계 철학, AT&amp;T UNIX V6의 초기 코드와 하드웨어 MCE/NMI 트리거, Linux의 Oops 대 Panic 분기와 Windows IRQL 아키텍처 및 kexec/kdump 메모리 덤프 메커니즘, 그리고 테라바이트급 서버 환경에서의 고가용성(HA) STONITH 트레이드오프와 하드웨어 RAS·eBPF·Rust를 통한 최신 커널 안전성 기술을 종합적으로 다룹니다.</p>
+    <div class="vox-byline-bar">
+      <span>BY <strong>전자유목민의 운영체제 연구소</strong> · 2026-11-15</span>
+      <span>오디오 10:19 · 읽기 약 8분 (4,416자)</span>
+    </div>
+    <div class="vox-tags-row">
+      <span class="vox-tag">#UNIX</span><span class="vox-tag">#유닉스</span><span class="vox-tag">#Linux</span><span class="vox-tag">#리눅스</span><span class="vox-tag">#Kernel Panic</span>
+    </div>
+    <div class="vox-asset-links"><span class="vox-kicker-mono">FILES:</span> <a class="vox-link" href="https://youtu.be/KIA7El3THOE" target="_blank" rel="noopener">YouTube 영상 &#8599;</a> · <a class="vox-link" href="subtitles.srt" download>SRT 자막</a> · <a class="vox-link" href="script.md">원문 대본(.md)</a></div>
+  </header>
+
+  
+
+  
+  <section class="vox-yt-card" aria-label="YouTube 영상 브리핑 플레이어">
+    <div class="vox-yt-shell">
+      <div class="vox-yt-head">
+        <span class="vox-kicker-mono">YOUTUBE BRIEFING · WATCH &amp; FOLLOW</span>
+        <div class="vox-player-controls-right">
+          <button type="button" id="vox-yt-autofollow-btn" class="vox-player-ctrl-btn is-active" title="재생 중인 문단 자동 하이라이트 및 스크롤">문단 추적 ON</button>
+          <button type="button" id="vox-yt-toggle-stage" class="vox-player-ctrl-btn">영상 접기</button>
+          <span id="vox-yt-time-label" class="vox-time-mono">00:00 / 10:19</span>
+          <a class="vox-player-ctrl-btn" style="text-decoration:none;" href="https://youtu.be/KIA7El3THOE" target="_blank" rel="noopener">YouTube &#8599;</a>
+        </div>
+      </div>
+      <div id="vox-yt-stage" class="vox-yt-stage">
+        <div id="vox-yt-player"></div>
+        <a id="vox-yt-poster" class="vox-yt-poster" href="https://youtu.be/KIA7El3THOE" target="_blank" rel="noopener" hidden>
+          <img src="thumbnail.png" alt="YouTube 에피소드 썸네일" />
+          <span class="vox-yt-poster-overlay">
+            <span class="vox-yt-poster-cta">&#9654; YouTube에서 영상 재생</span>
+            <span class="vox-yt-poster-note">GitHub Pages(HTTPS) 또는 로컬 HTTP 서버에서는 이 화면에서 바로 재생되며 문단 타임스탬프가 연동됩니다.</span>
+          </span>
+        </a>
+      </div>
+      <div id="vox-yt-scrubber" class="vox-scrubber" role="slider" tabindex="0" aria-label="영상 탐색 바" aria-valuemin="0" aria-valuemax="619" aria-valuenow="0">
+        <div id="vox-yt-scrubber-fill" class="vox-scrubber-fill"></div>
+        <span class="vox-scrubber-tick" style="left: 8.62%;" title="PART 01"></span><span class="vox-scrubber-tick" style="left: 35.93%;" title="PART 02"></span><span class="vox-scrubber-tick" style="left: 65.06%;" title="PART 03"></span><span class="vox-scrubber-tick" style="left: 92.27%;" title="CONCLUSION · THE BOTTOM LINE"></span>
+      </div>
+      <div class="vox-chapter-row">
+        <button type="button" class="vox-chapter-chip" data-seek="0.00"><span class="vox-chip-time">00:00</span> PROLOGUE · BRIEFING OVERVIEW</button><button type="button" class="vox-chapter-chip" data-seek="53.35"><span class="vox-chip-time">00:53</span> PART 01</button><button type="button" class="vox-chapter-chip" data-seek="222.45"><span class="vox-chip-time">03:42</span> PART 02</button><button type="button" class="vox-chapter-chip" data-seek="402.83"><span class="vox-chip-time">06:43</span> PART 03</button><button type="button" class="vox-chapter-chip" data-seek="571.25"><span class="vox-chip-time">09:31</span> CONCLUSION · THE BOTTOM LINE</button>
+      </div>
+    </div>
+  </section>
+
+  <main class="vox-main">
+    
+            <section class="vox-article-section" id="sec-1" data-sec-kicker="PROLOGUE · BRIEFING OVERVIEW" data-sec-title="왜 UNIX와 Linux는 Kernel Panic을 일으키는가: Windows BSOD부터 kdump까지 심층 분석">
+              
+              
+              
+                
+                <div class="vox-para-block" data-start="0.000" data-end="27.790" id="turn-1">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="0.000" title="00:00 구간부터 재생">00:00</button></div>
+                  <p class="vox-prose has-dropcap">안녕하세요, 전자유목민의 운영체제 연구소입니다. 서버를 운영하다 보면 마주치게 되는 UNIX와 Linux의 커널 패닉, 그리고 Windows의 BSOD, 일명 블루스크린은 엔지니어에게 가장 당혹스러운 순간입니다. 하지만 운영체제가 왜 굳이 모든 CPU 코어를 멈추며 스스로 작동을 중단하는지 그 설계 의도를 생각해 보신 적이 있습니까?</p>
+                </div>
+                
+                
+                
+                <div class="vox-para-block" data-start="27.790" data-end="53.350" id="turn-2">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="27.790" title="00:28 구간부터 재생">00:28</button></div>
+                  <p class="vox-prose">결론부터 말씀드리면 커널 패닉은 운영체제의 실패가 아니라, 조용한 데이터 오염이 디스크로 번지는 참사를 막기 위한 의도된 안전장치입니다. 오늘은 단일 주소 공간을 공유하는 커널 아키텍처의 한계부터 하드웨어 RAS, 그리고 테라바이트급 서버 환경에서의 덤프 트레이드오프까지 이 중단 메커니즘의 본질을 심층 분석해 보겠습니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-concept-box" data-beat-id="beat_005">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-badge-yellow">EXPLAINER</span>
+          <span class="vox-kicker-mono">FAULT TOLERANCE · SAFETY</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="27.79" title="오디오 00:28 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 00:28</button>
+      </div>
+      <h3 class="vox-concept-term"><span class="vox-dotted-baseline">Fail-Stop 설계 사상</span></h3>
+      <p class="vox-concept-def">잘못된 상태로 계속 실행하기보다 즉시 정지해 데이터 무결성을 지키는 원칙</p>
+      <ul class="vox-concept-points"><li><span class="vox-step-circle">1</span><span>조용한 데이터 오염(SDC) 차단</span></li><li><span class="vox-step-circle">2</span><span>손상된 데이터의 디스크 기록 방지</span></li><li><span class="vox-step-circle">3</span><span>장애 전파 차단 및 무결성 보존</span></li></ul>
+      
+    </figure>
+    
+                
+            </section>
+            
+            <section class="vox-article-section" id="sec-2" data-sec-kicker="PART 01" data-sec-title="Fail-Stop 설계 사상과 하드웨어 예외 메커니즘">
+              
+            <header class="vox-sec-header">
+              <div class="vox-sec-kicker-row">
+                <span class="vox-brick-inline" aria-hidden="true"></span>
+                <span class="vox-kicker-mono">PART 01</span>
+                <span class="vox-sec-time-mono">00:53</span>
+              </div>
+              <h2 class="vox-sec-title">Fail-Stop 설계 사상과 하드웨어 예외 메커니즘</h2>
+              <p class="vox-sec-dek">Silent Data Corruption 방어를 위한 커널의 자기 정지 원리와 AT&amp;T UNIX V6의 기원</p>
+            </header>
+            
+              
+    <aside class="vox-section-brief" aria-label="이 파트의 핵심 논점">
+      <div class="vox-kicker-mono">KEY TAKEAWAYS · PART 01</div>
+      <ul class="vox-brief-list">
+        <li><span class="vox-step-circle">1</span><span>Ring 0 단일 주소 공간 공유와 Silent Data Corruption 방어</span></li><li><span class="vox-step-circle">2</span><span>1975년 AT&amp;T UNIX V6 prf.c의 panic() 원형과 sync 딜레마</span></li><li><span class="vox-step-circle">3</span><span>Interrupt Context 슬립 위반 및 하드웨어 MCE/NMI Lockup 감지</span></li>
+      </ul>
+    </aside>
+    
+              
+                
+                <div class="vox-para-block" data-start="53.350" data-end="112.780" id="turn-3">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="53.350" title="00:53 구간부터 재생">00:53</button></div>
+                  <p class="vox-prose">UNIX와 Linux, 그리고 Windows 계열의 커널은 파일시스템 캐시와 inode 테이블, 디바이스 드라이버가 x86 링 제로나 암 이엘원 같은 최고 특권 모드의 단일 가상 주소 공간을 공유합니다. 일반 유저 프로세스가 잘못된 메모리를 참조하면 하드웨어 MMU가 페이지 폴트를 일으키고 커널이 해당 프로세스만 격리 종료하면 그만입니다. 하지만 커널 공간 내부에서 널 포인터 역참조나 ECC DRAM의 수정 불가능한 오류가 발생하면, 메모리에 상주하는 파일시스템 더티 페이지 자체가 오염되었을 가능성을 배제할 수 없습니다. 이 상태에서 일 밀리초라도 입출력을 강행하면 오염된 데이터가 NVMe나 SAN 스토리지에 영구 기록되는 사일런트 데이터 커럽션이 발생하므로, 가용성을 포기하더라도 즉각 CPU와 DMA를 멈추는 페일 스톱 원칙이 바로 커널 패닉과 BSOD의 존재 이유입니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-table-figure" data-beat-id="beat_011">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-brick-inline" aria-hidden="true"></span>
+          <span class="vox-kicker-mono">KERNEL SPACE FAULT</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="78.29" title="오디오 01:18 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 01:18</button>
+      </div>
+      <h3 class="vox-fig-title">커널 내부 치명적 결함의 두 갈래</h3>
+      <p class="vox-fig-dek">특권 영역 내 SW 버그와 HW 메모리 손상</p>
+      <div class="vox-table-scroll">
+        <table class="vox-compare-table">
+          <thead>
+            <tr>
+              <th class="vox-th-dim">DIMENSION</th>
+              <th class="vox-th-left">소프트웨어 결함</th>
+              <th class="vox-th-right"><span class="vox-sq-yellow" aria-hidden="true"></span>하드웨어 메모리 오류</th>
+            </tr>
+          </thead>
+          <tbody>
+            
+            <tr>
+              <td class="vox-td-dim">발생 원인</td>
+              <td class="vox-td-left">널 포인터 역참조</td>
+              <td class="vox-td-right">ECC DRAM 수정 불가 오류</td>
+            </tr>
+            
+            <tr>
+              <td class="vox-td-dim">발생 위치</td>
+              <td class="vox-td-left">커널 코드·드라이버</td>
+              <td class="vox-td-right">물리 메모리 셀·버스</td>
+            </tr>
+            
+            <tr>
+              <td class="vox-td-dim">공통 결과</td>
+              <td class="vox-td-left">커널 주소 공간 신뢰 상실</td>
+              <td class="vox-td-right">메모리 데이터 무결성 붕괴</td>
+            </tr>
+            
+          </tbody>
+        </table>
+      </div>
+      
+    </figure>
+    
+                
+                
+                <div class="vox-para-subhead">
+                  <span class="vox-subhead-kicker">1975년 UNIX V6</span>
+                  <h3 class="vox-para-h3">panic() 진화와 sync 금지</h3>
+                </div>
+                
+                <div class="vox-para-block" data-start="112.780" data-end="165.170" id="turn-4">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="112.780" title="01:53 구간부터 재생">01:53</button></div>
+                  <p class="vox-prose">이러한 커널 패닉의 원형은 1975년 켄 톰슨과 데니스 리치가 작성한 UNIX 버전 식스의 소스 코드에서 출발했습니다. 당시의 초기 패닉 함수는 에러 문자열을 기록한 뒤 업데이트 함수를 호출해 메모리 버퍼를 디스크에 동기화하고 무한 아이들 루프로 프로세서를 정지시켰습니다. 그러나 운영체제 공학이 발전하면서 패닉 시점에는 이미 버퍼 캐시나 락 구조체가 깨져 있어, 디스크 플러시를 시도하는 행위 자체가 정상 블록을 파괴하거나 데드락을 유발한다는 사실이 밝혀졌습니다. 따라서 현대의 Linux와 FreeBSD, Windows 커널은 패닉 발생 시 기존 파일시스템 계층을 통한 디스크 동기화를 엄격히 금지하고 즉각적인 하드웨어 격리 절차로 진입합니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-flow-figure" data-beat-id="beat_016">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-brick-inline" aria-hidden="true"></span>
+          <span class="vox-kicker-mono">LEGACY PANIC FLOW</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="122.56" title="오디오 02:03 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 02:03</button>
+      </div>
+      <h3 class="vox-fig-title">1975년 초기 panic()의 3단계 정지</h3>
+      <div class="vox-flow-grid">
+        
+            <div class="vox-flow-card">
+              <div class="vox-flow-step-head">
+                <span class="vox-step-circle">1</span>
+                <span class="vox-kicker-mono">STEP 01</span>
+              </div>
+              <div class="vox-flow-title">panicstr 저장</div>
+              <p class="vox-flow-sub">발생한 에러 문자열 기록</p>
+            </div>
+            
+            <div class="vox-flow-card">
+              <div class="vox-flow-step-head">
+                <span class="vox-step-circle">2</span>
+                <span class="vox-kicker-mono">STEP 02</span>
+              </div>
+              <div class="vox-flow-title">update() 호출</div>
+              <p class="vox-flow-sub">메모리 버퍼 디스크 동기화</p>
+            </div>
+            
+            <div class="vox-flow-card is-final">
+              <div class="vox-flow-step-head">
+                <span class="vox-step-circle">3</span>
+                <span class="vox-kicker-mono">STEP 03</span>
+              </div>
+              <div class="vox-flow-title">for(;;) idle()</div>
+              <p class="vox-flow-sub">무한 루프로 CPU 정지</p>
+            </div>
+            
+      </div>
+      <p class="vox-flow-takeaway">메모리 버퍼를 디스크에 동기화한 뒤 무한 대기</p>
+      <figcaption class="vox-fig-source">— Source: Lions&#x27; Commentary on UNIX 6th Edition</figcaption>
+    </figure>
+    
+                
+                
+                <div class="vox-para-subhead">
+                  <span class="vox-subhead-kicker">x86 벡터 18번 MCE</span>
+                  <h3 class="vox-para-h3">하드웨어 예외와 NMI 감시</h3>
+                </div>
+                
+                <div class="vox-para-block" data-start="165.170" data-end="222.450" id="turn-5">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="165.170" title="02:45 구간부터 재생">02:45</button></div>
+                  <p class="vox-prose">커널을 패닉으로 몰아넣는 트리거는 크게 소프트웨어 결함과 하드웨어 예외, 그리고 데드락 감지 메커니즘으로 나뉩니다. 하드웨어 IRQ 핸들러나 스핀락을 쥔 아토믹 컨텍스트에서 슬립을 유발하는 함수를 호출해 스케줄링 규칙을 깨뜨리거나, 커널 모드에서 미매핑 주소를 건드리면 즉각 예외가 발생합니다. 또한 PCIe 루트 컴플렉스나 메모리 버스에서 이 비트 이상의 수정 불가능한 오류가 감지되면 CPU가 직접 x86 인터럽트 벡터 십팔번인 MCE를 호출해 시스템을 세웁니다. 나아가 RHEL 기준 기본 이십 초 동안 스케줄러가 멈추는 소프트 락업이나 인터럽트까지 막힌 하드 락업 상태가 되면, NMI 워치독이 마스킹 불가능 인터럽트를 쏘아 먹통이 된 코어를 강제로 패닉에 빠뜨립니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-concept-box" data-beat-id="beat_023">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-badge-yellow">EXPLAINER</span>
+          <span class="vox-kicker-mono">x86 INTERRUPT VECTOR 18</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="189.35" title="오디오 03:09 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 03:09</button>
+      </div>
+      <h3 class="vox-concept-term"><span class="vox-dotted-baseline">MCE (Machine Check Exception)</span></h3>
+      <p class="vox-concept-def">PCIe 루트 컴플렉스나 ECC DRAM에서 2비트 이상 수정 불가능 오류 발생 시 CPU가 직접 발생시키는 예외</p>
+      <ul class="vox-concept-points"><li><span class="vox-step-circle">1</span><span>2비트 이상 Uncorrectable Error</span></li><li><span class="vox-step-circle">2</span><span>PCIe·메모리 버스·CPU 캐시 감시</span></li><li><span class="vox-step-circle">3</span><span>x86 벡터 18번 즉시 호출</span></li></ul>
+      <figcaption class="vox-fig-source">— Source: Intel 64 and IA-32 SDM</figcaption>
+    </figure>
+    
+                
+            </section>
+            
+            <section class="vox-article-section" id="sec-3" data-sec-kicker="PART 02" data-sec-title="Linux Oops/Panic, Windows BSOD 및 엔터프라이즈 덤프 아키텍처">
+              
+            <header class="vox-sec-header">
+              <div class="vox-sec-kicker-row">
+                <span class="vox-brick-inline" aria-hidden="true"></span>
+                <span class="vox-kicker-mono">PART 02</span>
+                <span class="vox-sec-time-mono">03:42</span>
+              </div>
+              <h2 class="vox-sec-title">Linux Oops/Panic, Windows BSOD 및 엔터프라이즈 덤프 아키텍처</h2>
+              <p class="vox-sec-dek">커널 예외 격리 수준 비교와 오염된 커널을 우회하는 kexec/kdump, FADump 구조 분석</p>
+            </header>
+            
+              
+    <aside class="vox-section-brief" aria-label="이 파트의 핵심 논점">
+      <div class="vox-kicker-mono">KEY TAKEAWAYS · PART 02</div>
+      <ul class="vox-brief-list">
+        <li><span class="vox-step-circle">1</span><span>Linux의 2단계 방어선(Oops와 Panic) vs Windows KeBugCheckEx(BSOD)</span></li><li><span class="vox-step-circle">2</span><span>Windows IRQL(DISPATCH_LEVEL) 규율과 Paged Pool 참조 예외</span></li><li><span class="vox-step-circle">3</span><span>BIOS 초기화를 우회하는 Linux kexec/kdump와 IBM Power FADump</span></li>
+      </ul>
+    </aside>
+    
+              
+                
+                <div class="vox-para-block" data-start="222.450" data-end="277.400" id="turn-6">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="222.450" title="03:42 구간부터 재생">03:42</button></div>
+                  <p class="vox-prose">커널 공간에서 치명적인 예외가 발생했을 때 이를 격리하는 수준은 운영체제 아키텍처마다 뚜렷한 차이를 보입니다. Linux는 예외가 일반 프로세스 문맥에서 발생했고 핵심 락을 쥐고 있지 않다면, 먼저 레지스터와 콜 스택만 기록하는 웁스를 발생시키고 해당 스레드만 종료해 운영을 이어갑니다. 그러나 인터럽트 문맥이거나 일번 프로세스인 systemd가 죽었을 때, 혹은 Red Hat Enterprise Linux나 SUSE Linux Enterprise Server의 권장 설정처럼 sysctl에서 패닉 온 웁스 옵션을 켠 환경에서는 좀비 커널의 데드락을 막기 위해 즉시 패닉으로 직행합니다. 반면 Windows 엔티 커널은 중간 타협 없이 곧바로 BSOD를 띄우는데, 스핀락 획득으로 IRQL이 높아져 컨텍스트 스위칭이 금지된 상태에서 스왑 아웃된 메모리를 참조해 페이지 폴트를 일으키는 경우가 대표적입니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-table-figure" data-beat-id="beat_030">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-brick-inline" aria-hidden="true"></span>
+          <span class="vox-kicker-mono">격리 철학 대조</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="260.87" title="오디오 04:21 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 04:21</button>
+      </div>
+      <h3 class="vox-fig-title">2단계 격리 vs 중간 타협 없는 즉시 중단</h3>
+      <p class="vox-fig-dek">Linux Oops·Panic과 Windows BSOD 비교</p>
+      <div class="vox-table-scroll">
+        <table class="vox-compare-table">
+          <thead>
+            <tr>
+              <th class="vox-th-dim">DIMENSION</th>
+              <th class="vox-th-left">Linux 커널</th>
+              <th class="vox-th-right"><span class="vox-sq-yellow" aria-hidden="true"></span>Windows NT 커널</th>
+            </tr>
+          </thead>
+          <tbody>
+            
+            <tr>
+              <td class="vox-td-dim">예외 대응</td>
+              <td class="vox-td-left">Oops 후 조건부 Panic</td>
+              <td class="vox-td-right">즉시 KeBugCheckEx 호출</td>
+            </tr>
+            
+            <tr>
+              <td class="vox-td-dim">운영 지속</td>
+              <td class="vox-td-left">Process 문맥 시 생존</td>
+              <td class="vox-td-right">중간 단계 없이 BSOD</td>
+            </tr>
+            
+          </tbody>
+        </table>
+      </div>
+      <figcaption class="vox-fig-source">— Source: Microsoft Learn: KeBugCheckEx</figcaption>
+    </figure>
+    
+                
+                
+                <div class="vox-para-subhead">
+                  <span class="vox-subhead-kicker">crashkernel 예약</span>
+                  <h3 class="vox-para-h3">kexec와 kdump 우회 구조</h3>
+                </div>
+                
+                <div class="vox-para-block" data-start="277.400" data-end="336.710" id="turn-7">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="277.400" title="04:37 구간부터 재생">04:37</button></div>
+                  <p class="vox-prose">문제는 패닉에 빠진 커널의 파일시스템과 스토리지 드라이버가 이미 오염되었기 때문에, 죽어가는 커널이 자기 자신의 드라이버 스택을 써서 디스크에 수 기가바이트의 메모리 덤프를 기록하는 것은 불가능에 가깝다는 점입니다. 이를 해결하기 위해 Linux는 원자적 연산으로 단일 마스터 코어만 남기고 나머지 코어에는 NMI 기반 인터럽트를 브로드캐스트해 즉시 정지시킵니다. 그다음 메모리를 초기화하는 BIOS나 UEFI 과정을 완전히 우회하는 kexec 기법을 통해, 부팅 시 미리 격리해 둔 물리 메모리 영역의 깨끗한 캡처 커널로 CPU 실행 포인터를 곧바로 점프시킵니다. 이렇게 깨어난 두 번째 커널이 죽은 본래 커널의 메모리를 브이엠코어라는 가상 파일로 마운트한 뒤, 페이지 캐시와 유저 메모리를 걸러내고 순수 커널 구조체만 압축해 안전하게 저장하는 것이 바로 kdump 아키텍처의 핵심입니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-concept-box" data-beat-id="beat_035">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-badge-yellow">EXPLAINER</span>
+          <span class="vox-kicker-mono">LINUX · FAST WARM REBOOT</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="304.30" title="오디오 05:04 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 05:04</button>
+      </div>
+      <h3 class="vox-concept-term"><span class="vox-dotted-baseline">kexec (Kernel Execution)</span></h3>
+      <p class="vox-concept-def">메모리를 초기화하는 BIOS/UEFI POST 과정을 완전히 우회해 새 커널을 직접 부팅하는 기술</p>
+      <ul class="vox-concept-points"><li><span class="vox-step-circle">1</span><span>하드웨어 리셋·POST 단계 생략</span></li><li><span class="vox-step-circle">2</span><span>죽은 커널의 물리 RAM 내용 보존</span></li><li><span class="vox-step-circle">3</span><span>패닉 직후 신속한 제어권 전환</span></li></ul>
+      <figcaption class="vox-fig-source">— Source: Linux Kernel Documentation: kdump</figcaption>
+    </figure>
+    
+                
+                
+                <div class="vox-para-subhead">
+                  <span class="vox-subhead-kicker">PCIe DMA 제어</span>
+                  <h3 class="vox-para-h3">FADump와 하드웨어 격리</h3>
+                </div>
+                
+                <div class="vox-para-block" data-start="336.710" data-end="402.830" id="turn-8">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="336.710" title="05:37 구간부터 재생">05:37</button></div>
+                  <p class="vox-prose">하지만 소프트웨어 기반인 kexec는 패닉 직전에 이미 시작된 인플라이트 PCIe DMA 트랜잭션이 캡처 커널 영역을 덮어쓰거나 IOMMU 테이블 충돌을 일으켜 덤프 자체가 실패하는 엣지 케이스가 존재합니다. 이 물리적 한계를 극복하기 위해 IBM 파워 시스템 기반의 AIX와 Linux는 패닉 순간 하이퍼바이저와 펌웨어가 개입해 모든 아이오와 DMA 컨트롤러를 하드웨어적으로 먼저 리셋한 뒤 덤프를 뜨는 FADump 구조를 채택했습니다. 또한 Windows는 부팅 시 별도 메모리에 복사해 둔 격리된 전용 미니포트 드라이버를 사용해, 파일시스템 계층을 거치지 않고 페이지 파일의 원시 디스크 섹터에 직접 덤프를 기록합니다. 결국 엔터프라이즈 덤프 아키텍처의 본질은 오염된 커널과 폭주하는 DMA로부터 사후 분석의 결정적 증거인 vmcore를 어떻게든 온전히 보존해 내는 라스 엔지니어링의 결정체라고 볼 수 있습니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-table-figure" data-beat-id="beat_043">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-brick-inline" aria-hidden="true"></span>
+          <span class="vox-kicker-mono">RAW SECTOR WRITE</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="382.27" title="오디오 06:22 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 06:22</button>
+      </div>
+      <h3 class="vox-fig-title">pagefile.sys 원시 섹터에 직접 기록</h3>
+      <p class="vox-fig-dek">NTFS 파손과 무관하게 덤프를 남기는 Windows 방식</p>
+      <div class="vox-table-scroll">
+        <table class="vox-compare-table">
+          <thead>
+            <tr>
+              <th class="vox-th-dim">DIMENSION</th>
+              <th class="vox-th-left">일반 디스크 I/O</th>
+              <th class="vox-th-right"><span class="vox-sq-yellow" aria-hidden="true"></span>Windows 덤프 경로</th>
+            </tr>
+          </thead>
+          <tbody>
+            
+            <tr>
+              <td class="vox-td-dim">드라이버</td>
+              <td class="vox-td-left">표준 스토리지 스택</td>
+              <td class="vox-td-right">격리 미니포트 드라이버</td>
+            </tr>
+            
+            <tr>
+              <td class="vox-td-dim">기록 위치</td>
+              <td class="vox-td-left">NTFS 파일시스템 경유</td>
+              <td class="vox-td-right">pagefile 원시 섹터 직기록</td>
+            </tr>
+            
+          </tbody>
+        </table>
+      </div>
+      <figcaption class="vox-fig-source">— Source: Microsoft Learn: Windows Crash Dump</figcaption>
+    </figure>
+    
+                
+            </section>
+            
+            <section class="vox-article-section" id="sec-4" data-sec-kicker="PART 03" data-sec-title="대용량 서버의 덤프 트레이드오프와 차세대 커널 안전성 진화">
+              
+            <header class="vox-sec-header">
+              <div class="vox-sec-kicker-row">
+                <span class="vox-brick-inline" aria-hidden="true"></span>
+                <span class="vox-kicker-mono">PART 03</span>
+                <span class="vox-sec-time-mono">06:43</span>
+              </div>
+              <h2 class="vox-sec-title">대용량 서버의 덤프 트레이드오프와 차세대 커널 안전성 진화</h2>
+              <p class="vox-sec-dek">HA 클러스터 STONITH 충돌 딜레마, 하드웨어 MCA Recovery, 그리고 eBPF와 Rust의 도입</p>
+            </header>
+            
+              
+    <aside class="vox-section-brief" aria-label="이 파트의 핵심 논점">
+      <div class="vox-kicker-mono">KEY TAKEAWAYS · PART 03</div>
+      <ul class="vox-brief-list">
+        <li><span class="vox-step-circle">1</span><span>수 TB 인메모리 서버의 kdump 소요 시간과 HA 클러스터 STONITH 충돌</span></li><li><span class="vox-step-circle">2</span><span>Intel/AMD MCA Recovery와 Linux hwpoison을 통한 유저 페이지 격리</span></li><li><span class="vox-step-circle">3</span><span>모놀리식 커널의 한계 극복을 위한 eBPF Verifier와 Rust 도입</span></li>
+      </ul>
+    </aside>
+    
+              
+                
+                <div class="vox-para-block" data-start="402.830" data-end="461.220" id="turn-9">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="402.830" title="06:43 구간부터 재생">06:43</button></div>
+                  <p class="vox-prose">단일 노드에 이 테라바이트에서 십육 테라바이트의 DDR4나 DDR5 메모리를 탑재하는 SAP HANA 같은 대용량 인메모리 환경에서는 전통적인 크래시 덤프가 심각한 운영 딜레마를 낳습니다. 물리 메모리 일 테라바이트당 커널의 페이지 메타데이터 배열만 약 십육 기가바이트에 달해, 유저 공간을 제외하더라도 수십 기가바이트의 구조체를 스캔하고 압축해 vmcore를 기록하는 데 수분 이상이 걸리기 때문입니다. 문제는 페이스메이커와 코로싱크 기반 고가용성 클러스터의 하트비트 타임아웃이 통상 십 초에서 육십 초라는 점입니다. 마스터 노드가 패닉 직후 kdump를 수행하는 동안 응답이 끊기면, 대기 노드가 공유 스토리지 보호를 위해 BMC와 IPMI로 STONITH 즉 물리 전원 강제 차단 명령을 내려 덤프 파일 자체가 파손되고 사후 분석이 불가능해집니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-concept-box" data-beat-id="beat_049">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-badge-yellow">EXPLAINER</span>
+          <span class="vox-kicker-mono">Shoot The Other Node In The Head</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="443.19" title="오디오 07:23 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 07:23</button>
+      </div>
+      <h3 class="vox-concept-term"><span class="vox-dotted-baseline">STONITH</span></h3>
+      <p class="vox-concept-def">응답 없는 노드의 전원을 물리적으로 차단해 공유 스토리지 손상을 막는 펜싱 기법</p>
+      <ul class="vox-concept-points"><li><span class="vox-step-circle">1</span><span>하트비트 끊김 시 즉시 발동</span></li><li><span class="vox-step-circle">2</span><span>BMC·IPMI 아웃오브밴드 명령 전송</span></li><li><span class="vox-step-circle">3</span><span>데이터 정합성 보호 목적</span></li></ul>
+      <figcaption class="vox-fig-source">— Source: Red Hat Enterprise Linux Documentation: Configuring kdump and…</figcaption>
+    </figure>
+    
+                
+                
+                <div class="vox-para-subhead">
+                  <span class="vox-subhead-kicker">MCA Recovery &amp; RAS</span>
+                  <h3 class="vox-para-h3">덤프 이원화 전략과 하드웨어 결함 격리</h3>
+                </div>
+                
+                <div class="vox-para-block" data-start="461.220" data-end="517.730" id="turn-10">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="461.220" title="07:41 구간부터 재생">07:41</button></div>
+                  <p class="vox-prose">엔터프라이즈 현장에서는 이 충돌을 피하기 위해 캡처 커널의 신호를 감지해 STONITH를 유예하거나, 무상태 클라우드 노드에서는 무거운 kdump 대신 비휘발성 메모리에 수 밀리초 만에 백트레이스만 남기는 경량 로깅 후 즉시 재부팅하는 이원화 전략을 취합니다. 나아가 하드웨어와 커널이 협력해 패닉 자체를 회피하는 RAS 기술도 비약적으로 진화했습니다. Intel Xeon이나 AMD 에픽 프로세서의 머신 체크 아키텍처 리커버리와 Linux의 메모리 실패 처리 기능을 결합하면, 정정 불가능한 이 비트 ECC 메모리 오류가 발생해도 커널 코어 영역이 아니라면 시스템을 멈추지 않습니다. 대신 손상된 사 킬로바이트 물리 프레임만 영구 격리하고 해당 유저 프로세스에만 버스 오류 시그널을 보내 서버 가동을 지켜내는 것입니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-table-figure" data-beat-id="beat_052">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-brick-inline" aria-hidden="true"></span>
+          <span class="vox-kicker-mono">DUAL STRATEGY</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="469.02" title="오디오 07:49 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 07:49</button>
+      </div>
+      <h3 class="vox-fig-title">워크로드 성격에 따른 덤프 이원화 전략</h3>
+      <p class="vox-fig-dek">전체 덤프 유예 vs 초고속 백트레이스</p>
+      <div class="vox-table-scroll">
+        <table class="vox-compare-table">
+          <thead>
+            <tr>
+              <th class="vox-th-dim">DIMENSION</th>
+              <th class="vox-th-left">엔터프라이즈 HA 노드</th>
+              <th class="vox-th-right"><span class="vox-sq-yellow" aria-hidden="true"></span>무상태 클라우드 노드</th>
+            </tr>
+          </thead>
+          <tbody>
+            
+            <tr>
+              <td class="vox-td-dim">기록 대상</td>
+              <td class="vox-td-left">전체 vmcore 디스크 저장</td>
+              <td class="vox-td-right">pstore·ramoops 백트레이스</td>
+            </tr>
+            
+            <tr>
+              <td class="vox-td-dim">소요 시간</td>
+              <td class="vox-td-left">수 분 이상 (유예 에이전트 적용)</td>
+              <td class="vox-td-right">수 밀리초 (ms) 내 기록 완료</td>
+            </tr>
+            
+            <tr>
+              <td class="vox-td-dim">복구 정책</td>
+              <td class="vox-td-left">덤프 완료 후 사후 부검 우선</td>
+              <td class="vox-td-right">kernel.panic=1 즉시 재부팅</td>
+            </tr>
+            
+          </tbody>
+        </table>
+      </div>
+      
+    </figure>
+    
+                
+                
+                <div class="vox-para-subhead">
+                  <span class="vox-subhead-kicker">eBPF &amp; Rust 도입</span>
+                  <h3 class="vox-para-h3">모놀리식 커널의 메모리 안전성 진화</h3>
+                </div>
+                
+                <div class="vox-para-block" data-start="517.730" data-end="571.250" id="turn-11">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="517.730" title="08:38 구간부터 재생">08:38</button></div>
+                  <p class="vox-prose">소프트웨어 아키텍처 관점에서도 패닉의 주원인인 서드파티 커널 모듈을 통제하기 위한 근본적인 변화가 일어나고 있습니다. 드라이버를 유저 공간으로 분리하는 마이크로커널은 문맥 교환에 따른 오에서 십오 퍼센트의 성능 손실이 발생하므로, 현대 Linux와 Windows는 모놀리식 구조를 유지한 채 안전성을 확보하는 길을 택했습니다. 정적 검증기로 무한 루프와 잘못된 메모리 접근을 사전 차단하는 eBPF, 그리고 컴파일 단계에서 널 포인터 역참조를 원천 배제하는 러스트 언어의 커널 도입이 바로 그 핵심입니다. 향후 CXL 메모리 풀링으로 단일 시스템의 주소 공간이 수십 테라바이트로 확장되는 시대에는, 이러한 하드웨어 결함 격리와 초고속 선택적 덤프, 그리고 메모리 안전 드라이버 생태계가 운영체제 신뢰성의 새로운 표준이 될 것입니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-concept-box" data-beat-id="beat_062">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-badge-yellow">EXPLAINER</span>
+          <span class="vox-kicker-mono">Compute Express Link</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="553.57" title="오디오 09:14 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 09:14</button>
+      </div>
+      <h3 class="vox-concept-term"><span class="vox-dotted-baseline">CXL Memory Pooling</span></h3>
+      <p class="vox-concept-def">PCIe 기반 고속 인터커넥트로 여러 서버가 대용량 메모리를 동적 공유하는 아키텍처</p>
+      <ul class="vox-concept-points"><li><span class="vox-step-circle">1</span><span>수십 TB 이상 단일 주소 공간 확장</span></li><li><span class="vox-step-circle">2</span><span>원격 메모리 결함 격리 필수화</span></li><li><span class="vox-step-circle">3</span><span>기존 전체 덤프 방식의 한계 심화</span></li></ul>
+      <figcaption class="vox-fig-source">— Source: Red Hat Enterprise Linux Documentation: Configuring kdump and…</figcaption>
+    </figure>
+    
+                
+            </section>
+            
+            <section class="vox-article-section" id="sec-5" data-sec-kicker="CONCLUSION · THE BOTTOM LINE" data-sec-title="결론 및 향후 관전 포인트">
+              
+            <header class="vox-sec-header">
+              <div class="vox-sec-kicker-row">
+                <span class="vox-brick-inline" aria-hidden="true"></span>
+                <span class="vox-kicker-mono">CONCLUSION · THE BOTTOM LINE</span>
+                <span class="vox-sec-time-mono">09:31</span>
+              </div>
+              <h2 class="vox-sec-title">결론 및 향후 관전 포인트</h2>
+              <p class="vox-sec-dek">왜 Unix 시스템은 Panic을 일으키는가? (윈도에서는 bluescreen)</p>
+            </header>
+            
+              
+              
+                
+                <div class="vox-para-block" data-start="571.250" data-end="595.400" id="turn-12">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="571.250" title="09:31 구간부터 재생">09:31</button></div>
+                  <p class="vox-prose">결국 UNIX와 Linux의 커널 패닉, 그리고 Windows의 BSOD는 시스템의 실패가 아니라 데이터 무결성을 지키기 위한 가장 단호한 방어 기제입니다. 오염된 메모리가 스토리지에 기록되어 영구적인 장애로 번지는 것을 막기 위해, 가용성을 포기하고 정합성을 선택한 엔지니어링 결단이라는 점이 핵심입니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-flow-figure" data-beat-id="beat_065">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-brick-inline" aria-hidden="true"></span>
+          <span class="vox-kicker-mono">INTEGRITY DEFENSE</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="582.59" title="오디오 09:43 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 09:43</button>
+      </div>
+      <h3 class="vox-fig-title">영구 장애를 막는 커널 정지 경로</h3>
+      <div class="vox-flow-grid">
+        
+            <div class="vox-flow-card">
+              <div class="vox-flow-step-head">
+                <span class="vox-step-circle">1</span>
+                <span class="vox-kicker-mono">STEP 01</span>
+              </div>
+              <div class="vox-flow-title">커널 메모리 오염</div>
+              <p class="vox-flow-sub">비정상 연산·오류 감지</p>
+            </div>
+            
+            <div class="vox-flow-card">
+              <div class="vox-flow-step-head">
+                <span class="vox-step-circle">2</span>
+                <span class="vox-kicker-mono">STEP 02</span>
+              </div>
+              <div class="vox-flow-title">스토리지 쓰기 차단</div>
+              <p class="vox-flow-sub">영구 데이터 손상 방지</p>
+            </div>
+            
+            <div class="vox-flow-card is-final">
+              <div class="vox-flow-step-head">
+                <span class="vox-step-circle">3</span>
+                <span class="vox-kicker-mono">STEP 03</span>
+              </div>
+              <div class="vox-flow-title">즉각적인 시스템 정지</div>
+              <p class="vox-flow-sub">Panic 및 BSOD 실행</p>
+            </div>
+            
+      </div>
+      <p class="vox-flow-takeaway">오염 메모리의 디스크 기록 원천 차단</p>
+      
+    </figure>
+    
+                
+                
+                <div class="vox-para-subhead">
+                  <span class="vox-subhead-kicker">eBPF &amp; Rust</span>
+                  <h3 class="vox-para-h3">커널 안전성과 HA 아키텍처의 진화</h3>
+                </div>
+                
+                <div class="vox-para-block" data-start="595.400" data-end="619.120" id="turn-13">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="595.400" title="09:55 구간부터 재생">09:55</button></div>
+                  <p class="vox-prose">오늘날의 데이터센터는 하드웨어 RAS 기능과 eBPF 및 러스트를 통해 커널 공간의 치명적 오류를 사전에 차단하는 방향으로 진화하고 있습니다. 시스템이 왜 스스로 멈추는지를 이해할 때 비로소 진정한 고가용성 아키텍처를 설계할 수 있습니다. 지금까지 전자유목민의 운영체제 연구소였습니다. 고맙습니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-bottomline" data-beat-id="beat_069">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-badge-yellow">THE BOTTOM LINE</span>
+          <span class="vox-kicker-mono">OS RESEARCH LAB</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="613.26" title="오디오 10:13 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 10:13</button>
+      </div>
+      <h3 class="vox-fig-title"><span class="vox-dotted-baseline">전자유목민의 운영체제 연구소</span></h3>
+      <p class="vox-fig-dek">UNIX·Linux·Windows 커널 아키텍처</p>
+      <ul class="vox-check-list">
+        
+            <li class="vox-check-item is-proven">
+              <span class="vox-check-icon" aria-hidden="true">&#10003;</span>
+              <div>
+                <div class="vox-kicker-mono">VERIFIED</div>
+                <div class="vox-check-text">Panic·BSOD는 최후의 무결성 방어선</div>
+              </div>
+            </li>
+            
+            <li class="vox-check-item is-key">
+              <span class="vox-check-icon" aria-hidden="true">&#8594;</span>
+              <div>
+                <div class="vox-kicker-mono">KEY FACTOR</div>
+                <div class="vox-check-text">kdump·RAS·Rust로 장애 최소화</div>
+              </div>
+            </li>
+            
+            <li class="vox-check-item is-caution">
+              <span class="vox-check-icon" aria-hidden="true">&#10005;</span>
+              <div>
+                <div class="vox-kicker-mono">LIMITATION</div>
+                <div class="vox-check-text">정합성 이해 없이는 HA 설계 불가</div>
+              </div>
+            </li>
+            
+      </ul>
+    </figure>
+    
+                
+            </section>
+            
+    
+        <section class="vox-references" aria-label="참고 문헌 및 기술 표준">
+          <div class="vox-kicker-mono">REFERENCES &amp; STANDARDS</div>
+          <h2 class="vox-ref-heading">참고 문헌 및 아키텍처 표준 레퍼런스</h2>
+          <ol class="vox-ref-list">
+            <li><span>Lions&#x27; Commentary on UNIX 6th Edition, with Source Code (prf.c, panic implementation)</span></li><li><span>Linux Kernel Documentation: Lockup Watchdogs (Documentation/admin-guide/lockup-watchdogs.rst)</span></li><li><span>Intel 64 and IA-32 Architectures Software Developer&#x27;s Manual, Volume 3B: Machine-Check Architecture</span></li><li><a class="vox-link" href="https://unix.stackexchange.com/questions/91854/whats-the-difference-between-a-kernel-oops-and-a-kernel-panic" target="_blank" rel="noopener noreferrer">stackexchange.com</a></li><li><a class="vox-link" href="https://www.quora.com/How-big-was-the-Unix-kernel-in-1974" target="_blank" rel="noopener noreferrer">quora.com</a></li><li><span>Linux Kernel Source Tree: kernel/panic.c &amp; Documentation/admin-guide/kdump/kdump.rst</span></li><li><span>Microsoft Learn: Bug Check 0xA IRQL_NOT_LESS_OR_EQUAL &amp; Windows Kernel-Mode Dump Varieties</span></li><li><span>IBM Power Systems Documentation: Firmware-Assisted Dump (FADump) Architecture</span></li><li><span>Red Hat Enterprise Linux Documentation: Configuring kdump and fence_kdump in High Availability Clusters</span></li><li><span>Linux Kernel Documentation: hwpoison - Hardware Memory Error Recovery (Documentation/mm/hwpoison.rst)</span></li><li><span>Linux Kernel Documentation: eBPF Verifier &amp; Rust for Linux Project</span></li><li><span>Lions&#x27; Commentary on UNIX 6th Edition, with Source Code</span></li><li><span>Lions&#x27; Commentary on UNIX 6th Edition</span></li><li><span>Intel 64 and IA-32 SDM</span></li><li><span>Linux Kernel Documentation: Lockup Watchdogs</span></li><li><span>Linux Kernel Source Tree: kernel/panic.c</span></li><li><span>Linux Kernel Documentation: admin-guide/sysctl</span></li><li><span>Microsoft Learn: KeBugCheckEx</span></li><li><span>Microsoft Learn: Bug Check 0xA</span></li><li><span>Linux Kernel Documentation: kdump</span></li><li><span>Linux Kernel Source Tree: kernel/panic.c &amp; Documentation/admin-…</span></li><li><span>IBM Power Systems Documentation: FADump</span></li><li><span>Microsoft Learn: Windows Crash Dump</span></li><li><span>Red Hat Enterprise Linux Documentation</span></li><li><span>Red Hat Enterprise Linux Documentation: Configuring kdump and…</span></li><li><span>Linux Kernel Documentation: hwpoison</span></li><li><span>Linux Kernel Documentation: eBPF Verifier &amp; Rust for Linux</span></li>
+          </ol>
+        </section>
+        
+  </main>
+
+  <footer class="vox-footer">
+    <div class="vox-footer-inner">
+      <span>전자유목민의 운영체제 연구소 (ELECTRONICNOMAD&#x27;S OPERATING SYSTEM LAB)</span>
+      <span>2026-11-15 · Deep-Dive Systems Engineering Briefing</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var audio = document.getElementById('vox-audio-el');
+      var video = document.getElementById('vox-video-el');
+      var playBtn = document.getElementById('vox-play-btn');
+      var playIcon = document.getElementById('vox-play-icon');
+      var stickyPlay = document.getElementById('vox-sticky-play');
+      var speedBtn = document.getElementById('vox-speed-btn');
+      var followBtn = document.getElementById('vox-autofollow-btn');
+      var toggleVideoBtn = document.getElementById('vox-toggle-video');
+      var videoDrawer = document.getElementById('vox-video-drawer');
+      var timeLabel = document.getElementById('vox-time-label');
+      var scrubber = document.getElementById('vox-scrubber');
+      var scrubberFill = document.getElementById('vox-scrubber-fill');
+      var stickyBar = document.getElementById('vox-sticky-bar');
+      var stickyPart = document.getElementById('vox-sticky-part');
+      var stickyProgress = document.getElementById('vox-sticky-progress');
+      var hero = document.getElementById('vox-hero');
+      var paraBlocks = Array.prototype.slice.call(document.querySelectorAll('.vox-para-block'));
+      var sectionEls = Array.prototype.slice.call(document.querySelectorAll('.vox-article-section'));
+
+      var speeds = [1.0, 1.25, 1.5, 1.75];
+      var speedIdx = 0;
+      var autoFollow = true;
+      var lastActivePara = null;
+      var fallbackDuration = 619.120;
+
+      function fmtTime(sec) {
+        var s = Math.max(0, Math.round(sec || 0));
+        var m = Math.floor(s / 60);
+        var r = s % 60;
+        if (m >= 60) {
+          var h = Math.floor(m / 60);
+          m = m % 60;
+          return h + ':' + (m < 10 ? '0' + m : m) + ':' + (r < 10 ? '0' + r : r);
+        }
+        return (m < 10 ? '0' + m : m) + ':' + (r < 10 ? '0' + r : r);
+      }
+
+      function getDuration() {
+        if (audio && audio.duration && isFinite(audio.duration) && audio.duration > 0) {
+          return audio.duration;
+        }
+        return fallbackDuration;
+      }
+
+      function updatePlayButtons(paused) {
+        if (playIcon) playIcon.innerHTML = paused ? '&#9654;' : '&#10074;&#10074;';
+        if (stickyPlay) {
+          stickyPlay.innerHTML = (paused ? '&#9654; LISTEN ' : '&#10074;&#10074; PAUSE ') + fmtTime(audio ? audio.currentTime : 0);
+        }
+      }
+
+      function togglePlay() {
+        if (!audio) return;
+        if (audio.paused) {
+          if (video && !video.paused) video.pause();
+          audio.play();
+        } else {
+          audio.pause();
+        }
+      }
+
+      function seekTo(targetSec) {
+        if (videoDrawer && !videoDrawer.hidden && video) {
+          video.currentTime = targetSec;
+          video.play();
+          return;
+        }
+        if (!audio) return;
+        audio.currentTime = targetSec;
+        audio.play();
+      }
+
+      if (playBtn) playBtn.addEventListener('click', togglePlay);
+      if (stickyPlay) stickyPlay.addEventListener('click', togglePlay);
+
+      if (speedBtn && audio) {
+        speedBtn.addEventListener('click', function () {
+          speedIdx = (speedIdx + 1) % speeds.length;
+          var rate = speeds[speedIdx];
+          audio.playbackRate = rate;
+          if (video) video.playbackRate = rate;
+          speedBtn.textContent = rate.toFixed(rate % 1 === 0 ? 1 : 2) + 'x';
+        });
+      }
+
+      if (followBtn) {
+        followBtn.addEventListener('click', function () {
+          autoFollow = !autoFollow;
+          followBtn.classList.toggle('is-active', autoFollow);
+          followBtn.textContent = autoFollow ? '문단 추적 ON' : '문단 추적 OFF';
+        });
+      }
+
+      if (toggleVideoBtn && videoDrawer) {
+        toggleVideoBtn.addEventListener('click', function () {
+          var willShow = videoDrawer.hidden;
+          videoDrawer.hidden = !willShow;
+          toggleVideoBtn.textContent = willShow ? '모션 영상 닫기' : '모션 영상 열기 (MP4)';
+          if (willShow && audio && !audio.paused) {
+            var t = audio.currentTime;
+            audio.pause();
+            if (video) {
+              video.currentTime = t;
+            }
+          }
+        });
+      }
+
+      if (scrubber && audio) {
+        scrubber.addEventListener('click', function (ev) {
+          var rect = scrubber.getBoundingClientRect();
+          var ratio = Math.max(0, Math.min(1, (ev.clientX - rect.left) / Math.max(rect.width, 1)));
+          seekTo(ratio * getDuration());
+        });
+      }
+
+      document.addEventListener('click', function (ev) {
+        var btn = ev.target.closest('[data-seek]');
+        if (!btn) return;
+        var sec = parseFloat(btn.getAttribute('data-seek') || '0');
+        if (!isNaN(sec)) seekTo(sec);
+      });
+
+      if (audio) {
+        audio.addEventListener('play', function () { updatePlayButtons(false); });
+        audio.addEventListener('pause', function () { updatePlayButtons(true); });
+        audio.addEventListener('timeupdate', function () {
+          var cur = audio.currentTime || 0;
+          var dur = getDuration();
+          var pct = dur > 0 ? Math.min(100, (cur / dur) * 100) : 0;
+          if (scrubberFill) scrubberFill.style.width = pct.toFixed(2) + '%';
+          if (timeLabel) timeLabel.textContent = fmtTime(cur) + ' / ' + fmtTime(dur);
+          if (!audio.paused && stickyPlay) {
+            stickyPlay.innerHTML = '&#10074;&#10074; ' + fmtTime(cur);
+          }
+
+          var active = null;
+          for (var i = 0; i < paraBlocks.length; i++) {
+            var b = paraBlocks[i];
+            var st = parseFloat(b.getAttribute('data-start') || '0');
+            var en = parseFloat(b.getAttribute('data-end') || '0');
+            if (cur >= st && cur < en) {
+              active = b;
+              break;
+            }
+          }
+          if (active !== lastActivePara) {
+            if (lastActivePara) lastActivePara.classList.remove('is-playing');
+            if (active) {
+              active.classList.add('is-playing');
+              if (autoFollow && !audio.paused) {
+                var r = active.getBoundingClientRect();
+                if (r.top < 80 || r.bottom > window.innerHeight - 60) {
+                  active.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+              }
+            }
+            lastActivePara = active;
+          }
+        });
+      }
+
+      function onScroll() {
+        var scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+        var docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        var pct = Math.max(0, Math.min(100, (scrollTop / docH) * 100));
+        if (stickyProgress) stickyProgress.style.width = pct.toFixed(2) + '%';
+
+        if (hero && stickyBar) {
+          var heroBottom = hero.getBoundingClientRect().bottom;
+          stickyBar.classList.toggle('is-visible', heroBottom < 0);
+        }
+
+        if (stickyPart && sectionEls.length) {
+          var currentKicker = sectionEls[0].getAttribute('data-sec-kicker') || 'PROLOGUE';
+          for (var i = 0; i < sectionEls.length; i++) {
+            var rect = sectionEls[i].getBoundingClientRect();
+            if (rect.top <= 140) {
+              currentKicker = sectionEls[i].getAttribute('data-sec-kicker') || currentKicker;
+            }
+          }
+          stickyPart.textContent = currentKicker;
+        }
+      }
+
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+    })();
+  </script>
+
+  <script>
+    (function () {
+      var youtubeId = "KIA7El3THOE";
+      var fallbackDuration = 619.120;
+      var isHttp = (window.location.protocol === 'http:' || window.location.protocol === 'https:');
+      var stage = document.getElementById('vox-yt-stage');
+      var mount = document.getElementById('vox-yt-player');
+      var posterFallback = document.getElementById('vox-yt-poster');
+      var toggleStageBtn = document.getElementById('vox-yt-toggle-stage');
+      var followBtn = document.getElementById('vox-yt-autofollow-btn');
+      var stickyPlay = document.getElementById('vox-sticky-yt-play');
+      var timeLabel = document.getElementById('vox-yt-time-label');
+      var scrubber = document.getElementById('vox-yt-scrubber');
+      var scrubberFill = document.getElementById('vox-yt-scrubber-fill');
+      var paraBlocks = Array.prototype.slice.call(document.querySelectorAll('.vox-para-block'));
+
+      var autoFollow = true;
+      var lastActivePara = null;
+      var player = null;
+      var playerReady = false;
+      var pendingSeek = null;
+
+      function fmtTime(sec) {
+        var s = Math.max(0, Math.round(sec || 0));
+        var m = Math.floor(s / 60);
+        var r = s % 60;
+        if (m >= 60) {
+          var h = Math.floor(m / 60);
+          m = m % 60;
+          return h + ':' + (m < 10 ? '0' + m : m) + ':' + (r < 10 ? '0' + r : r);
+        }
+        return (m < 10 ? '0' + m : m) + ':' + (r < 10 ? '0' + r : r);
+      }
+
+      function getDuration() {
+        if (playerReady && player && typeof player.getDuration === 'function') {
+          var d = player.getDuration();
+          if (d && isFinite(d) && d > 0) return d;
+        }
+        return fallbackDuration;
+      }
+
+      function updateFollowState(curSec, isPlaying) {
+        var dur = getDuration();
+        var pct = dur > 0 ? Math.min(100, (curSec / dur) * 100) : 0;
+        if (scrubberFill) scrubberFill.style.width = pct.toFixed(2) + '%';
+        if (timeLabel) timeLabel.textContent = fmtTime(curSec) + ' / ' + fmtTime(dur);
+        if (stickyPlay) {
+          stickyPlay.innerHTML = (isPlaying ? '&#10074;&#10074; PAUSE ' : '&#9654; WATCH ') + fmtTime(curSec);
+        }
+        var active = null;
+        for (var i = 0; i < paraBlocks.length; i++) {
+          var b = paraBlocks[i];
+          var st = parseFloat(b.getAttribute('data-start') || '0');
+          var en = parseFloat(b.getAttribute('data-end') || '0');
+          if (curSec >= st && curSec < en) {
+            active = b;
+            break;
+          }
+        }
+        if (active !== lastActivePara) {
+          if (lastActivePara) lastActivePara.classList.remove('is-playing');
+          if (active) {
+            active.classList.add('is-playing');
+            if (autoFollow && isPlaying) {
+              var r = active.getBoundingClientRect();
+              if (r.top < 80 || r.bottom > window.innerHeight - 60) {
+                active.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              }
+            }
+          }
+          lastActivePara = active;
+        }
+      }
+
+      function seekTo(targetSec) {
+        var sec = Math.max(0, Number(targetSec) || 0);
+        if (!isHttp) {
+          window.open('https://youtu.be/' + youtubeId + '?t=' + Math.floor(sec) + 's', '_blank', 'noopener');
+          updateFollowState(sec, false);
+          return;
+        }
+        if (stage && stage.hidden) {
+          stage.hidden = false;
+          if (toggleStageBtn) toggleStageBtn.textContent = '영상 접기';
+        }
+        if (playerReady && player) {
+          player.seekTo(sec, true);
+          player.playVideo();
+          updateFollowState(sec, true);
+        } else {
+          pendingSeek = sec;
+          if (stage) stage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
+
+      function toggleStickyPlay() {
+        if (!isHttp) {
+          window.open('https://youtu.be/' + youtubeId, '_blank', 'noopener');
+          return;
+        }
+        if (!playerReady || !player || typeof window.YT === 'undefined') {
+          if (stage) stage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
+        var st = player.getPlayerState();
+        if (st === window.YT.PlayerState.PLAYING) {
+          player.pauseVideo();
+        } else {
+          if (stage && stage.hidden) {
+            stage.hidden = false;
+            if (toggleStageBtn) toggleStageBtn.textContent = '영상 접기';
+          }
+          player.playVideo();
+        }
+      }
+
+      if (stickyPlay) stickyPlay.addEventListener('click', toggleStickyPlay);
+
+      if (followBtn) {
+        followBtn.addEventListener('click', function () {
+          autoFollow = !autoFollow;
+          followBtn.classList.toggle('is-active', autoFollow);
+          followBtn.textContent = autoFollow ? '문단 추적 ON' : '문단 추적 OFF';
+        });
+      }
+
+      if (toggleStageBtn && stage) {
+        toggleStageBtn.addEventListener('click', function () {
+          var willHide = !stage.hidden;
+          stage.hidden = willHide;
+          toggleStageBtn.textContent = willHide ? '영상 펼치기' : '영상 접기';
+        });
+      }
+
+      if (scrubber) {
+        scrubber.addEventListener('click', function (ev) {
+          var rect = scrubber.getBoundingClientRect();
+          var ratio = Math.max(0, Math.min(1, (ev.clientX - rect.left) / Math.max(rect.width, 1)));
+          seekTo(ratio * getDuration());
+        });
+      }
+
+      document.addEventListener('click', function (ev) {
+        var btn = ev.target.closest('[data-seek]');
+        if (!btn) return;
+        var sec = parseFloat(btn.getAttribute('data-seek') || '0');
+        if (!isNaN(sec)) seekTo(sec);
+      });
+
+      if (isHttp && mount) {
+        if (posterFallback) {
+          posterFallback.hidden = false;
+          posterFallback.addEventListener('click', function (ev) {
+            if (playerReady && player) {
+              ev.preventDefault();
+              posterFallback.hidden = true;
+              player.playVideo();
+            }
+          });
+        }
+        window.onYouTubeIframeAPIReady = function () {
+          player = new window.YT.Player('vox-yt-player', {
+            videoId: youtubeId,
+            playerVars: {
+              rel: 0,
+              modestbranding: 1,
+              playsinline: 1
+            },
+            events: {
+              onReady: function () {
+                playerReady = true;
+                if (posterFallback) posterFallback.hidden = true;
+                if (pendingSeek !== null) {
+                  var s = pendingSeek;
+                  pendingSeek = null;
+                  player.seekTo(s, true);
+                  player.playVideo();
+                }
+              },
+              onStateChange: function (ev) {
+                var playing = (ev.data === window.YT.PlayerState.PLAYING);
+                var cur = player && typeof player.getCurrentTime === 'function' ? player.getCurrentTime() : 0;
+                updateFollowState(cur || 0, playing);
+              }
+            }
+          });
+        };
+        var tag = document.createElement('script');
+        tag.src = 'https://www.youtube.com/iframe_api';
+        document.head.appendChild(tag);
+
+        window.setInterval(function () {
+          if (!playerReady || !player || typeof window.YT === 'undefined') return;
+          var playing = (player.getPlayerState() === window.YT.PlayerState.PLAYING);
+          if (playing) {
+            updateFollowState(player.getCurrentTime() || 0, true);
+          }
+        }, 250);
+      } else if (posterFallback) {
+        posterFallback.hidden = false;
+      }
+    })();
+  </script>
+
+</body>
+</html>

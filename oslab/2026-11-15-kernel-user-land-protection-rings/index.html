@@ -1,0 +1,2507 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme-color="yellow">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>특권의 경계: Kernel Land, User Land, 그리고 하드웨어 Protection Ring 아키텍처 심층 분석 — 전자유목민의 운영체제 연구소</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Noto+Sans+KR:wght@500;700;900&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="canonical" href="https://electronicnomad.net/briefings/oslab/2026-11-15-kernel-user-land-protection-rings/" />
+  <meta property="og:url" content="https://electronicnomad.net/briefings/oslab/2026-11-15-kernel-user-land-protection-rings/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="전자유목민의 운영체제 연구소 (electronicnomad&#x27;s Operating System Lab)" />
+  <meta property="og:title" content="특권의 경계: Kernel Land, User Land, 그리고 하드웨어 Protection Ring 아키텍처 심층 분석" />
+  <meta property="og:description" content="Multics와 Intel 80286의 4-Ring 설계부터 현대 64비트 OS가 Ring 0와 Ring 3만 사용하는 구조적 이유, MMU 페이지 테이블 격리와 SYSCALL 하드웨어 시퀀스를 분석합니다. 이어서 x86_64, AArch64, RISC-V, IBM Z의 특권 레벨 규격과 시스템 콜 컨텍스트 스위칭의 정량적 레이턴시, vDSO·io_uring·DPDK를 통한 현업 최적화 기법, 그리고 eBPF와 최신 Intel FRED에 이르는 차세대 특권 전환 아키텍처까지 폭넓게 살펴봅니다." />
+  <meta property="og:image" content="https://electronicnomad.net/briefings/oslab/2026-11-15-kernel-user-land-protection-rings/thumbnail.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <style>
+    :root {
+      --vox-accent: #FFF200;
+      --vox-on-accent: #131313;
+      --vox-marker: #FFF200;
+      --vox-pale: #FDFACE;
+      --vox-pale-soft: rgba(253, 250, 206, 0.55);
+      --vox-chart-primary: #1D5BFF;
+      --vox-chart-area: rgba(29, 91, 255, 0.09);
+      --vox-yellow: #FFF200;
+      --vox-yellow-pale: #FDFACE;
+      --vox-ink: #131313;
+      --vox-muted: #4A4A4A;
+      --vox-subtle: #636363;
+      --vox-bg: #FFFFFF;
+      --vox-callout: #FBFBFB;
+      --vox-paper-tint: #F6F4EE;
+      --vox-hairline: #E9E9E9;
+      --vox-cobalt: #1D5BFF;
+      --vox-emerald: #0B875B;
+      --vox-coral: #EE0033;
+      --font-sans: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-serif: 'Nanum Myeongjo', Georgia, 'Times New Roman', serif;
+      --font-mono: 'Roboto Mono', 'Noto Sans Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--vox-bg);
+      color: var(--vox-ink);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-serif);
+      color: var(--vox-ink);
+      background: var(--vox-bg);
+      line-height: 1.75;
+    }
+
+    /* Top Vox.com Signature Accent Masthead */
+    .vox-masthead {
+      background: var(--vox-yellow);
+      border-bottom: 1px solid var(--vox-ink);
+      padding: 14px 24px;
+    }
+
+    .vox-masthead-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .vox-brand {
+      display: flex;
+      align-items: baseline;
+      gap: 6px 12px;
+      flex-wrap: wrap;
+      text-decoration: none;
+      color: var(--vox-ink);
+      word-break: keep-all;
+    }
+
+    .vox-brand-ko {
+      font-family: var(--font-sans);
+      font-weight: 900;
+      font-size: 19px;
+      letter-spacing: -0.02em;
+    }
+
+    .vox-brand-en {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--vox-ink);
+      opacity: 0.78;
+    }
+
+    .vox-nav {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .vox-nav a {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--vox-ink);
+      text-decoration: none;
+      padding-bottom: 2px;
+      border-bottom: 1px solid transparent;
+    }
+
+    .vox-nav a:hover {
+      border-bottom-color: var(--vox-ink);
+    }
+
+    /* Sticky 54px Accent Context Bar on Scroll (Live Vox.com Pattern) */
+    .vox-sticky-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 54px;
+      background: var(--vox-yellow);
+      border-bottom: 1px solid var(--vox-ink);
+      z-index: 200;
+      transform: translateY(-105%);
+      transition: transform 0.2s ease;
+      display: flex;
+      align-items: center;
+    }
+
+    .vox-sticky-bar.is-visible {
+      transform: translateY(0);
+    }
+
+    .vox-sticky-inner {
+      max-width: 1080px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .vox-sticky-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .vox-sticky-part {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      background: var(--vox-ink);
+      color: var(--vox-yellow);
+      padding: 3px 8px;
+      white-space: nowrap;
+    }
+
+    .vox-sticky-title {
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--vox-ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .vox-sticky-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .vox-sticky-play {
+      background: var(--vox-ink);
+      color: var(--vox-yellow);
+      border: none;
+      padding: 6px 12px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .vox-sticky-progress {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 3px;
+      width: 0%;
+      background: var(--vox-ink);
+    }
+
+    /* Vox Signature Link Treatment (Zero Radius, Inset Highlighter Hover) */
+    .vox-link {
+      color: var(--vox-ink);
+      text-decoration: none;
+      box-shadow: inset 0 -1px 0 0 var(--vox-ink);
+      transition: box-shadow 0.14s ease;
+    }
+
+    .vox-link:hover {
+      box-shadow: inset 0 -9px 0 0 var(--vox-marker);
+    }
+
+    /* Dotted Baseline Utility (4px Repeat Pitch) */
+    .vox-dotted-baseline {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='2' viewBox='0 0 4 2'%3E%3Ccircle cx='1' cy='1' r='0.85' fill='%23131313'/%3E%3C/svg%3E");
+      background-repeat: repeat-x;
+      background-position: 0 1.06em;
+      background-size: 4px 2px;
+      padding-bottom: 3px;
+    }
+
+    /* Feature Hero Header */
+    .vox-hero {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 52px 24px 32px;
+      border-bottom: 1px dotted var(--vox-ink);
+    }
+
+    .vox-rubric-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .vox-badge-yellow {
+      background: var(--vox-yellow);
+      color: var(--vox-ink);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 4px 9px;
+    }
+
+    .vox-kicker-mono {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--vox-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vox-kicker-unit {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--vox-subtle);
+      border-left: 1px solid var(--vox-hairline);
+      padding-left: 10px;
+    }
+
+    .vox-hero-h1 {
+      font-family: var(--font-sans);
+      font-weight: 900;
+      font-size: clamp(32px, 4.4vw, 48px);
+      line-height: 1.16;
+      letter-spacing: -0.025em;
+      margin: 0 0 20px;
+      word-break: keep-all;
+    }
+
+    .vox-hero-dek {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: clamp(18px, 2.1vw, 22px);
+      line-height: 1.55;
+      color: var(--vox-muted);
+      margin: 0 0 26px;
+      word-break: keep-all;
+    }
+
+    .vox-byline-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-top: 16px;
+      border-top: 1px solid var(--vox-hairline);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--vox-subtle);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vox-tags-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .vox-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--vox-muted);
+      background: var(--vox-paper-tint);
+      padding: 3px 8px;
+    }
+
+    .vox-asset-links {
+      margin-top: 12px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--vox-subtle);
+    }
+
+    /* Inline Podcast Audio Player (Zero Drop-Shadow, 1px Hairline + 12px Yellow Top Bar) */
+    .vox-audio-card {
+      max-width: 860px;
+      margin: 28px auto 8px;
+      padding: 0 24px;
+    }
+
+    .vox-player-main {
+      background: var(--vox-callout);
+      border-top: 12px solid var(--vox-yellow);
+      border-left: 1px solid var(--vox-hairline);
+      border-right: 1px solid var(--vox-hairline);
+      border-bottom: 1px solid var(--vox-hairline);
+      padding: 20px 22px;
+      display: flex;
+      align-items: flex-start;
+      gap: 18px;
+    }
+
+    .vox-play-btn {
+      width: 54px;
+      height: 54px;
+      background: var(--vox-yellow);
+      border: 1.5px solid var(--vox-ink);
+      color: var(--vox-ink);
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .vox-play-btn:hover {
+      background: var(--vox-ink);
+      color: var(--vox-yellow);
+    }
+
+    .vox-player-TrackCol {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .vox-player-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .vox-player-controls-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .vox-player-ctrl-btn {
+      background: #FFFFFF;
+      border: 1px solid var(--vox-hairline);
+      color: var(--vox-ink);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      cursor: pointer;
+    }
+
+    .vox-player-ctrl-btn.is-active {
+      background: var(--vox-yellow-pale);
+      border-color: var(--vox-ink);
+    }
+
+    .vox-time-mono {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--vox-ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vox-scrubber {
+      position: relative;
+      height: 10px;
+      background: #E5E2DA;
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
+
+    .vox-scrubber-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      background: var(--vox-ink);
+    }
+
+    .vox-scrubber-tick {
+      position: absolute;
+      top: -2px;
+      bottom: -2px;
+      width: 2px;
+      background: var(--vox-bg);
+      border-right: 1px solid var(--vox-ink);
+      z-index: 2;
+    }
+
+    .vox-chapter-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .vox-chapter-chip {
+      background: #FFFFFF;
+      border: 1px solid var(--vox-hairline);
+      padding: 4px 9px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--vox-ink);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .vox-chapter-chip:hover {
+      background: var(--vox-yellow-pale);
+      border-color: var(--vox-ink);
+    }
+
+    .vox-chip-time {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--vox-subtle);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vox-video-drawer {
+      border-left: 1px solid var(--vox-hairline);
+      border-right: 1px solid var(--vox-hairline);
+      border-bottom: 1px solid var(--vox-hairline);
+      background: #0F1011;
+      padding: 16px;
+    }
+
+    .vox-video-drawer video {
+      width: 100%;
+      max-height: 480px;
+      display: block;
+    }
+
+    /* Main Article Stream */
+    .vox-main {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 24px 24px 88px;
+    }
+
+    .vox-article-section {
+      margin-top: 44px;
+    }
+
+    .vox-sec-header {
+      max-width: 720px;
+      margin: 0 auto 28px;
+      padding-top: 28px;
+      border-top: 1px dotted var(--vox-ink);
+    }
+
+    .vox-sec-kicker-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .vox-brick-inline {
+      display: inline-block;
+      width: 36px;
+      height: 8px;
+      background: var(--vox-yellow);
+    }
+
+    .vox-brick-70 {
+      display: block;
+      width: 70px;
+      height: 14px;
+      background: var(--vox-yellow);
+      margin-bottom: 10px;
+    }
+
+    .vox-sec-time-mono {
+      margin-left: auto;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--vox-subtle);
+    }
+
+    .vox-sec-title {
+      font-family: var(--font-sans);
+      font-weight: 900;
+      font-size: clamp(24px, 3.1vw, 34px);
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+      margin: 0 0 10px;
+      word-break: keep-all;
+    }
+
+    .vox-sec-dek {
+      font-family: var(--font-serif);
+      font-size: 17.5px;
+      line-height: 1.5;
+      color: var(--vox-muted);
+      margin: 0;
+      word-break: keep-all;
+    }
+
+    /* Section Key Takeaways Box */
+    .vox-section-brief {
+      max-width: 660px;
+      margin: 0 auto 30px;
+      background: var(--vox-callout);
+      border-top: 6px solid var(--vox-yellow);
+      border-left: 1px solid var(--vox-hairline);
+      border-right: 1px solid var(--vox-hairline);
+      border-bottom: 1px solid var(--vox-hairline);
+      padding: 18px 22px;
+    }
+
+    .vox-brief-list {
+      list-style: none;
+      padding: 0;
+      margin: 12px 0 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .vox-brief-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.45;
+      color: var(--vox-ink);
+      word-break: keep-all;
+    }
+
+    .vox-step-circle {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--vox-yellow);
+      color: var(--vox-ink);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    /* Paragraph Subheads & Body Prose (640px Measure + Timestamp Gutter) */
+    .vox-para-subhead {
+      max-width: 640px;
+      margin: 34px auto 10px;
+    }
+
+    .vox-subhead-kicker {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--vox-subtle);
+      margin-bottom: 4px;
+    }
+
+    .vox-para-h3 {
+      font-family: var(--font-sans);
+      font-weight: 900;
+      font-size: 21px;
+      line-height: 1.28;
+      margin: 0;
+      color: var(--vox-ink);
+      word-break: keep-all;
+    }
+
+    .vox-para-block {
+      max-width: 720px;
+      margin: 0 auto 22px;
+      display: grid;
+      grid-template-columns: 64px minmax(0, 640px);
+      gap: 16px;
+      align-items: baseline;
+      padding: 6px 8px;
+      border-left: 3px solid transparent;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .vox-para-block.is-playing {
+      background: var(--vox-pale-soft);
+      border-left-color: var(--vox-accent);
+    }
+
+    .vox-para-gutter {
+      text-align: right;
+    }
+
+    .vox-para-time,
+    .vox-para-time-static {
+      background: transparent;
+      border: none;
+      padding: 2px 4px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--vox-subtle);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vox-para-time {
+      cursor: pointer;
+    }
+
+    .vox-para-time:hover {
+      background: var(--vox-yellow);
+      color: var(--vox-ink);
+    }
+
+    .vox-prose {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 19px;
+      line-height: 1.82;
+      letter-spacing: -0.005em;
+      color: var(--vox-ink);
+      word-break: keep-all;
+    }
+
+    .vox-prose.has-dropcap::first-letter {
+      float: left;
+      font-family: var(--font-sans);
+      font-weight: 900;
+      font-size: 54px;
+      line-height: 0.92;
+      padding: 4px 10px 0 0;
+      color: var(--vox-ink);
+    }
+
+    /* Shared Inline Visual Figure Frame */
+    .vox-figure {
+      margin: 34px auto 38px;
+      background: var(--vox-callout);
+      border-left: 1px solid var(--vox-hairline);
+      border-right: 1px solid var(--vox-hairline);
+      border-bottom: 1px solid var(--vox-hairline);
+      padding: 26px 28px;
+    }
+
+    .vox-box-head-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .vox-kicker-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .vox-seek-chip {
+      background: #FFFFFF;
+      border: 1px solid var(--vox-hairline);
+      padding: 3px 9px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--vox-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vox-seek-chip:hover {
+      background: var(--vox-yellow);
+      border-color: var(--vox-ink);
+      color: var(--vox-ink);
+    }
+
+    .vox-seek-icon {
+      font-size: 9px;
+    }
+
+    .vox-fig-title {
+      font-family: var(--font-sans);
+      font-weight: 900;
+      font-size: clamp(20px, 2.4vw, 26px);
+      line-height: 1.22;
+      letter-spacing: -0.02em;
+      margin: 0 0 6px;
+      color: var(--vox-ink);
+      word-break: keep-all;
+    }
+
+    .vox-fig-dek {
+      font-family: var(--font-serif);
+      font-size: 15.5px;
+      line-height: 1.48;
+      color: var(--vox-muted);
+      margin: 0 0 20px;
+      word-break: keep-all;
+    }
+
+    .vox-fig-source {
+      margin-top: 18px;
+      padding-top: 10px;
+      border-top: 1px solid var(--vox-hairline);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.4;
+      color: var(--vox-subtle);
+    }
+
+    /* 1. Concept Card (12px Accent Top Bar) */
+    .vox-concept-box {
+      max-width: 720px;
+      border-top: 12px solid var(--vox-yellow);
+    }
+
+    .vox-concept-term {
+      font-family: var(--font-sans);
+      font-weight: 900;
+      font-size: 27px;
+      line-height: 1.2;
+      margin: 4px 0 14px;
+    }
+
+    .vox-concept-def {
+      font-family: var(--font-serif);
+      font-size: 17px;
+      line-height: 1.68;
+      color: var(--vox-ink);
+      margin: 0 0 16px;
+      word-break: keep-all;
+    }
+
+    .vox-concept-points {
+      list-style: none;
+      padding: 14px 0 0;
+      margin: 0;
+      border-top: 1px dotted var(--vox-ink);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .vox-concept-points li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.45;
+      word-break: keep-all;
+    }
+
+    /* 1b. Archival Hardware Photo Card (12px Accent Top Bar + 2-Column Matte Frame) */
+    .vox-hardware-figure {
+      border-top: 12px solid var(--vox-yellow);
+    }
+
+    .vox-hardware-grid {
+      display: grid;
+      grid-template-columns: 1.06fr 0.94fr;
+      gap: 24px;
+      align-items: center;
+      margin-top: 8px;
+    }
+
+    .vox-hardware-frame {
+      background: #161614;
+      border: 2px solid var(--vox-ink);
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 220px;
+    }
+
+    .vox-hardware-frame img {
+      width: 100%;
+      max-height: 320px;
+      height: auto;
+      object-fit: contain;
+      display: block;
+    }
+
+    .vox-hardware-meta {
+      min-width: 0;
+    }
+
+    /* 2. Horizontal Bar & Line Chart Figures (8px Accent Top Bar) */
+    .vox-chart-figure {
+      border-top: 8px solid var(--vox-yellow);
+    }
+
+    .vox-hbar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .vox-hbar-row {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      gap: 16px;
+      align-items: center;
+      padding-bottom: 12px;
+      border-bottom: 1px dotted #D5D2C8;
+    }
+
+    .vox-hbar-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .vox-hbar-label {
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--vox-muted);
+      text-align: right;
+      line-height: 1.3;
+      word-break: keep-all;
+    }
+
+    .vox-hbar-row.is-highlight .vox-hbar-label {
+      font-weight: 900;
+      color: var(--vox-ink);
+    }
+
+    .vox-hbar-track {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-left: 2px solid var(--vox-ink);
+      min-height: 36px;
+    }
+
+    .vox-hbar-fill {
+      height: 28px;
+      background: #78746C;
+      min-width: 6px;
+    }
+
+    .vox-hbar-fill.is-highlight {
+      background: var(--vox-chart-primary);
+      border-right: 5px solid var(--vox-accent);
+    }
+
+    .vox-hbar-val {
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--vox-ink);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vox-hbar-val.is-highlight {
+      background: var(--vox-yellow);
+      padding: 2px 8px;
+    }
+
+    .vox-svg-wrap {
+      width: 100%;
+      margin-top: 10px;
+      background: #FFFFFF;
+      border: 1px solid var(--vox-hairline);
+      padding: 8px;
+    }
+
+    .vox-svg-wrap svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* 3. Split Compare Zebra Table (6px Accent Top Bar + Pale Highlight Column) */
+    .vox-table-figure {
+      border-top: 6px solid var(--vox-yellow);
+    }
+
+    .vox-table-scroll {
+      overflow-x: auto;
+      margin-top: 16px;
+    }
+
+    .vox-compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #FFFFFF;
+      border: 1px solid var(--vox-hairline);
+    }
+
+    .vox-compare-table th,
+    .vox-compare-table td {
+      padding: 13px 16px;
+      text-align: left;
+      vertical-align: middle;
+      word-break: keep-all;
+    }
+
+    .vox-compare-table thead tr {
+      border-bottom: 2px solid var(--vox-ink);
+      background: #F5F3EE;
+    }
+
+    .vox-th-dim {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--vox-subtle);
+      border-right: 1px dotted var(--vox-ink);
+      width: 22%;
+    }
+
+    .vox-th-left {
+      font-family: var(--font-sans);
+      font-size: 15.5px;
+      font-weight: 900;
+      color: var(--vox-muted);
+      border-right: 1px dotted var(--vox-ink);
+      width: 39%;
+    }
+
+    .vox-th-right {
+      font-family: var(--font-sans);
+      font-size: 15.5px;
+      font-weight: 900;
+      color: var(--vox-ink);
+      background: var(--vox-yellow-pale);
+      width: 39%;
+    }
+
+    .vox-sq-yellow {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      background: var(--vox-yellow);
+      border: 1.5px solid var(--vox-ink);
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+
+    .vox-compare-table tbody tr {
+      border-bottom: 1px solid var(--vox-hairline);
+    }
+
+    .vox-compare-table tbody tr:nth-child(even) {
+      background: #FAF8F3;
+    }
+
+    .vox-td-dim {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--vox-muted);
+      border-right: 1px dotted var(--vox-ink);
+    }
+
+    .vox-td-left {
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      font-weight: 500;
+      color: var(--vox-muted);
+      border-right: 1px dotted var(--vox-ink);
+      line-height: 1.45;
+    }
+
+    .vox-td-right {
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--vox-ink);
+      background: var(--vox-pale-soft);
+      line-height: 1.45;
+    }
+
+    .vox-compare-table tbody tr:nth-child(even) .vox-td-right {
+      background: var(--vox-yellow-pale);
+    }
+
+    /* 4. Flow Diagram Cards */
+    .vox-flow-figure {
+      border-top: 6px solid var(--vox-ink);
+    }
+
+    .vox-flow-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .vox-flow-card {
+      background: #FFFFFF;
+      border-top: 3px solid var(--vox-ink);
+      border-left: 1px solid var(--vox-hairline);
+      border-right: 1px solid var(--vox-hairline);
+      border-bottom: 1px solid var(--vox-hairline);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .vox-flow-card.is-final {
+      background: var(--vox-yellow-pale);
+      border-top: 6px solid var(--vox-yellow);
+    }
+
+    .vox-flow-step-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .vox-flow-title {
+      font-family: var(--font-sans);
+      font-size: 16px;
+      font-weight: 900;
+      line-height: 1.3;
+      color: var(--vox-ink);
+      word-break: keep-all;
+    }
+
+    .vox-flow-sub {
+      margin: 4px 0 0;
+      padding-top: 8px;
+      border-top: 1px dotted #D5D2C8;
+      font-family: var(--font-serif);
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--vox-muted);
+      word-break: keep-all;
+    }
+
+    .vox-flow-takeaway {
+      margin: 16px 0 0;
+      border-left: 4px solid var(--vox-yellow);
+      padding-left: 14px;
+      font-family: var(--font-serif);
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--vox-ink);
+    }
+
+    /* 5. Stat Callout */
+    .vox-stat-figure {
+      max-width: 680px;
+      border-top: 1px solid var(--vox-hairline);
+    }
+
+    .vox-stat-number {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: clamp(40px, 6vw, 62px);
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      margin: 6px 0 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vox-stat-number span {
+      box-shadow: inset 0 -12px 0 0 var(--vox-marker);
+      padding: 0 4px;
+    }
+
+    .vox-stat-headline {
+      font-family: var(--font-sans);
+      font-size: 21px;
+      font-weight: 900;
+      line-height: 1.3;
+      margin: 0 0 6px;
+      word-break: keep-all;
+    }
+
+    .vox-stat-label {
+      font-family: var(--font-serif);
+      font-size: 15.5px;
+      color: var(--vox-muted);
+      margin: 0;
+    }
+
+    /* 6. Pull Quote / Article Highlight */
+    .vox-pullquote {
+      max-width: 680px;
+      border-top: 1px solid var(--vox-hairline);
+    }
+
+    .vox-pullquote blockquote {
+      margin: 8px 0 0;
+      font-family: var(--font-serif);
+      font-size: 19px;
+      line-height: 1.72;
+      color: var(--vox-ink);
+      word-break: keep-all;
+    }
+
+    .vox-highlight {
+      background: transparent;
+      color: var(--vox-ink);
+      font-weight: 700;
+      box-shadow: inset 0 -10px 0 0 var(--vox-marker);
+      padding: 0 2px;
+    }
+
+    /* 7. Summary Checklist (The Bottom Line) */
+    .vox-bottomline {
+      max-width: 720px;
+      border-top: 12px solid var(--vox-yellow);
+    }
+
+    .vox-check-list {
+      list-style: none;
+      padding: 0;
+      margin: 18px 0 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .vox-check-item {
+      background: #FFFFFF;
+      border: 1px solid var(--vox-hairline);
+      border-left-width: 5px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .vox-check-item.is-proven {
+      border-left-color: var(--vox-emerald);
+    }
+
+    .vox-check-item.is-key {
+      border-left-color: var(--vox-yellow);
+    }
+
+    .vox-check-item.is-caution {
+      border-left-color: var(--vox-coral);
+    }
+
+    .vox-check-icon {
+      width: 24px;
+      height: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      background: var(--vox-paper-tint);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .vox-check-item.is-key .vox-check-icon {
+      background: var(--vox-yellow);
+    }
+
+    .vox-check-text {
+      font-family: var(--font-sans);
+      font-size: 15.5px;
+      font-weight: 700;
+      line-height: 1.45;
+      color: var(--vox-ink);
+      margin-top: 2px;
+      word-break: keep-all;
+    }
+
+    /* References & Footer */
+    .vox-references {
+      max-width: 720px;
+      margin: 64px auto 0;
+      padding-top: 28px;
+      border-top: 2px solid var(--vox-ink);
+    }
+
+    .vox-ref-heading {
+      font-family: var(--font-sans);
+      font-size: 20px;
+      font-weight: 900;
+      margin: 6px 0 16px;
+    }
+
+    .vox-ref-list {
+      margin: 0;
+      padding-left: 22px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.75;
+      color: var(--vox-muted);
+    }
+
+    .vox-footer {
+      border-top: 1px solid var(--vox-hairline);
+      background: var(--vox-paper-tint);
+      padding: 28px 24px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--vox-subtle);
+    }
+
+    .vox-footer-inner {
+      max-width: 860px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    @media (max-width: 720px) {
+      .vox-para-block {
+        grid-template-columns: 1fr;
+        gap: 4px;
+      }
+      .vox-para-gutter {
+        text-align: left;
+      }
+      .vox-hbar-row {
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+      .vox-hbar-label {
+        text-align: left;
+      }
+      .vox-player-main {
+        flex-direction: column;
+      }
+      .vox-hardware-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+      }
+    }
+
+    .vox-yt-card {
+      max-width: 860px;
+      margin: 28px auto 8px;
+      padding: 0 24px;
+    }
+
+    .vox-yt-shell {
+      background: var(--vox-callout);
+      border-top: 12px solid var(--vox-yellow);
+      border-left: 1px solid var(--vox-hairline);
+      border-right: 1px solid var(--vox-hairline);
+      border-bottom: 1px solid var(--vox-hairline);
+      padding: 18px 22px 20px;
+    }
+
+    .vox-yt-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .vox-yt-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #111317;
+      border: 1px solid var(--vox-ink);
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .vox-yt-stage[hidden] {
+      display: none;
+    }
+
+    .vox-yt-stage iframe,
+    .vox-yt-stage #vox-yt-player {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .vox-yt-poster {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: block;
+      text-decoration: none;
+      color: #FFFFFF;
+      z-index: 2;
+    }
+
+    .vox-yt-poster[hidden] {
+      display: none;
+    }
+
+    .vox-yt-poster img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: brightness(0.86);
+    }
+
+    .vox-yt-poster-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: rgba(17, 19, 23, 0.42);
+      text-align: center;
+      padding: 18px;
+    }
+
+    .vox-yt-poster-cta {
+      background: var(--vox-yellow);
+      color: var(--vox-ink);
+      border: 1.5px solid var(--vox-ink);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 9px 18px;
+      letter-spacing: 0.04em;
+    }
+
+    .vox-yt-poster-note {
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, 0.92);
+      background: rgba(17, 19, 23, 0.72);
+      padding: 4px 10px;
+    }
+
+    .vox-yt-pending {
+      max-width: 860px;
+      margin: 24px auto 6px;
+      padding: 0 24px;
+    }
+
+    .vox-yt-pending-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      background: var(--vox-callout);
+      border-top: 6px solid var(--vox-yellow);
+      border-left: 1px solid var(--vox-hairline);
+      border-right: 1px solid var(--vox-hairline);
+      border-bottom: 1px solid var(--vox-hairline);
+      padding: 14px 20px;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      color: var(--vox-muted);
+    }
+
+  </style>
+</head>
+<body>
+  <header class="vox-masthead">
+    <div class="vox-masthead-inner">
+      <a href="../index.html" class="vox-brand">
+        <span class="vox-brand-ko">전자유목민의 운영체제 연구소</span>
+        <span class="vox-brand-en">ELECTRONICNOMAD&#x27;S OPERATING SYSTEM LAB</span>
+      </a>
+      <nav class="vox-nav" aria-label="아티클 섹션 이동">
+        <a href="../index.html">CHANNEL</a><a href="../../index.html">ALL ARCHIVES</a><a href="#sec-1">PROLOGUE</a><a href="#sec-2">PART 01</a><a href="#sec-3">PART 02</a><a href="#sec-4">PART 03</a><a href="#sec-5">BOTTOM LINE</a>
+      </nav>
+    </div>
+  </header>
+
+  <div id="vox-sticky-bar" class="vox-sticky-bar" aria-hidden="true">
+    <div class="vox-sticky-inner">
+      <div class="vox-sticky-left">
+        <span id="vox-sticky-part" class="vox-sticky-part">PROLOGUE</span>
+        <span class="vox-sticky-title">특권의 경계: Kernel Land, User Land, 그리고 하드웨어 Protection Ring 아키텍처 심층 분석</span>
+      </div>
+      <div class="vox-sticky-right"><button type="button" id="vox-sticky-yt-play" class="vox-sticky-play">&#9654; WATCH</button></div>
+    </div>
+    <div id="vox-sticky-progress" class="vox-sticky-progress"></div>
+  </div>
+
+  <header id="vox-hero" class="vox-hero">
+    <div class="vox-rubric-row">
+      <span class="vox-badge-yellow">EXPLANATORY BRIEFING</span>
+      <span class="vox-kicker-mono">kernel land, user land, ring</span>
+    </div>
+    <h1 class="vox-hero-h1"><span class="vox-dotted-baseline">특권의 경계: Kernel Land, User Land, 그리고 하드웨어 Protection Ring 아키텍처 심층 분석</span></h1>
+    <p class="vox-hero-dek">Multics와 Intel 80286의 4-Ring 설계부터 현대 64비트 OS가 Ring 0와 Ring 3만 사용하는 구조적 이유, MMU 페이지 테이블 격리와 SYSCALL 하드웨어 시퀀스를 분석합니다. 이어서 x86_64, AArch64, RISC-V, IBM Z의 특권 레벨 규격과 시스템 콜 컨텍스트 스위칭의 정량적 레이턴시, vDSO·io_uring·DPDK를 통한 현업 최적화 기법, 그리고 eBPF와 최신 Intel FRED에 이르는 차세대 특권 전환 아키텍처까지 폭넓게 살펴봅니다.</p>
+    <div class="vox-byline-bar">
+      <span>BY <strong>전자유목민의 운영체제 연구소</strong> · 2026-11-15</span>
+      <span>오디오 10:12 · 읽기 약 8분 (4,306자)</span>
+    </div>
+    <div class="vox-tags-row">
+      <span class="vox-tag">#Kernel Land</span><span class="vox-tag">#User Land</span><span class="vox-tag">#Protection Ring</span><span class="vox-tag">#Ring 0</span><span class="vox-tag">#운영체제</span>
+    </div>
+    <div class="vox-asset-links"><span class="vox-kicker-mono">FILES:</span> <a class="vox-link" href="https://youtu.be/7oAFvJzeQz8" target="_blank" rel="noopener">YouTube 영상 &#8599;</a> · <a class="vox-link" href="subtitles.srt" download>SRT 자막</a> · <a class="vox-link" href="script.md">원문 대본(.md)</a></div>
+  </header>
+
+  
+
+  
+  <section class="vox-yt-card" aria-label="YouTube 영상 브리핑 플레이어">
+    <div class="vox-yt-shell">
+      <div class="vox-yt-head">
+        <span class="vox-kicker-mono">YOUTUBE BRIEFING · WATCH &amp; FOLLOW</span>
+        <div class="vox-player-controls-right">
+          <button type="button" id="vox-yt-autofollow-btn" class="vox-player-ctrl-btn is-active" title="재생 중인 문단 자동 하이라이트 및 스크롤">문단 추적 ON</button>
+          <button type="button" id="vox-yt-toggle-stage" class="vox-player-ctrl-btn">영상 접기</button>
+          <span id="vox-yt-time-label" class="vox-time-mono">00:00 / 10:12</span>
+          <a class="vox-player-ctrl-btn" style="text-decoration:none;" href="https://youtu.be/7oAFvJzeQz8" target="_blank" rel="noopener">YouTube &#8599;</a>
+        </div>
+      </div>
+      <div id="vox-yt-stage" class="vox-yt-stage">
+        <div id="vox-yt-player"></div>
+        <a id="vox-yt-poster" class="vox-yt-poster" href="https://youtu.be/7oAFvJzeQz8" target="_blank" rel="noopener" hidden>
+          <img src="thumbnail.png" alt="YouTube 에피소드 썸네일" />
+          <span class="vox-yt-poster-overlay">
+            <span class="vox-yt-poster-cta">&#9654; YouTube에서 영상 재생</span>
+            <span class="vox-yt-poster-note">GitHub Pages(HTTPS) 또는 로컬 HTTP 서버에서는 이 화면에서 바로 재생되며 문단 타임스탬프가 연동됩니다.</span>
+          </span>
+        </a>
+      </div>
+      <div id="vox-yt-scrubber" class="vox-scrubber" role="slider" tabindex="0" aria-label="영상 탐색 바" aria-valuemin="0" aria-valuemax="612" aria-valuenow="0">
+        <div id="vox-yt-scrubber-fill" class="vox-scrubber-fill"></div>
+        <span class="vox-scrubber-tick" style="left: 10.44%;" title="PART 01"></span><span class="vox-scrubber-tick" style="left: 38.06%;" title="PART 02"></span><span class="vox-scrubber-tick" style="left: 66.70%;" title="PART 03"></span><span class="vox-scrubber-tick" style="left: 89.21%;" title="CONCLUSION · THE BOTTOM LINE"></span>
+      </div>
+      <div class="vox-chapter-row">
+        <button type="button" class="vox-chapter-chip" data-seek="0.00"><span class="vox-chip-time">00:00</span> PROLOGUE · BRIEFING OVERVIEW</button><button type="button" class="vox-chapter-chip" data-seek="63.95"><span class="vox-chip-time">01:04</span> PART 01</button><button type="button" class="vox-chapter-chip" data-seek="233.01"><span class="vox-chip-time">03:53</span> PART 02</button><button type="button" class="vox-chapter-chip" data-seek="408.39"><span class="vox-chip-time">06:48</span> PART 03</button><button type="button" class="vox-chapter-chip" data-seek="546.21"><span class="vox-chip-time">09:06</span> CONCLUSION · THE BOTTOM LINE</button>
+      </div>
+    </div>
+  </section>
+
+  <main class="vox-main">
+    
+            <section class="vox-article-section" id="sec-1" data-sec-kicker="PROLOGUE · BRIEFING OVERVIEW" data-sec-title="특권의 경계: Kernel Land, User Land, 그리고 하드웨어 Protection Ring 아키텍처 심층 분석">
+              
+              
+              
+                
+                <div class="vox-para-block" data-start="0.000" data-end="32.150" id="turn-1">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="0.000" title="00:00 구간부터 재생">00:00</button></div>
+                  <p class="vox-prose has-dropcap">안녕하세요, 전자유목민의 운영체제 연구소입니다. 오늘 우리가 심층 분석할 주제는 현대 컴퓨팅의 가장 근원적인 방어선인 커널 영역과 유저 영역, 그리고 이를 뒷받침하는 하드웨어 프로텍션 링 아키텍처입니다. 왜 초기 Multics와 Intel의 네 단계 링 설계는 역사 속으로 사라지고, 오늘날 모든 범용 운영체제는 오직 링 제로와 링 쓰리라는 두 개의 극단적인 특권 레벨만 남기게 되었을까요.</p>
+                </div>
+                
+                
+                
+                <div class="vox-para-block" data-start="32.150" data-end="63.950" id="turn-2">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="32.150" title="00:32 구간부터 재생">00:32</button></div>
+                  <p class="vox-prose">그 해답은 MMU 기반의 가상 메모리 이원화 구조와 하드웨어 이식성이라는 냉정한 엔지니어링 트레이드오프에 있습니다. 이번 시간에는 x86_64부터 RISC-V, IBM 메인프레임에 이르는 특권 규격과 시스콜 전환 비용을 정량적으로 살펴보겠습니다. 나아가 io_uring과 eBPF, 그리고 최신 Intel FRED 아키텍처가 어떻게 이 경계의 물리적 병목을 극복하고 있는지 그 본질을 짚어보겠습니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-concept-box" data-beat-id="beat_006">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-badge-yellow">EXPLAINER</span>
+          <span class="vox-kicker-mono">VIRTUAL MEMORY · PORTABILITY</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="32.15" title="오디오 00:32 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 00:32</button>
+      </div>
+      <h3 class="vox-concept-term"><span class="vox-dotted-baseline">MMU Dual-Mode Split</span></h3>
+      <p class="vox-concept-def">MMU가 사용자와 커널 2개 상태만 구분해 하드웨어 이식성과 단순성을 확보하는 구조.</p>
+      <ul class="vox-concept-points"><li><span class="vox-step-circle">1</span><span>아키텍처 간 OS 이식성 극대화</span></li><li><span class="vox-step-circle">2</span><span>불필요한 링 전환 비용 제거</span></li></ul>
+      
+    </figure>
+    
+                
+            </section>
+            
+            <section class="vox-article-section" id="sec-2" data-sec-kicker="PART 01" data-sec-title="Multics의 유산부터 하드웨어 Protection Ring과 MMU 제어까지">
+              
+            <header class="vox-sec-header">
+              <div class="vox-sec-kicker-row">
+                <span class="vox-brick-inline" aria-hidden="true"></span>
+                <span class="vox-kicker-mono">PART 01</span>
+                <span class="vox-sec-time-mono">01:04</span>
+              </div>
+              <h2 class="vox-sec-title">Multics의 유산부터 하드웨어 Protection Ring과 MMU 제어까지</h2>
+              <p class="vox-sec-dek">Ring 1·2가 사문화된 구조적 이유와 CPL, 페이지 테이블, SYSCALL의 하드웨어 시퀀스 분석</p>
+            </header>
+            
+              
+    <aside class="vox-section-brief" aria-label="이 파트의 핵심 논점">
+      <div class="vox-kicker-mono">KEY TAKEAWAYS · PART 01</div>
+      <ul class="vox-brief-list">
+        <li><span class="vox-step-circle">1</span><span>Multics 8-Ring에서 유래한 x86 4-Ring 구조와 Ring 1·2의 사문화</span></li><li><span class="vox-step-circle">2</span><span>PTE 단일 U/S 비트 한계와 크로스 아키텍처 이식성을 위한 2-Mode 수렴</span></li><li><span class="vox-step-circle">3</span><span>CS 레지스터 하위 2비트 CPL 검사와 특권 명령어 차단(GP 예외)</span></li><li><span class="vox-step-circle">4</span><span>MSR 기반 고속 SYSCALL/SYSRET 전환 및 SWAPGS 커널 스택 진입</span></li>
+      </ul>
+    </aside>
+    
+              
+                
+                <div class="vox-para-block" data-start="63.950" data-end="123.060" id="turn-3">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="63.950" title="01:04 구간부터 재생">01:04</button></div>
+                  <p class="vox-prose">초기 마이크로프로세서의 리얼 모드에서는 애플리케이션의 잘못된 포인터 참조 하나가 운영체제 스케줄러 메모리를 덮어쓰거나 시스템 전체를 멈추게 만들었습니다. 이를 해결하고자 천구백육십년대 중반 Multics 프로젝트에서 고안된 계층적 보호 도메인이 Intel 아키텍처의 사단계 프로텍션 링으로 이어졌지만, 현대 UNIX와 Linux, Windows 엔티는 오직 링 제로와 링 쓰리만 사용합니다. 덱 알파나 SPARC처럼 슈퍼바이저와 유저라는 이단계 권한만 지원하는 리스크 프로세서들과 크로스 아키텍처 이식성을 확보해야 했기 때문입니다. 게다가 x86_64 페이징의 페이지 테이블 엔트리 권한 비트가 링 제로, 원, 투를 모두 슈퍼바이저로 묶어버리는 단일 비트로 설계되면서, 하드웨어 페이징 관점에서 링 원과 투는 사실상 존재 의미를 잃고 사문화되었습니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-table-figure" data-beat-id="beat_012">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-brick-inline" aria-hidden="true"></span>
+          <span class="vox-kicker-mono">CROSS-PLATFORM</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="93.59" title="오디오 01:34 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 01:34</button>
+      </div>
+      <h3 class="vox-fig-title">RISC 이식성이 만든 2-Mode 수렴</h3>
+      <p class="vox-fig-dek">DEC Alpha·SPARC와 권한 구조 일치</p>
+      <div class="vox-table-scroll">
+        <table class="vox-compare-table">
+          <thead>
+            <tr>
+              <th class="vox-th-dim">DIMENSION</th>
+              <th class="vox-th-left">x86 (4-Ring)</th>
+              <th class="vox-th-right"><span class="vox-sq-yellow" aria-hidden="true"></span>Alpha · SPARC</th>
+            </tr>
+          </thead>
+          <tbody>
+            
+            <tr>
+              <td class="vox-td-dim">권한 계층</td>
+              <td class="vox-td-left">Ring 0~3 (4단계)</td>
+              <td class="vox-td-right">Supervisor·User (2단계)</td>
+            </tr>
+            
+            <tr>
+              <td class="vox-td-dim">이식성</td>
+              <td class="vox-td-left">Ring 1·2 매핑 불일치</td>
+              <td class="vox-td-right">OS 커널 직접 매핑</td>
+            </tr>
+            
+            <tr>
+              <td class="vox-td-dim">표준 수렴</td>
+              <td class="vox-td-left">Ring 0·3만 제한 활용</td>
+              <td class="vox-td-right">2-Mode 표준 구조 유지</td>
+            </tr>
+            
+          </tbody>
+        </table>
+      </div>
+      
+    </figure>
+    
+                
+                
+                <div class="vox-para-subhead">
+                  <span class="vox-subhead-kicker">256TiB 정준 주소 분할</span>
+                  <h3 class="vox-para-h3">CPL과 MMU 하드웨어 통제</h3>
+                </div>
+                
+                <div class="vox-para-block" data-start="123.060" data-end="177.090" id="turn-4">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="123.060" title="02:03 구간부터 재생">02:03</button></div>
+                  <p class="vox-prose">그렇다면 CPU와 MMU는 이 이분법적 경계를 물리적으로 어떻게 강제할까요. x86_64 아키텍처는 코드 세그먼트 레지스터 하위 두 비트에 현재 실행 권한인 CPL을 유지하며, 유저 랜드인 CPL 쓰리 상태에서 제어 레지스터를 조작하려 하면 즉시 일반 보호 폴트를 발생시켜 커널로 제어권을 회수합니다. 또한 사십팔비트 기준 총 이백오십육테비바이트의 정준 가상 주소 공간을 절반으로 쪼개어, 하위 백이십팔테비바이트는 유저 랜드로, 상위 백이십팔테비바이트는 모든 프로세스가 공유하는 커널 랜드로 격리합니다. 이때 MMU는 주소 변환 시 페이지 테이블의 유저 슈퍼바이저 비트를 검사해 불법 접근을 차단하고, 반대로 커널이 취약점으로 인해 유저 메모리를 임의 실행하거나 덮어쓰는 것까지 하드웨어 차원에서 원천 봉쇄합니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-concept-box" data-beat-id="beat_021">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-badge-yellow">EXPLAINER</span>
+          <span class="vox-kicker-mono">CR4 REGISTER · HW GUARD</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="167.64" title="오디오 02:48 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 02:48</button>
+      </div>
+      <h3 class="vox-concept-term"><span class="vox-dotted-baseline">SMEP &amp; SMAP</span></h3>
+      <p class="vox-concept-def">Ring 0 커널이 취약점으로 유저 메모리를 실행·조작하지 못하게 막는 장치</p>
+      <ul class="vox-concept-points"><li><span class="vox-step-circle">1</span><span>SMEP: 유저 코드 실행 원천 차단</span></li><li><span class="vox-step-circle">2</span><span>SMAP: 유저 영역 임의 접근 봉쇄</span></li></ul>
+      <figcaption class="vox-fig-source">— Source: Intel 64 and IA-32 Architectures SDM</figcaption>
+    </figure>
+    
+                
+                
+                <div class="vox-para-subhead">
+                  <span class="vox-subhead-kicker">MSR 기반 고속 전환</span>
+                  <h3 class="vox-para-h3">SYSCALL 하드웨어 시퀀스</h3>
+                </div>
+                
+                <div class="vox-para-block" data-start="177.090" data-end="233.010" id="turn-5">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="177.090" title="02:57 구간부터 재생">02:57</button></div>
+                  <p class="vox-prose">유저 랜드에서 커널 랜드로 넘어가는 유일한 합법적 관문인 시스템 콜 역시 극단적인 파이프라인 최적화를 거쳤습니다. 과거 수백 사이클이 걸리던 소프트웨어 인터럽트 방식 대신, 현대의 시스콜 명령어는 메모리 테이블 조회 없이 모델 스페시픽 레지스터에 등록된 커널 진입점으로 즉시 점프하며 CPL을 쓰리에서 제로로 전환합니다. 직후 SWAPGS 명령어로 커널 데이터 영역을 확보하고 스레드당 기본 십육키비바이트인 커널 스택으로 포인터를 순식간에 교체하죠. 다만 이러한 링 제로와 링 쓰리의 깔끔한 이분법적 통합은 운영체제 이식성을 크게 높였지만, 모든 서드파티 디바이스 드라이버와 커널 모듈이 단일한 링 제로 절대 권한을 공유하게 만들어 커널 내부의 세분화된 권한 격리를 어렵게 만들었다는 숙제를 남겼습니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-table-figure" data-beat-id="beat_026">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-brick-inline" aria-hidden="true"></span>
+          <span class="vox-kicker-mono">TRADE-OFF</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="212.29" title="오디오 03:32 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 03:32</button>
+      </div>
+      <h3 class="vox-fig-title">이식성을 얻은 2-Mode 통합의 양면</h3>
+      <p class="vox-fig-dek">단순화된 권한 구조가 남긴 명암</p>
+      <div class="vox-table-scroll">
+        <table class="vox-compare-table">
+          <thead>
+            <tr>
+              <th class="vox-th-dim">DIMENSION</th>
+              <th class="vox-th-left">얻은 이점 (이식성)</th>
+              <th class="vox-th-right"><span class="vox-sq-yellow" aria-hidden="true"></span>구조적 숙제</th>
+            </tr>
+          </thead>
+          <tbody>
+            
+            <tr>
+              <td class="vox-td-dim">이식성</td>
+              <td class="vox-td-left">RISC·x86 공통 2-Mode</td>
+              <td class="vox-td-right">중간 격리 계층 소멸</td>
+            </tr>
+            
+            <tr>
+              <td class="vox-td-dim">설계</td>
+              <td class="vox-td-left">단순·고속 하드웨어 검증</td>
+              <td class="vox-td-right">Ring 0 단일 권한 집중</td>
+            </tr>
+            
+          </tbody>
+        </table>
+      </div>
+      
+    </figure>
+    
+                
+            </section>
+            
+            <section class="vox-article-section" id="sec-3" data-sec-kicker="PART 02" data-sec-title="엔터프라이즈 ISA별 특권 규격 비교, 모드 전환 비용, 그리고 실전 최적화 아키텍처">
+              
+            <header class="vox-sec-header">
+              <div class="vox-sec-kicker-row">
+                <span class="vox-brick-inline" aria-hidden="true"></span>
+                <span class="vox-kicker-mono">PART 02</span>
+                <span class="vox-sec-time-mono">03:53</span>
+              </div>
+              <h2 class="vox-sec-title">엔터프라이즈 ISA별 특권 규격 비교, 모드 전환 비용, 그리고 실전 최적화 아키텍처</h2>
+              <p class="vox-sec-dek">x86_64·AArch64·RISC-V·IBM Z의 권한 모델과 vDSO, io_uring, DPDK Kernel Bypass 구조 분석</p>
+            </header>
+            
+              
+    <aside class="vox-section-brief" aria-label="이 파트의 핵심 논점">
+      <div class="vox-kicker-mono">KEY TAKEAWAYS · PART 02</div>
+      <ul class="vox-brief-list">
+        <li><span class="vox-step-circle">1</span><span>AArch64 EL0~EL3, RISC-V U/S/M-mode, IBM Z PSW Problem State 비교</span></li><li><span class="vox-step-circle">2</span><span>KPTI 적용 시 150~300ns로 급증하는 시스템 콜 비용과 L1 캐시·TLB 오염</span></li><li><span class="vox-step-circle">3</span><span>vDSO 읽기 전용 매핑과 io_uring 공유 링 버퍼를 통한 모드 전환 제거</span></li><li><span class="vox-step-circle">4</span><span>100GbE 6.72ns 패킷 예산을 맞추는 DPDK·RDMA 기반 Kernel Bypass</span></li>
+      </ul>
+    </aside>
+    
+              
+                
+                <div class="vox-para-block" data-start="233.010" data-end="288.360" id="turn-6">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="233.010" title="03:53 구간부터 재생">03:53</button></div>
+                  <p class="vox-prose">엔터프라이즈 인프라는 각 아키텍처의 설계 철학에 따라 고유한 특권 격리 규격을 채택하고 있습니다. x86_64가 기존 링 구조 아래에 하이퍼바이저용 가상화 확장과 펌웨어 영역을 덧붙인 반면, ARM 기반의 AArch64는 모호한 중간 링을 없애고 사용자와 커널, 하이퍼바이저, 보안 모니터까지 네 단계의 익셉션 레벨로 깔끔하게 계층화했습니다. 특히 가상화 호스트 확장을 켜면 KVM과 호스트 Linux가 레벨 투에서 통합 실행되어 전환 오버헤드를 근본적으로 제거하죠. RISC-V는 임베디드용 머신 모드 단독 구동부터 가상화까지 조합하는 모듈형 구조를 택했고, IBM 메인프레임은 상태 레지스터의 단 한 비트로만 커널과 사용자 상태를 가르되 하단의 프리즘 마이크로코드가 LPAR 단위로 물리 자원을 완벽히 격리합니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-concept-box" data-beat-id="beat_029">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-badge-yellow">EXPLAINER</span>
+          <span class="vox-kicker-mono">IA-32e · VMX &amp; SMM</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="240.45" title="오디오 04:00 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 04:00</button>
+      </div>
+      <h3 class="vox-concept-term"><span class="vox-dotted-baseline">x86_64 Protection Rings</span></h3>
+      <p class="vox-concept-def">기존 Ring 0~3 아래 하이퍼바이저용 Ring -1과 펌웨어 Ring -2를 추가한 구조</p>
+      <ul class="vox-concept-points"><li><span class="vox-step-circle">1</span><span>Ring 3 (User) / Ring 0 (Kernel) 구분</span></li><li><span class="vox-step-circle">2</span><span>VMX Root Operation (일명 Ring -1) 확장</span></li><li><span class="vox-step-circle">3</span><span>SMM 시스템 관리 모드 (Ring -2) 배치</span></li></ul>
+      <figcaption class="vox-fig-source">— Source: ARM Architecture Reference Manual for A-profile architecture</figcaption>
+    </figure>
+    
+                
+                
+                <div class="vox-para-subhead">
+                  <span class="vox-subhead-kicker">왕복 지연 150~300ns</span>
+                  <h3 class="vox-para-h3">모드 전환과 캐시 오염 비용</h3>
+                </div>
+                
+                <div class="vox-para-block" data-start="288.360" data-end="344.590" id="turn-7">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="288.360" title="04:48 구간부터 재생">04:48</button></div>
+                  <p class="vox-prose">문제는 어떤 아키텍처를 쓰든 사용자 영역과 커널 영역을 오가는 모드 전환 비용이 현대 데이터센터의 치명적인 병목이 되었다는 점입니다. 사용자 공간 내부의 일반 함수 호출은 일에서 삼 나노초면 충분하지만, 투기적 실행 취약점 완화를 위해 KPTI가 활성화된 환경에서는 시스템 콜마다 페이지 테이블 레지스터를 덮어쓰고 파이프라인과 분기 예측기를 플러시해야 해서 왕복 비용이 백오십에서 삼백 나노초까지 급증합니다. 더 심각한 것은 커널의 태스크 구조체나 sk_buff, inode 데이터가 삼십이 킬로바이트 남짓한 엘원 캐시를 밀어내는 캐시 오염입니다. 결국 시스템 콜 직후 사용자 애플리케이션의 캐시 히트율이 급락하면서 실질적인 성능 손실은 일에서 이 마이크로초, 즉 수천 사이클에 달하게 됩니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-chart-figure" data-beat-id="beat_038">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-kicker-mono">MODE SWITCH LATENCY</span>
+          <span class="vox-kicker-unit">UNIT: ns</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="313.38" title="오디오 05:13 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 05:13</button>
+      </div>
+      <h3 class="vox-fig-title">KPTI 적용 시 콜 비용 최대 100배 급증</h3>
+      <p class="vox-fig-dek">CR3 교체와 분기 예측기 플러시 비용 합산</p>
+      <div class="vox-hbar-list">
+        
+            <div class="vox-hbar-row">
+              <div class="vox-hbar-label">일반 함수 호출</div>
+              <div class="vox-hbar-track">
+                <div class="vox-hbar-fill" style="width: 4.0%;"></div>
+                <span class="vox-hbar-val">1~3 ns</span>
+              </div>
+            </div>
+            
+            <div class="vox-hbar-row">
+              <div class="vox-hbar-label">KPTI OFF 콜</div>
+              <div class="vox-hbar-track">
+                <div class="vox-hbar-fill" style="width: 18.2%;"></div>
+                <span class="vox-hbar-val">40~70 ns</span>
+              </div>
+            </div>
+            
+            <div class="vox-hbar-row is-highlight">
+              <div class="vox-hbar-label">KPTI ON 콜</div>
+              <div class="vox-hbar-track">
+                <div class="vox-hbar-fill is-highlight" style="width: 78.0%;"></div>
+                <span class="vox-hbar-val is-highlight">150~300 ns</span>
+              </div>
+            </div>
+            
+      </div>
+      <figcaption class="vox-fig-source">— Source: ARM Architecture Reference Manual for A-profile architecture</figcaption>
+    </figure>
+    
+                
+                
+                <div class="vox-para-subhead">
+                  <span class="vox-subhead-kicker">패킷 예산 6.72ns</span>
+                  <h3 class="vox-para-h3">Kernel Bypass와 I/O 혁신</h3>
+                </div>
+                
+                <div class="vox-para-block" data-start="344.590" data-end="408.390" id="turn-8">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="344.590" title="05:45 구간부터 재생">05:45</button></div>
+                  <p class="vox-prose">이 물리적 한계를 돌파하기 위해 Linux와 고성능 인프라 진영은 시스템 콜 자체를 제거하는 아키텍처 혁신을 단행했습니다. 시간 조회처럼 빈번한 호출은 커널 시간 보정 페이지를 사용자 공간에 읽기 전용으로 매핑하는 vDSO를 통해 이십 나노초 만에 처리하고, 스토리지와 네트워크 입출력은 링 버퍼를 공유하는 io_uring의 폴링 모드로 시스템 콜 횟수를 영 회에 수렴시켰습니다. 나아가 백 기가비트 이더넷에서 최소 프레임이 쏟아질 때 패킷당 주어진 예산이 단 육점칠이 나노초에 불과하므로, 수백 나노초가 걸리는 커널 스택은 아예 배제됩니다. 현대 금융 트레이딩과 AI 클러스터가 IOMMU로 보호된 사용자 공간 메모리에 DPDK와 RoCEv2, PCIe 기반 NVMe 컨트롤러가 직접 DMA 통신을 수행하는 커널 바이패스 구조를 표준으로 채택한 이유가 바로 여기에 있습니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-table-figure" data-beat-id="beat_041">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-brick-inline" aria-hidden="true"></span>
+          <span class="vox-kicker-mono">ZERO-SYSCALL SHIFT</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="344.59" title="오디오 05:45 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 05:45</button>
+      </div>
+      <h3 class="vox-fig-title">커널 경유를 없앤 Linux I/O 전환</h3>
+      <p class="vox-fig-dek">모드 전환 최적화에서 시스템 콜 제거로</p>
+      <div class="vox-table-scroll">
+        <table class="vox-compare-table">
+          <thead>
+            <tr>
+              <th class="vox-th-dim">DIMENSION</th>
+              <th class="vox-th-left">전통적 시스템 콜</th>
+              <th class="vox-th-right"><span class="vox-sq-yellow" aria-hidden="true"></span>Zero-Syscall 혁신</th>
+            </tr>
+          </thead>
+          <tbody>
+            
+            <tr>
+              <td class="vox-td-dim">모드 전환</td>
+              <td class="vox-td-left">요청마다 Ring 3↔0 왕복</td>
+              <td class="vox-td-right">공유 메모리로 전환 생략</td>
+            </tr>
+            
+            <tr>
+              <td class="vox-td-dim">캐시 효율</td>
+              <td class="vox-td-left">L1 캐시·TLB 지속 오염</td>
+              <td class="vox-td-right">사용자 워킹셋 그대로 유지</td>
+            </tr>
+            
+            <tr>
+              <td class="vox-td-dim">대표 경로</td>
+              <td class="vox-td-left">read() / gettimeofday()</td>
+              <td class="vox-td-right">vDSO·io_uring·Bypass</td>
+            </tr>
+            
+          </tbody>
+        </table>
+      </div>
+      
+    </figure>
+    
+                
+            </section>
+            
+            <section class="vox-article-section" id="sec-4" data-sec-kicker="PART 03" data-sec-title="보안과 성능의 딜레마, eBPF 패러다임, 그리고 차세대 Intel FRED 아키텍처">
+              
+            <header class="vox-sec-header">
+              <div class="vox-sec-kicker-row">
+                <span class="vox-brick-inline" aria-hidden="true"></span>
+                <span class="vox-kicker-mono">PART 03</span>
+                <span class="vox-sec-time-mono">06:48</span>
+              </div>
+              <h2 class="vox-sec-title">보안과 성능의 딜레마, eBPF 패러다임, 그리고 차세대 Intel FRED 아키텍처</h2>
+              <p class="vox-sec-dek">모놀리식 대 마이크로커널 트레이드오프, 검증된 바이트코드의 Ring 0 실행, 40년 만의 x86 특권 전환 개편</p>
+            </header>
+            
+              
+    <aside class="vox-section-brief" aria-label="이 파트의 핵심 논점">
+      <div class="vox-kicker-mono">KEY TAKEAWAYS · PART 03</div>
+      <ul class="vox-brief-list">
+        <li><span class="vox-step-circle">1</span><span>모놀리식 Ring 0의 넓은 공격 표면 vs 마이크로커널의 IPC·TLB 오버헤드</span></li><li><span class="vox-step-circle">2</span><span>DPDK Kernel Bypass의 100% 코어 폴링 전력 소모와 관측성 상실 한계</span></li><li><span class="vox-step-circle">3</span><span>안전성이 검증된 코드를 Ring 0에서 JIT 실행하는 eBPF와 XDP의 부상</span></li><li><span class="vox-step-circle">4</span><span>40년 된 IDT·SYSCALL을 대체하는 Intel FRED와 Linux 7.1 기본 활성화</span></li>
+      </ul>
+    </aside>
+    
+              
+                
+                <div class="vox-para-block" data-start="408.390" data-end="455.740" id="turn-9">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="408.390" title="06:48 구간부터 재생">06:48</button></div>
+                  <p class="vox-prose">운영체제 아키텍처의 역사는 어디까지를 링 제로에 두고 어디까지를 링 쓰리로 격리할 것인가를 둘러싼 치열한 엔지니어링 트레이드오프의 연속이었습니다. Linux나 Windows 같은 모놀리식 커널은 모든 드라이버가 링 제로에서 일반 함수 호출로 소통해 빠르지만, 서드파티 드라이버 하나의 결함이 전체 시스템 패닉으로 직결됩니다. 반대로 드라이버를 링 쓰리로 격리해 극강의 라스를 달성한 마이크로커널은 잦은 주소 공간 전환과 TLB 플러시 비용 때문에 범용 데이터센터에서 한계를 드러냈고, 커널을 아예 우회하는 DPDK 역시 CPU 코어를 폴링으로 묶어두며 Linux 표준 보안과 관측 통제력을 상실하는 딜레마를 낳았습니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-concept-box" data-beat-id="beat_048">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-badge-yellow">EXPLAINER</span>
+          <span class="vox-kicker-mono">OS ARCHITECTURE · RING 0</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="419.81" title="오디오 07:00 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 07:00</button>
+      </div>
+      <h3 class="vox-concept-term"><span class="vox-dotted-baseline">Monolithic Kernel</span></h3>
+      <p class="vox-concept-def">커널과 드라이버가 Ring 0에서 일반 함수 호출로 직접 통신하는 구조</p>
+      <ul class="vox-concept-points"><li><span class="vox-step-circle">1</span><span>컨텍스트 전환 없는 고속 호출</span></li><li><span class="vox-step-circle">2</span><span>Linux·Windows 기본 아키텍처</span></li></ul>
+      <figcaption class="vox-fig-source">— Source: Intel Flexible Return and Event Delivery (FRED) Specification</figcaption>
+    </figure>
+    
+                
+                
+                <div class="vox-para-subhead">
+                  <span class="vox-subhead-kicker">eBPF &amp; XDP 혁신</span>
+                  <h3 class="vox-para-h3">검증된 코드의 Ring 0 직행</h3>
+                </div>
+                
+                <div class="vox-para-block" data-start="455.740" data-end="496.450" id="turn-10">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="455.740" title="07:36 구간부터 재생">07:36</button></div>
+                  <p class="vox-prose">이 난제를 해결하기 위해 등장한 역발상이 바로 eBPF와 XDP 패러다임입니다. 데이터를 링 쓰리 유저 랜드로 복사해 올리는 대신, 커널 내부 검증기를 통해 무한 루프나 불법 메모리 접근이 없음을 수학적으로 증명한 바이트코드를 링 제로에 직접 주입해 네이티브 속도로 실행하는 구조입니다. 특히 네트워크 드라이버 최하단에서 동작하는 XDP는 커널 메모리 구조체인 sk_buff를 할당하기도 전에 패킷을 즉시 처리함으로써, 커널의 보안 통제력을 온전히 유지하면서도 초당 수천만 패킷을 처리하는 경이적인 성능을 달성했습니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-table-figure" data-beat-id="beat_055">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-brick-inline" aria-hidden="true"></span>
+          <span class="vox-kicker-mono">XDP VS DPDK</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="487.58" title="오디오 08:08 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 08:08</button>
+      </div>
+      <h3 class="vox-fig-title">수천만 패킷 성능과 커널 통제력의 양립</h3>
+      <p class="vox-fig-dek">DPDK급 속도에 Linux 표준 보안·관측을 결합</p>
+      <div class="vox-table-scroll">
+        <table class="vox-compare-table">
+          <thead>
+            <tr>
+              <th class="vox-th-dim">DIMENSION</th>
+              <th class="vox-th-left">DPDK (Bypass)</th>
+              <th class="vox-th-right"><span class="vox-sq-yellow" aria-hidden="true"></span>eBPF / XDP</th>
+            </tr>
+          </thead>
+          <tbody>
+            
+            <tr>
+              <td class="vox-td-dim">처리 성능</td>
+              <td class="vox-td-left">초당 수천만 패킷 처리</td>
+              <td class="vox-td-right">DPDK급 초고속 처리</td>
+            </tr>
+            
+            <tr>
+              <td class="vox-td-dim">보안·관측</td>
+              <td class="vox-td-left">iptables·tcpdump 불가</td>
+              <td class="vox-td-right">커널 표준 도구 완벽 유지</td>
+            </tr>
+            
+            <tr>
+              <td class="vox-td-dim">CPU 효율</td>
+              <td class="vox-td-left">코어 100% 폴링 점유</td>
+              <td class="vox-td-right">유연한 이벤트 기반 실행</td>
+            </tr>
+            
+          </tbody>
+        </table>
+      </div>
+      
+    </figure>
+    
+                
+                
+                <div class="vox-para-subhead">
+                  <span class="vox-subhead-kicker">Linux 7.1 &amp; FRED</span>
+                  <h3 class="vox-para-h3">40년 만의 x86 특권 전환 개편</h3>
+                </div>
+                
+                <div class="vox-para-block" data-start="496.450" data-end="546.210" id="turn-11">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="496.450" title="08:16 구간부터 재생">08:16</button></div>
+                  <p class="vox-prose">소프트웨어의 혁신에 발맞춰 실리콘 벤더들 역시 사십 년 묵은 x86 특권 전환 하드웨어를 근본부터 다시 설계했습니다. 과거 시스콜과 SYSRET 구조는 복귀 직전 NMI 같은 중첩 예외가 발생할 때 레지스터가 꼬이는 치명적인 코너케이스 취약점을 안고 있었는데, Intel과 AMD가 합의한 차세대 Intel FRED 아키텍처는 유명무실한 링 원과 투를 걷어내고 스택과 레지스터 교체를 하드웨어 차원에서 원자적으로 보장합니다. 이천이십육 년 Linux 커널 칠점일 버전부터 차세대 Xeon 등에서 Intel FRED가 기본 활성화되면서, 물리적 하드웨어의 순수 이계층 특권 전환과 소프트웨어의 안전한 링 제로 확장성이 결합된 새로운 표준이 완성되고 있습니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-concept-box" data-beat-id="beat_058">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-badge-yellow">EXPLAINER</span>
+          <span class="vox-kicker-mono">x86_64 · EVENT DELIVERY</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="516.19" title="오디오 08:36 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 08:36</button>
+      </div>
+      <h3 class="vox-concept-term"><span class="vox-dotted-baseline">Intel FRED</span></h3>
+      <p class="vox-concept-def">유명무실한 Ring 1·2를 폐기하고 이벤트 진입·복귀를 단순화한 차세대 규격</p>
+      <ul class="vox-concept-points"><li><span class="vox-step-circle">1</span><span>Intel·AMD 공동 표준 채택</span></li><li><span class="vox-step-circle">2</span><span>Ring 0/3 순수 2계층 전환</span></li></ul>
+      <figcaption class="vox-fig-source">— Source: x86 Ecosystem Advisory Group</figcaption>
+    </figure>
+    
+                
+            </section>
+            
+            <section class="vox-article-section" id="sec-5" data-sec-kicker="CONCLUSION · THE BOTTOM LINE" data-sec-title="결론 및 향후 관전 포인트">
+              
+            <header class="vox-sec-header">
+              <div class="vox-sec-kicker-row">
+                <span class="vox-brick-inline" aria-hidden="true"></span>
+                <span class="vox-kicker-mono">CONCLUSION · THE BOTTOM LINE</span>
+                <span class="vox-sec-time-mono">09:06</span>
+              </div>
+              <h2 class="vox-sec-title">결론 및 향후 관전 포인트</h2>
+              <p class="vox-sec-dek">kernel land, user land, ring</p>
+            </header>
+            
+              
+              
+                
+                <div class="vox-para-block" data-start="546.210" data-end="582.720" id="turn-12">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="546.210" title="09:06 구간부터 재생">09:06</button></div>
+                  <p class="vox-prose">오늘 우리는 Multics와 Intel 팔공이팔육에서 시작된 권한 링 구조가 왜 현대 육십사비트 운영체제에서 링 제로와 링 쓰리의 이원화 체제로 수렴했는지 살펴보았습니다. MMU 기반의 물리적 격리는 시스템의 안정성을 보장했지만, 시스콜을 통한 특권 전환 과정에서 적지 않은 컨텍스트 스위칭 비용을 발생시켰습니다. 결국 운영체제 아키텍처의 역사는 완벽한 하드웨어 격리와 극한의 성능 사이에서 최적의 균형점을 찾아가는 엔지니어링 여정이었다는 점이 핵심입니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-table-figure" data-beat-id="beat_065">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-brick-inline" aria-hidden="true"></span>
+          <span class="vox-kicker-mono">CORE TRADE-OFF</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="570.45" title="오디오 09:30 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 09:30</button>
+      </div>
+      <h3 class="vox-fig-title">격리와 성능 사이의 균형점 탐색</h3>
+      <p class="vox-fig-dek">OS 아키텍처의 영원한 엔지니어링 과제</p>
+      <div class="vox-table-scroll">
+        <table class="vox-compare-table">
+          <thead>
+            <tr>
+              <th class="vox-th-dim">DIMENSION</th>
+              <th class="vox-th-left">하드웨어 격리</th>
+              <th class="vox-th-right"><span class="vox-sq-yellow" aria-hidden="true"></span>극한의 성능</th>
+            </tr>
+          </thead>
+          <tbody>
+            
+            <tr>
+              <td class="vox-td-dim">권한 경계</td>
+              <td class="vox-td-left">Ring 0·3 엄격 분리</td>
+              <td class="vox-td-right">전환 오버헤드 최소화</td>
+            </tr>
+            
+            <tr>
+              <td class="vox-td-dim">실행 비용</td>
+              <td class="vox-td-left">컨텍스트 스위칭 수반</td>
+              <td class="vox-td-right">우회 및 직접 처리</td>
+            </tr>
+            
+            <tr>
+              <td class="vox-td-dim">설계 목표</td>
+              <td class="vox-td-left">커널 안정성 최우선</td>
+              <td class="vox-td-right">초저지연 I/O 달성</td>
+            </tr>
+            
+          </tbody>
+        </table>
+      </div>
+      
+    </figure>
+    
+                
+                
+                <div class="vox-para-subhead">
+                  <span class="vox-subhead-kicker">io_uring &amp; eBPF</span>
+                  <h3 class="vox-para-h3">경계를 재정의하는 차세대 아키텍처</h3>
+                </div>
+                
+                <div class="vox-para-block" data-start="582.720" data-end="612.280" id="turn-13">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="582.720" title="09:43 구간부터 재생">09:43</button></div>
+                  <p class="vox-prose">현대의 시스템 엔지니어들은 io_uring과 DPDK로 전환 오버헤드를 우회하고, eBPF를 통해 유저 랜드의 로직을 커널 내부에서 안전하게 실행하며 그 경계를 허물고 있습니다. 나아가 Intel FRED처럼 하드웨어 차원에서 링 전환 시퀀스를 근본적으로 단순화하려는 시도까지 이어지고 있다는 점에 주목해야 합니다. 지금까지 전자유목민의 운영체제 연구소였습니다. 고맙습니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-bottomline" data-beat-id="beat_069">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-badge-yellow">THE BOTTOM LINE</span>
+          <span class="vox-kicker-mono">CLOSING SUMMARY</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="606.40" title="오디오 10:06 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 10:06</button>
+      </div>
+      <h3 class="vox-fig-title"><span class="vox-dotted-baseline">전자유목민의 운영체제 연구소</span></h3>
+      <p class="vox-fig-dek">권한 링의 진화와 미래 관전 포인트</p>
+      <ul class="vox-check-list">
+        
+            <li class="vox-check-item is-proven">
+              <span class="vox-check-icon" aria-hidden="true">&#10003;</span>
+              <div>
+                <div class="vox-kicker-mono">VERIFIED</div>
+                <div class="vox-check-text">MMU 격리와 Ring 0·3 이원화 정착</div>
+              </div>
+            </li>
+            
+            <li class="vox-check-item is-caution">
+              <span class="vox-check-icon" aria-hidden="true">&#10005;</span>
+              <div>
+                <div class="vox-kicker-mono">LIMITATION</div>
+                <div class="vox-check-text">SYSCALL 특권 전환과 스위칭 비용</div>
+              </div>
+            </li>
+            
+            <li class="vox-check-item is-key">
+              <span class="vox-check-icon" aria-hidden="true">&#8594;</span>
+              <div>
+                <div class="vox-kicker-mono">KEY FACTOR</div>
+                <div class="vox-check-text">io_uring·DPDK·eBPF·Intel FRED 혁신</div>
+              </div>
+            </li>
+            
+      </ul>
+    </figure>
+    
+                
+            </section>
+            
+    
+        <section class="vox-references" aria-label="참고 문헌 및 기술 표준">
+          <div class="vox-kicker-mono">REFERENCES &amp; STANDARDS</div>
+          <h2 class="vox-ref-heading">참고 문헌 및 아키텍처 표준 레퍼런스</h2>
+          <ol class="vox-ref-list">
+            <li><span>Intel 64 and IA-32 Architectures Software Developer&#x27;s Manual, Volume 3A: System Programming Guide</span></li><li><span>Jerome H. Saltzer, &#x27;Protection and the Control of Information Sharing in Multics&#x27;, Communications of the ACM (1974)</span></li><li><span>Linux Kernel Documentation — x86_64 Memory Management and entry_64.S</span></li><li><a class="vox-link" href="https://www.minzkn.com/linuxkernel/pages/architecture.html" target="_blank" rel="noopener noreferrer">minzkn.com</a></li><li><span>ARM Architecture Reference Manual for A-profile architecture (EL0-EL3 &amp; VHE)</span></li><li><span>IBM z/Architecture Principles of Operation (PSW Problem State &amp; SVC/PC)</span></li><li><span>Jens Axboe, &#x27;Efficient IO with io_uring&#x27;, Linux Kernel Documentation (2019)</span></li><li><span>Intel Flexible Return and Event Delivery (FRED) Specification</span></li><li><span>x86 Ecosystem Advisory Group Technical Announcements (Intel &amp; AMD)</span></li><li><span>Toke Høiland-Jørgensen et al., &#x27;The eXpress Data Path: Fast Programmable Packet Processing in the Operating System Kernel&#x27;, ACM CoNEXT (2018)</span></li><li><span>Jerome H. Saltzer, MIT</span></li><li><span>Intel 64 and IA-32 Architectures Software Developer&#x27;s Manual…</span></li><li><span>Intel 64 and IA-32 Architectures SDM</span></li><li><span>Linux Kernel Documentation — x86_64</span></li><li><span>ARM Architecture Reference Manual for A-profile architecture</span></li><li><span>ARM Architecture Reference Manual</span></li><li><span>IBM z/Architecture Principles of Operation</span></li><li><span>Linux Kernel Documentation</span></li><li><span>Jens Axboe, Efficient IO with io_uring</span></li><li><span>Toke Høiland-Jørgensen et al.</span></li><li><span>Intel FRED Specification</span></li><li><span>x86 Ecosystem Advisory Group</span></li>
+          </ol>
+        </section>
+        
+  </main>
+
+  <footer class="vox-footer">
+    <div class="vox-footer-inner">
+      <span>전자유목민의 운영체제 연구소 (ELECTRONICNOMAD&#x27;S OPERATING SYSTEM LAB)</span>
+      <span>2026-11-15 · Deep-Dive Systems Engineering Briefing</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var audio = document.getElementById('vox-audio-el');
+      var video = document.getElementById('vox-video-el');
+      var playBtn = document.getElementById('vox-play-btn');
+      var playIcon = document.getElementById('vox-play-icon');
+      var stickyPlay = document.getElementById('vox-sticky-play');
+      var speedBtn = document.getElementById('vox-speed-btn');
+      var followBtn = document.getElementById('vox-autofollow-btn');
+      var toggleVideoBtn = document.getElementById('vox-toggle-video');
+      var videoDrawer = document.getElementById('vox-video-drawer');
+      var timeLabel = document.getElementById('vox-time-label');
+      var scrubber = document.getElementById('vox-scrubber');
+      var scrubberFill = document.getElementById('vox-scrubber-fill');
+      var stickyBar = document.getElementById('vox-sticky-bar');
+      var stickyPart = document.getElementById('vox-sticky-part');
+      var stickyProgress = document.getElementById('vox-sticky-progress');
+      var hero = document.getElementById('vox-hero');
+      var paraBlocks = Array.prototype.slice.call(document.querySelectorAll('.vox-para-block'));
+      var sectionEls = Array.prototype.slice.call(document.querySelectorAll('.vox-article-section'));
+
+      var speeds = [1.0, 1.25, 1.5, 1.75];
+      var speedIdx = 0;
+      var autoFollow = true;
+      var lastActivePara = null;
+      var fallbackDuration = 612.280;
+
+      function fmtTime(sec) {
+        var s = Math.max(0, Math.round(sec || 0));
+        var m = Math.floor(s / 60);
+        var r = s % 60;
+        if (m >= 60) {
+          var h = Math.floor(m / 60);
+          m = m % 60;
+          return h + ':' + (m < 10 ? '0' + m : m) + ':' + (r < 10 ? '0' + r : r);
+        }
+        return (m < 10 ? '0' + m : m) + ':' + (r < 10 ? '0' + r : r);
+      }
+
+      function getDuration() {
+        if (audio && audio.duration && isFinite(audio.duration) && audio.duration > 0) {
+          return audio.duration;
+        }
+        return fallbackDuration;
+      }
+
+      function updatePlayButtons(paused) {
+        if (playIcon) playIcon.innerHTML = paused ? '&#9654;' : '&#10074;&#10074;';
+        if (stickyPlay) {
+          stickyPlay.innerHTML = (paused ? '&#9654; LISTEN ' : '&#10074;&#10074; PAUSE ') + fmtTime(audio ? audio.currentTime : 0);
+        }
+      }
+
+      function togglePlay() {
+        if (!audio) return;
+        if (audio.paused) {
+          if (video && !video.paused) video.pause();
+          audio.play();
+        } else {
+          audio.pause();
+        }
+      }
+
+      function seekTo(targetSec) {
+        if (videoDrawer && !videoDrawer.hidden && video) {
+          video.currentTime = targetSec;
+          video.play();
+          return;
+        }
+        if (!audio) return;
+        audio.currentTime = targetSec;
+        audio.play();
+      }
+
+      if (playBtn) playBtn.addEventListener('click', togglePlay);
+      if (stickyPlay) stickyPlay.addEventListener('click', togglePlay);
+
+      if (speedBtn && audio) {
+        speedBtn.addEventListener('click', function () {
+          speedIdx = (speedIdx + 1) % speeds.length;
+          var rate = speeds[speedIdx];
+          audio.playbackRate = rate;
+          if (video) video.playbackRate = rate;
+          speedBtn.textContent = rate.toFixed(rate % 1 === 0 ? 1 : 2) + 'x';
+        });
+      }
+
+      if (followBtn) {
+        followBtn.addEventListener('click', function () {
+          autoFollow = !autoFollow;
+          followBtn.classList.toggle('is-active', autoFollow);
+          followBtn.textContent = autoFollow ? '문단 추적 ON' : '문단 추적 OFF';
+        });
+      }
+
+      if (toggleVideoBtn && videoDrawer) {
+        toggleVideoBtn.addEventListener('click', function () {
+          var willShow = videoDrawer.hidden;
+          videoDrawer.hidden = !willShow;
+          toggleVideoBtn.textContent = willShow ? '모션 영상 닫기' : '모션 영상 열기 (MP4)';
+          if (willShow && audio && !audio.paused) {
+            var t = audio.currentTime;
+            audio.pause();
+            if (video) {
+              video.currentTime = t;
+            }
+          }
+        });
+      }
+
+      if (scrubber && audio) {
+        scrubber.addEventListener('click', function (ev) {
+          var rect = scrubber.getBoundingClientRect();
+          var ratio = Math.max(0, Math.min(1, (ev.clientX - rect.left) / Math.max(rect.width, 1)));
+          seekTo(ratio * getDuration());
+        });
+      }
+
+      document.addEventListener('click', function (ev) {
+        var btn = ev.target.closest('[data-seek]');
+        if (!btn) return;
+        var sec = parseFloat(btn.getAttribute('data-seek') || '0');
+        if (!isNaN(sec)) seekTo(sec);
+      });
+
+      if (audio) {
+        audio.addEventListener('play', function () { updatePlayButtons(false); });
+        audio.addEventListener('pause', function () { updatePlayButtons(true); });
+        audio.addEventListener('timeupdate', function () {
+          var cur = audio.currentTime || 0;
+          var dur = getDuration();
+          var pct = dur > 0 ? Math.min(100, (cur / dur) * 100) : 0;
+          if (scrubberFill) scrubberFill.style.width = pct.toFixed(2) + '%';
+          if (timeLabel) timeLabel.textContent = fmtTime(cur) + ' / ' + fmtTime(dur);
+          if (!audio.paused && stickyPlay) {
+            stickyPlay.innerHTML = '&#10074;&#10074; ' + fmtTime(cur);
+          }
+
+          var active = null;
+          for (var i = 0; i < paraBlocks.length; i++) {
+            var b = paraBlocks[i];
+            var st = parseFloat(b.getAttribute('data-start') || '0');
+            var en = parseFloat(b.getAttribute('data-end') || '0');
+            if (cur >= st && cur < en) {
+              active = b;
+              break;
+            }
+          }
+          if (active !== lastActivePara) {
+            if (lastActivePara) lastActivePara.classList.remove('is-playing');
+            if (active) {
+              active.classList.add('is-playing');
+              if (autoFollow && !audio.paused) {
+                var r = active.getBoundingClientRect();
+                if (r.top < 80 || r.bottom > window.innerHeight - 60) {
+                  active.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+              }
+            }
+            lastActivePara = active;
+          }
+        });
+      }
+
+      function onScroll() {
+        var scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+        var docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        var pct = Math.max(0, Math.min(100, (scrollTop / docH) * 100));
+        if (stickyProgress) stickyProgress.style.width = pct.toFixed(2) + '%';
+
+        if (hero && stickyBar) {
+          var heroBottom = hero.getBoundingClientRect().bottom;
+          stickyBar.classList.toggle('is-visible', heroBottom < 0);
+        }
+
+        if (stickyPart && sectionEls.length) {
+          var currentKicker = sectionEls[0].getAttribute('data-sec-kicker') || 'PROLOGUE';
+          for (var i = 0; i < sectionEls.length; i++) {
+            var rect = sectionEls[i].getBoundingClientRect();
+            if (rect.top <= 140) {
+              currentKicker = sectionEls[i].getAttribute('data-sec-kicker') || currentKicker;
+            }
+          }
+          stickyPart.textContent = currentKicker;
+        }
+      }
+
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+    })();
+  </script>
+
+  <script>
+    (function () {
+      var youtubeId = "7oAFvJzeQz8";
+      var fallbackDuration = 612.280;
+      var isHttp = (window.location.protocol === 'http:' || window.location.protocol === 'https:');
+      var stage = document.getElementById('vox-yt-stage');
+      var mount = document.getElementById('vox-yt-player');
+      var posterFallback = document.getElementById('vox-yt-poster');
+      var toggleStageBtn = document.getElementById('vox-yt-toggle-stage');
+      var followBtn = document.getElementById('vox-yt-autofollow-btn');
+      var stickyPlay = document.getElementById('vox-sticky-yt-play');
+      var timeLabel = document.getElementById('vox-yt-time-label');
+      var scrubber = document.getElementById('vox-yt-scrubber');
+      var scrubberFill = document.getElementById('vox-yt-scrubber-fill');
+      var paraBlocks = Array.prototype.slice.call(document.querySelectorAll('.vox-para-block'));
+
+      var autoFollow = true;
+      var lastActivePara = null;
+      var player = null;
+      var playerReady = false;
+      var pendingSeek = null;
+
+      function fmtTime(sec) {
+        var s = Math.max(0, Math.round(sec || 0));
+        var m = Math.floor(s / 60);
+        var r = s % 60;
+        if (m >= 60) {
+          var h = Math.floor(m / 60);
+          m = m % 60;
+          return h + ':' + (m < 10 ? '0' + m : m) + ':' + (r < 10 ? '0' + r : r);
+        }
+        return (m < 10 ? '0' + m : m) + ':' + (r < 10 ? '0' + r : r);
+      }
+
+      function getDuration() {
+        if (playerReady && player && typeof player.getDuration === 'function') {
+          var d = player.getDuration();
+          if (d && isFinite(d) && d > 0) return d;
+        }
+        return fallbackDuration;
+      }
+
+      function updateFollowState(curSec, isPlaying) {
+        var dur = getDuration();
+        var pct = dur > 0 ? Math.min(100, (curSec / dur) * 100) : 0;
+        if (scrubberFill) scrubberFill.style.width = pct.toFixed(2) + '%';
+        if (timeLabel) timeLabel.textContent = fmtTime(curSec) + ' / ' + fmtTime(dur);
+        if (stickyPlay) {
+          stickyPlay.innerHTML = (isPlaying ? '&#10074;&#10074; PAUSE ' : '&#9654; WATCH ') + fmtTime(curSec);
+        }
+        var active = null;
+        for (var i = 0; i < paraBlocks.length; i++) {
+          var b = paraBlocks[i];
+          var st = parseFloat(b.getAttribute('data-start') || '0');
+          var en = parseFloat(b.getAttribute('data-end') || '0');
+          if (curSec >= st && curSec < en) {
+            active = b;
+            break;
+          }
+        }
+        if (active !== lastActivePara) {
+          if (lastActivePara) lastActivePara.classList.remove('is-playing');
+          if (active) {
+            active.classList.add('is-playing');
+            if (autoFollow && isPlaying) {
+              var r = active.getBoundingClientRect();
+              if (r.top < 80 || r.bottom > window.innerHeight - 60) {
+                active.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              }
+            }
+          }
+          lastActivePara = active;
+        }
+      }
+
+      function seekTo(targetSec) {
+        var sec = Math.max(0, Number(targetSec) || 0);
+        if (!isHttp) {
+          window.open('https://youtu.be/' + youtubeId + '?t=' + Math.floor(sec) + 's', '_blank', 'noopener');
+          updateFollowState(sec, false);
+          return;
+        }
+        if (stage && stage.hidden) {
+          stage.hidden = false;
+          if (toggleStageBtn) toggleStageBtn.textContent = '영상 접기';
+        }
+        if (playerReady && player) {
+          player.seekTo(sec, true);
+          player.playVideo();
+          updateFollowState(sec, true);
+        } else {
+          pendingSeek = sec;
+          if (stage) stage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
+
+      function toggleStickyPlay() {
+        if (!isHttp) {
+          window.open('https://youtu.be/' + youtubeId, '_blank', 'noopener');
+          return;
+        }
+        if (!playerReady || !player || typeof window.YT === 'undefined') {
+          if (stage) stage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
+        var st = player.getPlayerState();
+        if (st === window.YT.PlayerState.PLAYING) {
+          player.pauseVideo();
+        } else {
+          if (stage && stage.hidden) {
+            stage.hidden = false;
+            if (toggleStageBtn) toggleStageBtn.textContent = '영상 접기';
+          }
+          player.playVideo();
+        }
+      }
+
+      if (stickyPlay) stickyPlay.addEventListener('click', toggleStickyPlay);
+
+      if (followBtn) {
+        followBtn.addEventListener('click', function () {
+          autoFollow = !autoFollow;
+          followBtn.classList.toggle('is-active', autoFollow);
+          followBtn.textContent = autoFollow ? '문단 추적 ON' : '문단 추적 OFF';
+        });
+      }
+
+      if (toggleStageBtn && stage) {
+        toggleStageBtn.addEventListener('click', function () {
+          var willHide = !stage.hidden;
+          stage.hidden = willHide;
+          toggleStageBtn.textContent = willHide ? '영상 펼치기' : '영상 접기';
+        });
+      }
+
+      if (scrubber) {
+        scrubber.addEventListener('click', function (ev) {
+          var rect = scrubber.getBoundingClientRect();
+          var ratio = Math.max(0, Math.min(1, (ev.clientX - rect.left) / Math.max(rect.width, 1)));
+          seekTo(ratio * getDuration());
+        });
+      }
+
+      document.addEventListener('click', function (ev) {
+        var btn = ev.target.closest('[data-seek]');
+        if (!btn) return;
+        var sec = parseFloat(btn.getAttribute('data-seek') || '0');
+        if (!isNaN(sec)) seekTo(sec);
+      });
+
+      if (isHttp && mount) {
+        if (posterFallback) {
+          posterFallback.hidden = false;
+          posterFallback.addEventListener('click', function (ev) {
+            if (playerReady && player) {
+              ev.preventDefault();
+              posterFallback.hidden = true;
+              player.playVideo();
+            }
+          });
+        }
+        window.onYouTubeIframeAPIReady = function () {
+          player = new window.YT.Player('vox-yt-player', {
+            videoId: youtubeId,
+            playerVars: {
+              rel: 0,
+              modestbranding: 1,
+              playsinline: 1
+            },
+            events: {
+              onReady: function () {
+                playerReady = true;
+                if (posterFallback) posterFallback.hidden = true;
+                if (pendingSeek !== null) {
+                  var s = pendingSeek;
+                  pendingSeek = null;
+                  player.seekTo(s, true);
+                  player.playVideo();
+                }
+              },
+              onStateChange: function (ev) {
+                var playing = (ev.data === window.YT.PlayerState.PLAYING);
+                var cur = player && typeof player.getCurrentTime === 'function' ? player.getCurrentTime() : 0;
+                updateFollowState(cur || 0, playing);
+              }
+            }
+          });
+        };
+        var tag = document.createElement('script');
+        tag.src = 'https://www.youtube.com/iframe_api';
+        document.head.appendChild(tag);
+
+        window.setInterval(function () {
+          if (!playerReady || !player || typeof window.YT === 'undefined') return;
+          var playing = (player.getPlayerState() === window.YT.PlayerState.PLAYING);
+          if (playing) {
+            updateFollowState(player.getCurrentTime() || 0, true);
+          }
+        }, 250);
+      } else if (posterFallback) {
+        posterFallback.hidden = false;
+      }
+    })();
+  </script>
+
+</body>
+</html>
