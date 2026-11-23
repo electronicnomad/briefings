@@ -1,6 +1,6 @@
 # 전자유목민 리서치 브리핑 아카이브 (briefings)
 
-`podcast-research-o-matic` 파이프라인에서 생성된 회차별 Vox 스타일 웹 브리핑, 시각 도표, 타임스탬프 대본 및 YouTube 영상 연동을 제공하는 GitHub Pages 정적 사이트 저장소입니다.
+`podcast-research-o-matic` 파이프라인에서 생성된 회차별 Vox 스타일 웹 브리핑, 시각 도표, 문단 타임스탬프 연동 및 YouTube 영상 재생을 제공하는 GitHub Pages 정적 사이트 저장소입니다.
 
 - **공개 주소:** https://electronicnomad.net/briefings/
 - **운영체제 연구소 (`oslab`):** `/oslab/`
@@ -15,15 +15,15 @@ briefings/
 ├── youtube_links.json          # 회차별 수동 매핑 YouTube 영상 ID
 ├── oslab/
 │   ├── index.html              # 운영체제 연구소 채널 아카이브
-│   └── YYYY-MM-DD-<slug>/      # 회차별 웹 브리핑·이미지·자막·대본
+│   └── YYYY-MM-DD-<slug>/      # 회차별 웹 브리핑·이미지·썸네일
 └── gundam/
     ├── index.html              # 우주세기역사가의 다락방 채널 아카이브
-    └── YYYY-MM-DD-<slug>/      # 회차별 웹 브리핑·이미지·자막·대본
+    └── YYYY-MM-DD-<slug>/      # 회차별 웹 브리핑·이미지·썸네일
 ```
 
 ## 제작 및 YouTube 업로드 후 갱신 절차 (`require_youtube = true`)
 
-대용량 오디오(`MP3`)·영상(`MP4`) 원본은 포함하지 않으며, **YouTube 공개가 확인된 회차만** 정적 사이트에 발행해 로컬 검수 중이거나 미업로드된 회차가 먼저 노출되지 않도록 관리합니다.
+대용량 오디오(`MP3`)·영상(`MP4`) 원본과 별도 대본(`script.md`)·자막(`subtitles.srt`) 파일은 포함하지 않으며, **YouTube 공개가 확인된 회차만** 정적 사이트에 발행해 로컬 검수 중이거나 미업로드된 회차가 먼저 노출되지 않도록 관리합니다.
 
 1. **에피소드 제작:** `podcast-research-o-matic`에서 `./run.sh "주제명"` 또는 `./run.sh gundam "주제명"`을 실행합니다. `MP4`·`thumbnail.png`·`upload.md` 등 로컬 산출물만 생성되며 `briefings` 반영은 자동 보류됩니다.
 2. **YouTube 업로드 및 공개:** 생성된 `outputs/<채널>/<폴더>/upload.md` 내용을 참고해 YouTube Studio에 영상을 올리고 **공개(Public) 상태로** 게시합니다.

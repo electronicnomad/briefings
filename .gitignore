@@ -3,4 +3,5 @@
 *.mp3
 *.mp4
 *.wav
+*.srt
 __pycache__/
