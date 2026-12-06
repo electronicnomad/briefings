@@ -1,0 +1,2512 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme-color="green">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>강화인간이란 무엇인가? 왜 뉴타입을 넘지 못했나 — 우주세기역사가의 다락방</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Noto+Sans+KR:wght@500;700;900&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="canonical" href="https://electronicnomad.net/briefings/gundam/2026-11-22-cyber-newtype-limits-analysis/" />
+  <meta property="og:url" content="https://electronicnomad.net/briefings/gundam/2026-11-22-cyber-newtype-limits-analysis/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="우주세기역사가의 다락방 (Universal Century Historian&#x27;s Attic)" />
+  <meta property="og:title" content="강화인간이란 무엇인가? 왜 뉴타입을 넘지 못했나" />
+  <meta property="og:description" content="전일 에피소드 &#x27;뉴타입이란 무엇인가?&#x27;의 후속 심화편으로, 뉴타입의 군사적 복제품인 강화인간(Cyber-Newtype)의 성립 배경과 세대별 진화, 그리고 스펙상 열등하지 않았음에도 결코 뉴타입을 넘지 못한 전술·정신·기술사적 3가지 구조적 이유와 매체별 설정 변천을 집중 분석한다." />
+  <meta property="og:image" content="https://electronicnomad.net/briefings/gundam/2026-11-22-cyber-newtype-limits-analysis/thumbnail.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <style>
+    :root {
+      --vox-accent: #3EF09A;
+      --vox-on-accent: #131313;
+      --vox-marker: #86F7C0;
+      --vox-pale: #E5FBF0;
+      --vox-pale-soft: rgba(229, 251, 240, 0.62);
+      --vox-chart-primary: #0B7A53;
+      --vox-chart-area: rgba(11, 122, 83, 0.10);
+      --vox-yellow: #3EF09A;
+      --vox-yellow-pale: #E5FBF0;
+      --vox-ink: #131313;
+      --vox-muted: #4A4A4A;
+      --vox-subtle: #636363;
+      --vox-bg: #FFFFFF;
+      --vox-callout: #FBFBFB;
+      --vox-paper-tint: #F6F4EE;
+      --vox-hairline: #E9E9E9;
+      --vox-cobalt: #1D5BFF;
+      --vox-emerald: #0B875B;
+      --vox-coral: #EE0033;
+      --font-sans: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-serif: 'Nanum Myeongjo', Georgia, 'Times New Roman', serif;
+      --font-mono: 'Roboto Mono', 'Noto Sans Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--vox-bg);
+      color: var(--vox-ink);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-serif);
+      color: var(--vox-ink);
+      background: var(--vox-bg);
+      line-height: 1.75;
+    }
+
+    /* Top Vox.com Signature Accent Masthead */
+    .vox-masthead {
+      background: var(--vox-yellow);
+      border-bottom: 1px solid var(--vox-ink);
+      padding: 14px 24px;
+    }
+
+    .vox-masthead-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .vox-brand {
+      display: flex;
+      align-items: baseline;
+      gap: 6px 12px;
+      flex-wrap: wrap;
+      text-decoration: none;
+      color: var(--vox-ink);
+      word-break: keep-all;
+    }
+
+    .vox-brand-ko {
+      font-family: var(--font-sans);
+      font-weight: 900;
+      font-size: 19px;
+      letter-spacing: -0.02em;
+    }
+
+    .vox-brand-en {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--vox-ink);
+      opacity: 0.78;
+    }
+
+    .vox-nav {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .vox-nav a {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--vox-ink);
+      text-decoration: none;
+      padding-bottom: 2px;
+      border-bottom: 1px solid transparent;
+    }
+
+    .vox-nav a:hover {
+      border-bottom-color: var(--vox-ink);
+    }
+
+    /* Sticky 54px Accent Context Bar on Scroll (Live Vox.com Pattern) */
+    .vox-sticky-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 54px;
+      background: var(--vox-yellow);
+      border-bottom: 1px solid var(--vox-ink);
+      z-index: 200;
+      transform: translateY(-105%);
+      transition: transform 0.2s ease;
+      display: flex;
+      align-items: center;
+    }
+
+    .vox-sticky-bar.is-visible {
+      transform: translateY(0);
+    }
+
+    .vox-sticky-inner {
+      max-width: 1080px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .vox-sticky-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .vox-sticky-part {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      background: var(--vox-ink);
+      color: var(--vox-yellow);
+      padding: 3px 8px;
+      white-space: nowrap;
+    }
+
+    .vox-sticky-title {
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--vox-ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .vox-sticky-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .vox-sticky-play {
+      background: var(--vox-ink);
+      color: var(--vox-yellow);
+      border: none;
+      padding: 6px 12px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .vox-sticky-progress {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 3px;
+      width: 0%;
+      background: var(--vox-ink);
+    }
+
+    /* Vox Signature Link Treatment (Zero Radius, Inset Highlighter Hover) */
+    .vox-link {
+      color: var(--vox-ink);
+      text-decoration: none;
+      box-shadow: inset 0 -1px 0 0 var(--vox-ink);
+      transition: box-shadow 0.14s ease;
+    }
+
+    .vox-link:hover {
+      box-shadow: inset 0 -9px 0 0 var(--vox-marker);
+    }
+
+    /* Dotted Baseline Utility (4px Repeat Pitch) */
+    .vox-dotted-baseline {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='2' viewBox='0 0 4 2'%3E%3Ccircle cx='1' cy='1' r='0.85' fill='%23131313'/%3E%3C/svg%3E");
+      background-repeat: repeat-x;
+      background-position: 0 1.06em;
+      background-size: 4px 2px;
+      padding-bottom: 3px;
+    }
+
+    /* Feature Hero Header */
+    .vox-hero {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 52px 24px 32px;
+      border-bottom: 1px dotted var(--vox-ink);
+    }
+
+    .vox-rubric-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .vox-badge-yellow {
+      background: var(--vox-yellow);
+      color: var(--vox-ink);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 4px 9px;
+    }
+
+    .vox-kicker-mono {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--vox-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vox-kicker-unit {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--vox-subtle);
+      border-left: 1px solid var(--vox-hairline);
+      padding-left: 10px;
+    }
+
+    .vox-hero-h1 {
+      font-family: var(--font-sans);
+      font-weight: 900;
+      font-size: clamp(32px, 4.4vw, 48px);
+      line-height: 1.16;
+      letter-spacing: -0.025em;
+      margin: 0 0 20px;
+      word-break: keep-all;
+    }
+
+    .vox-hero-dek {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: clamp(18px, 2.1vw, 22px);
+      line-height: 1.55;
+      color: var(--vox-muted);
+      margin: 0 0 26px;
+      word-break: keep-all;
+    }
+
+    .vox-byline-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-top: 16px;
+      border-top: 1px solid var(--vox-hairline);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--vox-subtle);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vox-tags-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .vox-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--vox-muted);
+      background: var(--vox-paper-tint);
+      padding: 3px 8px;
+    }
+
+    .vox-asset-links {
+      margin-top: 12px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--vox-subtle);
+    }
+
+    /* Inline Podcast Audio Player (Zero Drop-Shadow, 1px Hairline + 12px Yellow Top Bar) */
+    .vox-audio-card {
+      max-width: 860px;
+      margin: 28px auto 8px;
+      padding: 0 24px;
+    }
+
+    .vox-player-main {
+      background: var(--vox-callout);
+      border-top: 12px solid var(--vox-yellow);
+      border-left: 1px solid var(--vox-hairline);
+      border-right: 1px solid var(--vox-hairline);
+      border-bottom: 1px solid var(--vox-hairline);
+      padding: 20px 22px;
+      display: flex;
+      align-items: flex-start;
+      gap: 18px;
+    }
+
+    .vox-play-btn {
+      width: 54px;
+      height: 54px;
+      background: var(--vox-yellow);
+      border: 1.5px solid var(--vox-ink);
+      color: var(--vox-ink);
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .vox-play-btn:hover {
+      background: var(--vox-ink);
+      color: var(--vox-yellow);
+    }
+
+    .vox-player-TrackCol {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .vox-player-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .vox-player-controls-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .vox-player-ctrl-btn {
+      background: #FFFFFF;
+      border: 1px solid var(--vox-hairline);
+      color: var(--vox-ink);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      cursor: pointer;
+    }
+
+    .vox-player-ctrl-btn.is-active {
+      background: var(--vox-yellow-pale);
+      border-color: var(--vox-ink);
+    }
+
+    .vox-time-mono {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--vox-ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vox-scrubber {
+      position: relative;
+      height: 10px;
+      background: #E5E2DA;
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
+
+    .vox-scrubber-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      background: var(--vox-ink);
+    }
+
+    .vox-scrubber-tick {
+      position: absolute;
+      top: -2px;
+      bottom: -2px;
+      width: 2px;
+      background: var(--vox-bg);
+      border-right: 1px solid var(--vox-ink);
+      z-index: 2;
+    }
+
+    .vox-chapter-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .vox-chapter-chip {
+      background: #FFFFFF;
+      border: 1px solid var(--vox-hairline);
+      padding: 4px 9px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--vox-ink);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .vox-chapter-chip:hover {
+      background: var(--vox-yellow-pale);
+      border-color: var(--vox-ink);
+    }
+
+    .vox-chip-time {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--vox-subtle);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vox-video-drawer {
+      border-left: 1px solid var(--vox-hairline);
+      border-right: 1px solid var(--vox-hairline);
+      border-bottom: 1px solid var(--vox-hairline);
+      background: #0F1011;
+      padding: 16px;
+    }
+
+    .vox-video-drawer video {
+      width: 100%;
+      max-height: 480px;
+      display: block;
+    }
+
+    /* Main Article Stream */
+    .vox-main {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 24px 24px 88px;
+    }
+
+    .vox-article-section {
+      margin-top: 44px;
+    }
+
+    .vox-sec-header {
+      max-width: 720px;
+      margin: 0 auto 28px;
+      padding-top: 28px;
+      border-top: 1px dotted var(--vox-ink);
+    }
+
+    .vox-sec-kicker-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .vox-brick-inline {
+      display: inline-block;
+      width: 36px;
+      height: 8px;
+      background: var(--vox-yellow);
+    }
+
+    .vox-brick-70 {
+      display: block;
+      width: 70px;
+      height: 14px;
+      background: var(--vox-yellow);
+      margin-bottom: 10px;
+    }
+
+    .vox-sec-time-mono {
+      margin-left: auto;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--vox-subtle);
+    }
+
+    .vox-sec-title {
+      font-family: var(--font-sans);
+      font-weight: 900;
+      font-size: clamp(24px, 3.1vw, 34px);
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+      margin: 0 0 10px;
+      word-break: keep-all;
+    }
+
+    .vox-sec-dek {
+      font-family: var(--font-serif);
+      font-size: 17.5px;
+      line-height: 1.5;
+      color: var(--vox-muted);
+      margin: 0;
+      word-break: keep-all;
+    }
+
+    /* Section Key Takeaways Box */
+    .vox-section-brief {
+      max-width: 660px;
+      margin: 0 auto 30px;
+      background: var(--vox-callout);
+      border-top: 6px solid var(--vox-yellow);
+      border-left: 1px solid var(--vox-hairline);
+      border-right: 1px solid var(--vox-hairline);
+      border-bottom: 1px solid var(--vox-hairline);
+      padding: 18px 22px;
+    }
+
+    .vox-brief-list {
+      list-style: none;
+      padding: 0;
+      margin: 12px 0 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .vox-brief-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.45;
+      color: var(--vox-ink);
+      word-break: keep-all;
+    }
+
+    .vox-step-circle {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--vox-yellow);
+      color: var(--vox-ink);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    /* Paragraph Subheads & Body Prose (640px Measure + Timestamp Gutter) */
+    .vox-para-subhead {
+      max-width: 640px;
+      margin: 34px auto 10px;
+    }
+
+    .vox-subhead-kicker {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--vox-subtle);
+      margin-bottom: 4px;
+    }
+
+    .vox-para-h3 {
+      font-family: var(--font-sans);
+      font-weight: 900;
+      font-size: 21px;
+      line-height: 1.28;
+      margin: 0;
+      color: var(--vox-ink);
+      word-break: keep-all;
+    }
+
+    .vox-para-block {
+      max-width: 720px;
+      margin: 0 auto 22px;
+      display: grid;
+      grid-template-columns: 64px minmax(0, 640px);
+      gap: 16px;
+      align-items: baseline;
+      padding: 6px 8px;
+      border-left: 3px solid transparent;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .vox-para-block.is-playing {
+      background: var(--vox-pale-soft);
+      border-left-color: var(--vox-accent);
+    }
+
+    .vox-para-gutter {
+      text-align: right;
+    }
+
+    .vox-para-time,
+    .vox-para-time-static {
+      background: transparent;
+      border: none;
+      padding: 2px 4px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--vox-subtle);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vox-para-time {
+      cursor: pointer;
+    }
+
+    .vox-para-time:hover {
+      background: var(--vox-yellow);
+      color: var(--vox-ink);
+    }
+
+    .vox-prose {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 19px;
+      line-height: 1.82;
+      letter-spacing: -0.005em;
+      color: var(--vox-ink);
+      word-break: keep-all;
+    }
+
+    .vox-prose.has-dropcap::first-letter {
+      float: left;
+      font-family: var(--font-sans);
+      font-weight: 900;
+      font-size: 54px;
+      line-height: 0.92;
+      padding: 4px 10px 0 0;
+      color: var(--vox-ink);
+    }
+
+    /* Shared Inline Visual Figure Frame */
+    .vox-figure {
+      margin: 34px auto 38px;
+      background: var(--vox-callout);
+      border-left: 1px solid var(--vox-hairline);
+      border-right: 1px solid var(--vox-hairline);
+      border-bottom: 1px solid var(--vox-hairline);
+      padding: 26px 28px;
+    }
+
+    .vox-box-head-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .vox-kicker-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .vox-seek-chip {
+      background: #FFFFFF;
+      border: 1px solid var(--vox-hairline);
+      padding: 3px 9px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--vox-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vox-seek-chip:hover {
+      background: var(--vox-yellow);
+      border-color: var(--vox-ink);
+      color: var(--vox-ink);
+    }
+
+    .vox-seek-icon {
+      font-size: 9px;
+    }
+
+    .vox-fig-title {
+      font-family: var(--font-sans);
+      font-weight: 900;
+      font-size: clamp(20px, 2.4vw, 26px);
+      line-height: 1.22;
+      letter-spacing: -0.02em;
+      margin: 0 0 6px;
+      color: var(--vox-ink);
+      word-break: keep-all;
+    }
+
+    .vox-fig-dek {
+      font-family: var(--font-serif);
+      font-size: 15.5px;
+      line-height: 1.48;
+      color: var(--vox-muted);
+      margin: 0 0 20px;
+      word-break: keep-all;
+    }
+
+    .vox-fig-source {
+      margin-top: 18px;
+      padding-top: 10px;
+      border-top: 1px solid var(--vox-hairline);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.4;
+      color: var(--vox-subtle);
+    }
+
+    /* 1. Concept Card (12px Accent Top Bar) */
+    .vox-concept-box {
+      max-width: 720px;
+      border-top: 12px solid var(--vox-yellow);
+    }
+
+    .vox-concept-term {
+      font-family: var(--font-sans);
+      font-weight: 900;
+      font-size: 27px;
+      line-height: 1.2;
+      margin: 4px 0 14px;
+    }
+
+    .vox-concept-def {
+      font-family: var(--font-serif);
+      font-size: 17px;
+      line-height: 1.68;
+      color: var(--vox-ink);
+      margin: 0 0 16px;
+      word-break: keep-all;
+    }
+
+    .vox-concept-points {
+      list-style: none;
+      padding: 14px 0 0;
+      margin: 0;
+      border-top: 1px dotted var(--vox-ink);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .vox-concept-points li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.45;
+      word-break: keep-all;
+    }
+
+    /* 1b. Archival Hardware Photo Card (12px Accent Top Bar + 2-Column Matte Frame) */
+    .vox-hardware-figure {
+      border-top: 12px solid var(--vox-yellow);
+    }
+
+    .vox-hardware-grid {
+      display: grid;
+      grid-template-columns: 1.06fr 0.94fr;
+      gap: 24px;
+      align-items: center;
+      margin-top: 8px;
+    }
+
+    .vox-hardware-frame {
+      background: #161614;
+      border: 2px solid var(--vox-ink);
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 220px;
+    }
+
+    .vox-hardware-frame img {
+      width: 100%;
+      max-height: 320px;
+      height: auto;
+      object-fit: contain;
+      display: block;
+    }
+
+    .vox-hardware-meta {
+      min-width: 0;
+    }
+
+    /* 2. Horizontal Bar & Line Chart Figures (8px Accent Top Bar) */
+    .vox-chart-figure {
+      border-top: 8px solid var(--vox-yellow);
+    }
+
+    .vox-hbar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .vox-hbar-row {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      gap: 16px;
+      align-items: center;
+      padding-bottom: 12px;
+      border-bottom: 1px dotted #D5D2C8;
+    }
+
+    .vox-hbar-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .vox-hbar-label {
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--vox-muted);
+      text-align: right;
+      line-height: 1.3;
+      word-break: keep-all;
+    }
+
+    .vox-hbar-row.is-highlight .vox-hbar-label {
+      font-weight: 900;
+      color: var(--vox-ink);
+    }
+
+    .vox-hbar-track {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-left: 2px solid var(--vox-ink);
+      min-height: 36px;
+    }
+
+    .vox-hbar-fill {
+      height: 28px;
+      background: #78746C;
+      min-width: 6px;
+    }
+
+    .vox-hbar-fill.is-highlight {
+      background: var(--vox-chart-primary);
+      border-right: 5px solid var(--vox-accent);
+    }
+
+    .vox-hbar-val {
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--vox-ink);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vox-hbar-val.is-highlight {
+      background: var(--vox-yellow);
+      padding: 2px 8px;
+    }
+
+    .vox-svg-wrap {
+      width: 100%;
+      margin-top: 10px;
+      background: #FFFFFF;
+      border: 1px solid var(--vox-hairline);
+      padding: 8px;
+    }
+
+    .vox-svg-wrap svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* 3. Split Compare Zebra Table (6px Accent Top Bar + Pale Highlight Column) */
+    .vox-table-figure {
+      border-top: 6px solid var(--vox-yellow);
+    }
+
+    .vox-table-scroll {
+      overflow-x: auto;
+      margin-top: 16px;
+    }
+
+    .vox-compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #FFFFFF;
+      border: 1px solid var(--vox-hairline);
+    }
+
+    .vox-compare-table th,
+    .vox-compare-table td {
+      padding: 13px 16px;
+      text-align: left;
+      vertical-align: middle;
+      word-break: keep-all;
+    }
+
+    .vox-compare-table thead tr {
+      border-bottom: 2px solid var(--vox-ink);
+      background: #F5F3EE;
+    }
+
+    .vox-th-dim {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--vox-subtle);
+      border-right: 1px dotted var(--vox-ink);
+      width: 22%;
+    }
+
+    .vox-th-left {
+      font-family: var(--font-sans);
+      font-size: 15.5px;
+      font-weight: 900;
+      color: var(--vox-muted);
+      border-right: 1px dotted var(--vox-ink);
+      width: 39%;
+    }
+
+    .vox-th-right {
+      font-family: var(--font-sans);
+      font-size: 15.5px;
+      font-weight: 900;
+      color: var(--vox-ink);
+      background: var(--vox-yellow-pale);
+      width: 39%;
+    }
+
+    .vox-sq-yellow {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      background: var(--vox-yellow);
+      border: 1.5px solid var(--vox-ink);
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+
+    .vox-compare-table tbody tr {
+      border-bottom: 1px solid var(--vox-hairline);
+    }
+
+    .vox-compare-table tbody tr:nth-child(even) {
+      background: #FAF8F3;
+    }
+
+    .vox-td-dim {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--vox-muted);
+      border-right: 1px dotted var(--vox-ink);
+    }
+
+    .vox-td-left {
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      font-weight: 500;
+      color: var(--vox-muted);
+      border-right: 1px dotted var(--vox-ink);
+      line-height: 1.45;
+    }
+
+    .vox-td-right {
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--vox-ink);
+      background: var(--vox-pale-soft);
+      line-height: 1.45;
+    }
+
+    .vox-compare-table tbody tr:nth-child(even) .vox-td-right {
+      background: var(--vox-yellow-pale);
+    }
+
+    /* 4. Flow Diagram Cards */
+    .vox-flow-figure {
+      border-top: 6px solid var(--vox-ink);
+    }
+
+    .vox-flow-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .vox-flow-card {
+      background: #FFFFFF;
+      border-top: 3px solid var(--vox-ink);
+      border-left: 1px solid var(--vox-hairline);
+      border-right: 1px solid var(--vox-hairline);
+      border-bottom: 1px solid var(--vox-hairline);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .vox-flow-card.is-final {
+      background: var(--vox-yellow-pale);
+      border-top: 6px solid var(--vox-yellow);
+    }
+
+    .vox-flow-step-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .vox-flow-title {
+      font-family: var(--font-sans);
+      font-size: 16px;
+      font-weight: 900;
+      line-height: 1.3;
+      color: var(--vox-ink);
+      word-break: keep-all;
+    }
+
+    .vox-flow-sub {
+      margin: 4px 0 0;
+      padding-top: 8px;
+      border-top: 1px dotted #D5D2C8;
+      font-family: var(--font-serif);
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--vox-muted);
+      word-break: keep-all;
+    }
+
+    .vox-flow-takeaway {
+      margin: 16px 0 0;
+      border-left: 4px solid var(--vox-yellow);
+      padding-left: 14px;
+      font-family: var(--font-serif);
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--vox-ink);
+    }
+
+    /* 5. Stat Callout */
+    .vox-stat-figure {
+      max-width: 680px;
+      border-top: 1px solid var(--vox-hairline);
+    }
+
+    .vox-stat-number {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: clamp(40px, 6vw, 62px);
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      margin: 6px 0 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vox-stat-number span {
+      box-shadow: inset 0 -12px 0 0 var(--vox-marker);
+      padding: 0 4px;
+    }
+
+    .vox-stat-headline {
+      font-family: var(--font-sans);
+      font-size: 21px;
+      font-weight: 900;
+      line-height: 1.3;
+      margin: 0 0 6px;
+      word-break: keep-all;
+    }
+
+    .vox-stat-label {
+      font-family: var(--font-serif);
+      font-size: 15.5px;
+      color: var(--vox-muted);
+      margin: 0;
+    }
+
+    /* 6. Pull Quote / Article Highlight */
+    .vox-pullquote {
+      max-width: 680px;
+      border-top: 1px solid var(--vox-hairline);
+    }
+
+    .vox-pullquote blockquote {
+      margin: 8px 0 0;
+      font-family: var(--font-serif);
+      font-size: 19px;
+      line-height: 1.72;
+      color: var(--vox-ink);
+      word-break: keep-all;
+    }
+
+    .vox-highlight {
+      background: transparent;
+      color: var(--vox-ink);
+      font-weight: 700;
+      box-shadow: inset 0 -10px 0 0 var(--vox-marker);
+      padding: 0 2px;
+    }
+
+    /* 7. Summary Checklist (The Bottom Line) */
+    .vox-bottomline {
+      max-width: 720px;
+      border-top: 12px solid var(--vox-yellow);
+    }
+
+    .vox-check-list {
+      list-style: none;
+      padding: 0;
+      margin: 18px 0 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .vox-check-item {
+      background: #FFFFFF;
+      border: 1px solid var(--vox-hairline);
+      border-left-width: 5px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .vox-check-item.is-proven {
+      border-left-color: var(--vox-emerald);
+    }
+
+    .vox-check-item.is-key {
+      border-left-color: var(--vox-yellow);
+    }
+
+    .vox-check-item.is-caution {
+      border-left-color: var(--vox-coral);
+    }
+
+    .vox-check-icon {
+      width: 24px;
+      height: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      background: var(--vox-paper-tint);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .vox-check-item.is-key .vox-check-icon {
+      background: var(--vox-yellow);
+    }
+
+    .vox-check-text {
+      font-family: var(--font-sans);
+      font-size: 15.5px;
+      font-weight: 700;
+      line-height: 1.45;
+      color: var(--vox-ink);
+      margin-top: 2px;
+      word-break: keep-all;
+    }
+
+    /* References & Footer */
+    .vox-references {
+      max-width: 720px;
+      margin: 64px auto 0;
+      padding-top: 28px;
+      border-top: 2px solid var(--vox-ink);
+    }
+
+    .vox-ref-heading {
+      font-family: var(--font-sans);
+      font-size: 20px;
+      font-weight: 900;
+      margin: 6px 0 16px;
+    }
+
+    .vox-ref-list {
+      margin: 0;
+      padding-left: 22px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.75;
+      color: var(--vox-muted);
+    }
+
+    .vox-footer {
+      border-top: 1px solid var(--vox-hairline);
+      background: var(--vox-paper-tint);
+      padding: 28px 24px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--vox-subtle);
+    }
+
+    .vox-footer-inner {
+      max-width: 860px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    @media (max-width: 720px) {
+      .vox-para-block {
+        grid-template-columns: 1fr;
+        gap: 4px;
+      }
+      .vox-para-gutter {
+        text-align: left;
+      }
+      .vox-hbar-row {
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+      .vox-hbar-label {
+        text-align: left;
+      }
+      .vox-player-main {
+        flex-direction: column;
+      }
+      .vox-hardware-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+      }
+    }
+
+    .vox-yt-card {
+      max-width: 860px;
+      margin: 28px auto 8px;
+      padding: 0 24px;
+    }
+
+    .vox-yt-shell {
+      background: var(--vox-callout);
+      border-top: 12px solid var(--vox-yellow);
+      border-left: 1px solid var(--vox-hairline);
+      border-right: 1px solid var(--vox-hairline);
+      border-bottom: 1px solid var(--vox-hairline);
+      padding: 18px 22px 20px;
+    }
+
+    .vox-yt-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .vox-yt-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #111317;
+      border: 1px solid var(--vox-ink);
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .vox-yt-stage[hidden] {
+      display: none;
+    }
+
+    .vox-yt-stage iframe,
+    .vox-yt-stage #vox-yt-player {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .vox-yt-poster {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: block;
+      text-decoration: none;
+      color: #FFFFFF;
+      z-index: 2;
+    }
+
+    .vox-yt-poster[hidden] {
+      display: none;
+    }
+
+    .vox-yt-poster img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: brightness(0.86);
+    }
+
+    .vox-yt-poster-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: rgba(17, 19, 23, 0.42);
+      text-align: center;
+      padding: 18px;
+    }
+
+    .vox-yt-poster-cta {
+      background: var(--vox-yellow);
+      color: var(--vox-ink);
+      border: 1.5px solid var(--vox-ink);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 9px 18px;
+      letter-spacing: 0.04em;
+    }
+
+    .vox-yt-poster-note {
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, 0.92);
+      background: rgba(17, 19, 23, 0.72);
+      padding: 4px 10px;
+    }
+
+    .vox-yt-pending {
+      max-width: 860px;
+      margin: 24px auto 6px;
+      padding: 0 24px;
+    }
+
+    .vox-yt-pending-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      background: var(--vox-callout);
+      border-top: 6px solid var(--vox-yellow);
+      border-left: 1px solid var(--vox-hairline);
+      border-right: 1px solid var(--vox-hairline);
+      border-bottom: 1px solid var(--vox-hairline);
+      padding: 14px 20px;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      color: var(--vox-muted);
+    }
+
+  </style>
+</head>
+<body>
+  <header class="vox-masthead">
+    <div class="vox-masthead-inner">
+      <a href="../index.html" class="vox-brand">
+        <span class="vox-brand-ko">우주세기역사가의 다락방</span>
+        <span class="vox-brand-en">UNIVERSAL CENTURY HISTORIAN&#x27;S ATTIC</span>
+      </a>
+      <nav class="vox-nav" aria-label="아티클 섹션 이동">
+        <a href="../index.html">CHANNEL</a><a href="../../index.html">ALL ARCHIVES</a><a href="#sec-1">PROLOGUE</a><a href="#sec-2">PART 01</a><a href="#sec-3">PART 02</a><a href="#sec-4">PART 03</a><a href="#sec-5">BOTTOM LINE</a>
+      </nav>
+    </div>
+  </header>
+
+  <div id="vox-sticky-bar" class="vox-sticky-bar" aria-hidden="true">
+    <div class="vox-sticky-inner">
+      <div class="vox-sticky-left">
+        <span id="vox-sticky-part" class="vox-sticky-part">PROLOGUE</span>
+        <span class="vox-sticky-title">강화인간이란 무엇인가? 왜 뉴타입을 넘지 못했나</span>
+      </div>
+      <div class="vox-sticky-right"><button type="button" id="vox-sticky-yt-play" class="vox-sticky-play">&#9654; WATCH</button></div>
+    </div>
+    <div id="vox-sticky-progress" class="vox-sticky-progress"></div>
+  </div>
+
+  <header id="vox-hero" class="vox-hero">
+    <div class="vox-rubric-row">
+      <span class="vox-badge-yellow">EXPLANATORY BRIEFING</span>
+      <span class="vox-kicker-mono">그래서 강화인간이란 무엇인가? 강화인간은 왜 뉴타입을 넘지 못했나</span>
+    </div>
+    <h1 class="vox-hero-h1"><span class="vox-dotted-baseline">강화인간이란 무엇인가? 왜 뉴타입을 넘지 못했나</span></h1>
+    <p class="vox-hero-dek">전일 에피소드 &#x27;뉴타입이란 무엇인가?&#x27;의 후속 심화편으로, 뉴타입의 군사적 복제품인 강화인간(Cyber-Newtype)의 성립 배경과 세대별 진화, 그리고 스펙상 열등하지 않았음에도 결코 뉴타입을 넘지 못한 전술·정신·기술사적 3가지 구조적 이유와 매체별 설정 변천을 집중 분석한다.</p>
+    <div class="vox-byline-bar">
+      <span>BY <strong>우주세기역사가의 다락방</strong> · 2026-11-22</span>
+      <span>오디오 06:41 · 읽기 약 5분 (2,846자)</span>
+    </div>
+    <div class="vox-tags-row">
+      <span class="vox-tag">#기동전사 건담</span><span class="vox-tag">#우주세기</span><span class="vox-tag">#강화인간</span><span class="vox-tag">#Cyber-Newtype</span><span class="vox-tag">#뉴타입</span>
+    </div>
+    
+  </header>
+
+  
+
+  
+  <section class="vox-yt-card" aria-label="YouTube 영상 브리핑 플레이어">
+    <div class="vox-yt-shell">
+      <div class="vox-yt-head">
+        <span class="vox-kicker-mono">YOUTUBE BRIEFING · WATCH &amp; FOLLOW</span>
+        <div class="vox-player-controls-right">
+          <button type="button" id="vox-yt-autofollow-btn" class="vox-player-ctrl-btn is-active" title="재생 중인 문단 자동 하이라이트 및 스크롤">문단 추적 ON</button>
+          <button type="button" id="vox-yt-toggle-stage" class="vox-player-ctrl-btn">영상 접기</button>
+          <span id="vox-yt-time-label" class="vox-time-mono">00:00 / 06:41</span>
+          <a class="vox-player-ctrl-btn" style="text-decoration:none;" href="https://youtu.be/ySlop9-V5a8" target="_blank" rel="noopener">YouTube &#8599;</a>
+        </div>
+      </div>
+      <div id="vox-yt-stage" class="vox-yt-stage">
+        <div id="vox-yt-player"></div>
+        <a id="vox-yt-poster" class="vox-yt-poster" href="https://youtu.be/ySlop9-V5a8" target="_blank" rel="noopener" hidden>
+          <img src="thumbnail.png" alt="YouTube 에피소드 썸네일" />
+          <span class="vox-yt-poster-overlay">
+            <span class="vox-yt-poster-cta">&#9654; YouTube에서 영상 재생</span>
+            <span class="vox-yt-poster-note">GitHub Pages(HTTPS) 또는 로컬 HTTP 서버에서는 이 화면에서 바로 재생되며 문단 타임스탬프가 연동됩니다.</span>
+          </span>
+        </a>
+      </div>
+      <div id="vox-yt-scrubber" class="vox-scrubber" role="slider" tabindex="0" aria-label="영상 탐색 바" aria-valuemin="0" aria-valuemax="401" aria-valuenow="0">
+        <div id="vox-yt-scrubber-fill" class="vox-scrubber-fill"></div>
+        <span class="vox-scrubber-tick" style="left: 9.61%;" title="PART 01"></span><span class="vox-scrubber-tick" style="left: 38.31%;" title="PART 02"></span><span class="vox-scrubber-tick" style="left: 63.79%;" title="PART 03"></span><span class="vox-scrubber-tick" style="left: 89.30%;" title="CONCLUSION · THE BOTTOM LINE"></span>
+      </div>
+      <div class="vox-chapter-row">
+        <button type="button" class="vox-chapter-chip" data-seek="0.00"><span class="vox-chip-time">00:00</span> PROLOGUE · BRIEFING OVERVIEW</button><button type="button" class="vox-chapter-chip" data-seek="38.52"><span class="vox-chip-time">00:39</span> PART 01</button><button type="button" class="vox-chapter-chip" data-seek="153.59"><span class="vox-chip-time">02:34</span> PART 02</button><button type="button" class="vox-chapter-chip" data-seek="255.72"><span class="vox-chip-time">04:16</span> PART 03</button><button type="button" class="vox-chapter-chip" data-seek="357.99"><span class="vox-chip-time">05:58</span> CONCLUSION · THE BOTTOM LINE</button>
+      </div>
+    </div>
+  </section>
+
+  <main class="vox-main">
+    
+            <section class="vox-article-section" id="sec-1" data-sec-kicker="PROLOGUE · BRIEFING OVERVIEW" data-sec-title="강화인간이란 무엇인가? 왜 뉴타입을 넘지 못했나">
+              
+              
+              
+                
+                <div class="vox-para-block" data-start="0.000" data-end="21.730" id="turn-1">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="0.000" title="00:00 구간부터 재생">00:00</button></div>
+                  <p class="vox-prose has-dropcap">안녕하세요, 우주세기 역사가의 다락방입니다. 지난 시간에는 우주 환경에 적응해 진화한 인류인 뉴타입의 본질을 살펴보았는데요. 이번 회차에서는 그 능력을 군사적 목적으로 인위적으로 복제하려 했던 강화인간의 역사를 짚어 보려 합니다. 공식 설정과 매체별 변천을 함께 정리해 두었거든요.</p>
+                </div>
+                
+                
+                
+                <div class="vox-para-block" data-start="21.730" data-end="38.520" id="turn-2">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="21.730" title="00:22 구간부터 재생">00:22</button></div>
+                  <p class="vox-prose">사실 강화인간은 순수 전투 기량만 놓고 보면 뉴타입에 결코 뒤지지 않았거든요. 그런데도 왜 끝내 그 벽을 넘지 못했는지, 성립 배경부터 세 가지 구조적 한계, 그리고 GQuuuuuuX의 현대적 재해석까지 차분히 풀어 보겠습니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-concept-box" data-beat-id="beat_002">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-badge-yellow">EXPLAINER</span>
+          <span class="vox-kicker-mono">U.C. EVOLUTION · NT</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="3.31" title="오디오 00:03 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 00:03</button>
+      </div>
+      <h3 class="vox-concept-term"><span class="vox-dotted-baseline">뉴타입 (Newtype)</span></h3>
+      <p class="vox-concept-def">우주 이민과 환경 적응을 통해 직관과 공감 능력이 확장된 진화 인류</p>
+      <ul class="vox-concept-points"><li><span class="vox-step-circle">1</span><span>우주 환경 적응에 따른 자연 진화</span></li><li><span class="vox-step-circle">2</span><span>높은 공간 인식과 감응 능력</span></li><li><span class="vox-step-circle">3</span><span>군사적 병기 운용의 핵심 자질</span></li></ul>
+      
+    </figure>
+    
+                
+            </section>
+            
+            <section class="vox-article-section" id="sec-2" data-sec-kicker="PART 01" data-sec-title="가짜 뉴타입의 탄생: U.C.0079~0087 성립사">
+              
+            <header class="vox-sec-header">
+              <div class="vox-sec-kicker-row">
+                <span class="vox-brick-inline" aria-hidden="true"></span>
+                <span class="vox-kicker-mono">PART 01</span>
+                <span class="vox-sec-time-mono">00:39</span>
+              </div>
+              <h2 class="vox-sec-title">가짜 뉴타입의 탄생: U.C.0079~0087 성립사</h2>
+              <p class="vox-sec-dek">통제할 수 없는 뉴타입 대신, 명령에 복종하는 인공 병기를 택한 인류</p>
+            </header>
+            
+              
+    <aside class="vox-section-brief" aria-label="이 파트의 핵심 논점">
+      <div class="vox-kicker-mono">KEY TAKEAWAYS · PART 01</div>
+      <ul class="vox-brief-list">
+        <li><span class="vox-step-circle">1</span><span>플래너건 기관 연구 자료를 지구연방군이 접수하며 시작</span></li><li><span class="vox-step-circle">2</span><span>약물·외과 개조·기억 조작으로 감응파를 강제 증폭</span></li><li><span class="vox-step-circle">3</span><span>1985년 Z Gundam에서 전쟁 도구가 된 비극으로 첫 등장</span></li>
+      </ul>
+    </aside>
+    
+              
+                
+                <div class="vox-para-block" data-start="38.520" data-end="72.020" id="turn-3">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="38.520" title="00:39 구간부터 재생">00:39</button></div>
+                  <p class="vox-prose">우주세기 0079년 1년 전쟁 당시 지온 공국의 플래너건 기관은 라라아 슨 같은 뉴타입을 연구해 사이코뮤 병기를 개발했습니다. 하지만 자연적으로 각성하는 뉴타입은 극소수에 불과했거든요. 전쟁이 끝난 뒤 관련 자료를 접수한 지구연방군은 아무로 레이를 사실상 연금할 정도로 뉴타입을 경계했습니다. 그러면서도 전장의 효율은 포기하지 못해, 명령에 복종하는 인공 병기를 직접 만들기로 방향을 틀었던 셈이죠.</p>
+                </div>
+                
+    <figure class="vox-figure vox-table-figure" data-beat-id="beat_009">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-brick-inline" aria-hidden="true"></span>
+          <span class="vox-kicker-mono">전략적 선회</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="63.57" title="오디오 01:04 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 01:04</button>
+      </div>
+      <h3 class="vox-fig-title">통제 불능 대신 복종하는 병기 선택</h3>
+      <p class="vox-fig-dek">전장의 효율을 포기할 수 없었던 연방군</p>
+      <div class="vox-table-scroll">
+        <table class="vox-compare-table">
+          <thead>
+            <tr>
+              <th class="vox-th-dim">DIMENSION</th>
+              <th class="vox-th-left">뉴타입 (NT)</th>
+              <th class="vox-th-right"><span class="vox-sq-yellow" aria-hidden="true"></span>강화인간 (Cyber-Newtype)</th>
+            </tr>
+          </thead>
+          <tbody>
+            
+            <tr>
+              <td class="vox-td-dim">각성 방식</td>
+              <td class="vox-td-left">자연적·우발적 각성</td>
+              <td class="vox-td-right">인위적·강제적 증폭</td>
+            </tr>
+            
+            <tr>
+              <td class="vox-td-dim">통제 가능성</td>
+              <td class="vox-td-left">독자적 의지·예측 불가</td>
+              <td class="vox-td-right">명령 복종·병기화</td>
+            </tr>
+            
+          </tbody>
+        </table>
+      </div>
+      
+    </figure>
+    
+                
+                
+                <div class="vox-para-subhead">
+                  <span class="vox-subhead-kicker">U.C.0087 그리프스</span>
+                  <h3 class="vox-para-h3">각지 연구소와 강화인간 양산</h3>
+                </div>
+                
+                <div class="vox-para-block" data-start="72.020" data-end="107.490" id="turn-4">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="72.020" title="01:12 구간부터 재생">01:12</button></div>
+                  <p class="vox-prose">그렇게 지구연방군은 일본의 무라사메, 북미의 오거스타, 오클랜드와 평양 등 각지에 뉴타입 연구소를 세워 강화인간 개발에 착수합니다. 방식은 크게 두 갈래였는데요. 일반인이나 전쟁 고아에게 약물과 신경 자극, 기억 조작을 가하거나, 미세한 소양을 지닌 이들과 클론의 능력을 조기에 증폭하는 식이었습니다. 우주세기 0087년 그리프스 전역에 이르러서는 연방군과 티탄즈는 물론, 훗날 네오 지온이 되는 액시즈까지 독자적인 강화인간 개발에 뛰어들게 됩니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-flow-figure" data-beat-id="beat_010">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-brick-inline" aria-hidden="true"></span>
+          <span class="vox-kicker-mono">GLOBAL RESEARCH</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="73.43" title="오디오 01:13 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 01:13</button>
+      </div>
+      <h3 class="vox-fig-title">각지에 세워진 뉴타입 연구소</h3>
+      <div class="vox-flow-grid">
+        
+            <div class="vox-flow-card">
+              <div class="vox-flow-step-head">
+                <span class="vox-step-circle">1</span>
+                <span class="vox-kicker-mono">STEP 01</span>
+              </div>
+              <div class="vox-flow-title">무라사메 연구소</div>
+              <p class="vox-flow-sub">일본 지역 거점</p>
+            </div>
+            
+            <div class="vox-flow-card">
+              <div class="vox-flow-step-head">
+                <span class="vox-step-circle">2</span>
+                <span class="vox-kicker-mono">STEP 02</span>
+              </div>
+              <div class="vox-flow-title">오거스타 연구소</div>
+              <p class="vox-flow-sub">북미 지역 거점</p>
+            </div>
+            
+            <div class="vox-flow-card">
+              <div class="vox-flow-step-head">
+                <span class="vox-step-circle">3</span>
+                <span class="vox-kicker-mono">STEP 03</span>
+              </div>
+              <div class="vox-flow-title">오클랜드·평양</div>
+              <p class="vox-flow-sub">각지 분산 연구소</p>
+            </div>
+            
+            <div class="vox-flow-card is-final">
+              <div class="vox-flow-step-head">
+                <span class="vox-step-circle">4</span>
+                <span class="vox-kicker-mono">STEP 04</span>
+              </div>
+              <div class="vox-flow-title">강화인간 개발</div>
+              <p class="vox-flow-sub">두 갈래 프로젝트</p>
+            </div>
+            
+      </div>
+      <p class="vox-flow-takeaway">지구연방군 주도의 강화인간 개발 네트워크</p>
+      
+    </figure>
+    
+                
+                
+                <div class="vox-para-subhead">
+                  <span class="vox-subhead-kicker">1985년 Z Gundam</span>
+                  <h3 class="vox-para-h3">어른이 만든 비극의 서사 장치</h3>
+                </div>
+                
+                <div class="vox-para-block" data-start="107.490" data-end="153.590" id="turn-5">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="107.490" title="01:47 구간부터 재생">01:47</button></div>
+                  <p class="vox-prose">시선을 잠시 작품 밖 제작 현장으로 옮겨 보면 배경이 더 또렷해집니다. 1985년 방영된 기동전사 Z Gundam에서 총감독 토미노 요시유키는 어른과 권력이 아이들을 병기로 소비하는 비극을 극대화하기 위해 강화인간을 도입했습니다. 카미유 비단이 포우와 로자미아를 만나 교감하고 끝내 상실하면서 정신적 한계로 몰리는 서사의 핵심 동력이었던 것이죠. 한편 일부 비평가들 사이에서는 1983년 선라이즈 작품인 장갑기병 보톰즈의 퍼펙트 솔저나 1980년대 일본의 관리 교육에 대한 은유로 보기도 하지만, 이는 공식 발언이 아닌 비평적 해석으로 구분해 두어야 합니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-hardware-figure" data-beat-id="beat_015">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-badge-yellow">ARCHIVE PHOTO</span>
+          <span class="vox-kicker-mono">DIRECTOR · Z GUNDAM (1985)</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="114.23" title="오디오 01:54 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 01:54</button>
+      </div>
+      <div class="vox-hardware-grid">
+        <div class="vox-hardware-frame">
+          <img src="images/beat_015_yoshiyuki_tomino.jpg" alt="Yoshiyuki Tomino" loading="lazy" />
+        </div>
+        <div class="vox-hardware-meta">
+          <h3 class="vox-concept-term"><span class="vox-dotted-baseline">Yoshiyuki Tomino</span></h3>
+          <p class="vox-concept-def">어른과 권력이 아이들을 병기로 소비하는 비극을 극대화하기 위해 강화인간을 도입했다</p>
+          <ul class="vox-concept-points"><li><span class="vox-step-circle">1</span><span>1985년 Z Gundam 총감독</span></li><li><span class="vox-step-circle">2</span><span>전쟁의 비인간성 고발</span></li></ul>
+        </div>
+      </div>
+      <figcaption class="vox-fig-source">— Photo: <a class="vox-link" href="https://commons.wikimedia.org/wiki/File:Yoshiyuki_Tomino_20181205_(cropped).jpg" target="_blank" rel="noopener noreferrer">Shin Suzuki</a> · <a class="vox-link" href="https://creativecommons.org/licenses/by/4.0" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> (cropped)</figcaption>
+    </figure>
+    
+                
+            </section>
+            
+            <section class="vox-article-section" id="sec-3" data-sec-kicker="PART 02" data-sec-title="세대별 진화와 구조 분석: 왜 뉴타입을 넘지 못했나">
+              
+            <header class="vox-sec-header">
+              <div class="vox-sec-kicker-row">
+                <span class="vox-brick-inline" aria-hidden="true"></span>
+                <span class="vox-kicker-mono">PART 02</span>
+                <span class="vox-sec-time-mono">02:34</span>
+              </div>
+              <h2 class="vox-sec-title">세대별 진화와 구조 분석: 왜 뉴타입을 넘지 못했나</h2>
+              <p class="vox-sec-dek">스펙은 열등하지 않았으나, 존재 목적과 자아·기술 패러다임에서 패배하다</p>
+            </header>
+            
+              
+    <aside class="vox-section-brief" aria-label="이 파트의 핵심 논점">
+      <div class="vox-kicker-mono">KEY TAKEAWAYS · PART 02</div>
+      <ul class="vox-brief-list">
+        <li><span class="vox-step-circle">1</span><span>1~3세대를 거치며 내구력과 조종 스펙은 뉴타입 위협</span></li><li><span class="vox-step-circle">2</span><span>이해가 아닌 살상 목적의 복제라 사이코 공명 도달 불가</span></li><li><span class="vox-step-circle">3</span><span>인간 개조에서 기계 진화(사이코 프레임·F91)로 패러다임 전환</span></li>
+      </ul>
+    </aside>
+    
+              
+                
+                <div class="vox-para-block" data-start="153.590" data-end="186.800" id="turn-6">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="153.590" title="02:34 구간부터 재생">02:34</button></div>
+                  <p class="vox-prose">단순 조종 스펙이나 신체 내구력만 보면 강화인간이 뉴타입보다 약했던 것은 아닙니다. 실제로 마리다 크루즈나 풀 프론탈의 기량은 일선 에이스를 위협할 수준이었거든요. 하지만 우주세기 0087년의 포우 무라사메와 로자미아 바담 같은 1세대는 극심한 기억 조작과 약물 의존 탓에 전장에서 잦은 정신 붕괴를 겪었습니다. 이후 클론 기반의 플 시리즈와 규네이 거스를 거쳐 풀 프론탈에 이르러 정신은 안정됐지만, 이번에는 자아 자체가 비어 버리는 한계에 부딪힌 셈이죠.</p>
+                </div>
+                
+    <figure class="vox-figure vox-concept-box" data-beat-id="beat_021">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-badge-yellow">EXPLAINER</span>
+          <span class="vox-kicker-mono">U.C.0087 · MRX-009 / MRX-010</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="164.94" title="오디오 02:45 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 02:45</button>
+      </div>
+      <h3 class="vox-concept-term"><span class="vox-dotted-baseline">1세대 강화인간 (Cyber-Newtype)</span></h3>
+      <p class="vox-concept-def">극심한 기억 조작과 약물 투여로 전투력을 끌어올렸으나 정신적 불안정성을 극복하지 못한 초기 모델</p>
+      <ul class="vox-concept-points"><li><span class="vox-step-circle">1</span><span>포우 무라사메 (MRX-009 사이코 건담)</span></li><li><span class="vox-step-circle">2</span><span>로자미아 바담 (MRX-010 Mk-II)</span></li><li><span class="vox-step-circle">3</span><span>전투 중 잦은 기억 혼란 및 폭주</span></li></ul>
+      <figcaption class="vox-fig-source">— Source: 기동전사 건담 ZZ / 역습의 샤아 / F91 / UC</figcaption>
+    </figure>
+    
+                
+                
+                <div class="vox-para-subhead">
+                  <span class="vox-subhead-kicker">구조적 한계</span>
+                  <h3 class="vox-para-h3">병기 복제로는 닿지 못한 공명</h3>
+                </div>
+                
+                <div class="vox-para-block" data-start="186.800" data-end="216.700" id="turn-7">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="186.800" title="03:07 구간부터 재생">03:07</button></div>
+                  <p class="vox-prose">바로 이 지점에 강화인간이 끝내 뉴타입을 넘지 못한 결정적 이유가 있습니다. 인간을 오직 병기의 부품으로만 복제하려 했기 때문이거든요. 뉴타입의 본질이 타인과의 이해와 공명에 있다면, 강화인간은 전투 반응 속도만 인위적으로 끌어올려 사이코 필드의 기적에 닿지 못했습니다. 팬들 사이에서는 풀 프론탈을 샤아의 상위 호환으로 보기도 하지만, 건담 유니콘의 각본가 후쿠이 하루토시는 인간성을 잃은 텅 빈 그릇이 인류의 가능성을 대변할 수 없음을 분명히 했습니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-table-figure" data-beat-id="beat_025">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-brick-inline" aria-hidden="true"></span>
+          <span class="vox-kicker-mono">NT VS CYBER-NT</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="195.10" title="오디오 03:15 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 03:15</button>
+      </div>
+      <h3 class="vox-fig-title">이해의 공명인가, 전투 반응의 복제인가</h3>
+      <p class="vox-fig-dek">사이코 필드의 기적을 가른 결정적 차이</p>
+      <div class="vox-table-scroll">
+        <table class="vox-compare-table">
+          <thead>
+            <tr>
+              <th class="vox-th-dim">DIMENSION</th>
+              <th class="vox-th-left">뉴타입 (NT)</th>
+              <th class="vox-th-right"><span class="vox-sq-yellow" aria-hidden="true"></span>강화인간</th>
+            </tr>
+          </thead>
+          <tbody>
+            
+            <tr>
+              <td class="vox-td-dim">핵심 본질</td>
+              <td class="vox-td-left">타인과의 이해·공명</td>
+              <td class="vox-td-right">전투 반응 속도 극대화</td>
+            </tr>
+            
+            <tr>
+              <td class="vox-td-dim">형성 과정</td>
+              <td class="vox-td-left">우주 환경 속 자연 각성</td>
+              <td class="vox-td-right">약물·세뇌 기반 인위적 개조</td>
+            </tr>
+            
+            <tr>
+              <td class="vox-td-dim">극한 발현</td>
+              <td class="vox-td-left">사이코 필드의 기적 도달</td>
+              <td class="vox-td-right">단순 병기 제어에 그침</td>
+            </tr>
+            
+          </tbody>
+        </table>
+      </div>
+      
+    </figure>
+    
+                
+                
+                <div class="vox-para-subhead">
+                  <span class="vox-subhead-kicker">U.C.0123 · 종언</span>
+                  <h3 class="vox-para-h3">기계 인터페이스 진화와 도태</h3>
+                </div>
+                
+                <div class="vox-para-block" data-start="216.700" data-end="255.720" id="turn-8">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="216.700" title="03:37 구간부터 재생">03:37</button></div>
+                  <p class="vox-prose">결국 강화인간을 완전히 도태시킨 것은 병기 공학의 패러다임 전환이었습니다. 막대한 비용과 높은 폐기율, 낮은 지휘 신뢰성 때문에 군과 애너하임 일렉트로닉스는 인간 개조 대신 INCOM이나 사이코 프레임처럼 기계를 고도화하는 길을 택했거든요. 이 흐름은 우주세기 0123년, 자발적 사이보그 카롯조 로나의 XMA-01 라플레시아가 바이오 컴퓨터를 탑재한 F91에게 패배하며 종지부를 찍습니다. 기계를 인간에 맞추는 시대가 열리면서 인간을 기계에 억지로 끼워 맞추던 비극은 막을 내린 셈이죠.</p>
+                </div>
+                
+    <figure class="vox-figure vox-concept-box" data-beat-id="beat_028">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-badge-yellow">EXPLAINER</span>
+          <span class="vox-kicker-mono">CORE CONCEPT · DEFINITION</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="218.24" title="오디오 03:38 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 03:38</button>
+      </div>
+      <h3 class="vox-concept-term"><span class="vox-dotted-baseline">강화인간을 도태시킨 병기 공학의 전환</span></h3>
+      <p class="vox-concept-def">결국 강화인간을 완전히 도태시킨 것은 병기 공학의 패러다임 전환이었습니다.</p>
+      <ul class="vox-concept-points"><li><span class="vox-step-circle">1</span><span>1~3세대를 거치며 내구력과 조종 스펙은 뉴타입 위협</span></li><li><span class="vox-step-circle">2</span><span>이해가 아닌 살상 목적의 복제라 사이코 공명 도달 불가</span></li><li><span class="vox-step-circle">3</span><span>인간 개조에서 기계 진화(사이코 프레임·F91)로…</span></li></ul>
+      <figcaption class="vox-fig-source">— Source: 기동전사 건담 ZZ / 역습의 샤아 / F91 / UC</figcaption>
+    </figure>
+    
+                
+            </section>
+            
+            <section class="vox-article-section" id="sec-4" data-sec-kicker="PART 03" data-sec-title="매체별 설정 변천과 GQuuuuuuX의 현대적 재해석">
+              
+            <header class="vox-sec-header">
+              <div class="vox-sec-kicker-row">
+                <span class="vox-brick-inline" aria-hidden="true"></span>
+                <span class="vox-kicker-mono">PART 03</span>
+                <span class="vox-sec-time-mono">04:16</span>
+              </div>
+              <h2 class="vox-sec-title">매체별 설정 변천과 GQuuuuuuX의 현대적 재해석</h2>
+              <p class="vox-sec-dek">플 시리즈와 카테지나 논쟁부터 2025년 평행 우주세기까지</p>
+            </header>
+            
+              
+    <aside class="vox-section-brief" aria-label="이 파트의 핵심 논점">
+      <div class="vox-kicker-mono">KEY TAKEAWAYS · PART 03</div>
+      <ul class="vox-brief-list">
+        <li><span class="vox-step-circle">1</span><span>플 시리즈는 클론 뉴타입이자 강화인간이라는 경계선상 존재</span></li><li><span class="vox-step-circle">2</span><span>카테지나 루스의 강화 처치는 TV판이 아닌 소설판 전용 설정</span></li><li><span class="vox-step-circle">3</span><span>2025년 GQuuuuuuX에서 두 무라사메로 현대적 변주 계승</span></li>
+      </ul>
+    </aside>
+    
+              
+                
+                <div class="vox-para-block" data-start="255.720" data-end="285.560" id="turn-9">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="255.720" title="04:16 구간부터 재생">04:16</button></div>
+                  <p class="vox-prose">한편 강화인간의 설정은 영상 본편과 소설, 외전을 거치며 꽤 다채롭게 변주되어 왔거든요. 공식 자료에서도 엘피 플은 뉴타입 전사로, 클론인 플 투와 마리다 크루즈는 강화인간으로 구분합니다. 브이 건담의 카테지나 루스 역시 본편과 달리 토미노 요시유키의 소설판에서는 강화 처치를 받는 것으로 묘사되고, 외전에서는 제로 무라사메나 강제 강화 시스템 NITRO까지 등장하며 설정의 경계를 넓혀 왔습니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-table-figure" data-beat-id="beat_034">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-brick-inline" aria-hidden="true"></span>
+          <span class="vox-kicker-mono">OFFICIAL CLASSIFICATION</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="264.50" title="오디오 04:25 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 04:25</button>
+      </div>
+      <h3 class="vox-fig-title">경계에 선 플 시리즈의 공식 분류</h3>
+      <p class="vox-fig-dek">뉴타입 전사와 강화인간으로 나뉜 클론들</p>
+      <div class="vox-table-scroll">
+        <table class="vox-compare-table">
+          <thead>
+            <tr>
+              <th class="vox-th-dim">DIMENSION</th>
+              <th class="vox-th-left">엘피 플</th>
+              <th class="vox-th-right"><span class="vox-sq-yellow" aria-hidden="true"></span>플 투 · 마리다 크루즈</th>
+            </tr>
+          </thead>
+          <tbody>
+            
+            <tr>
+              <td class="vox-td-dim">공식 분류</td>
+              <td class="vox-td-left">뉴타입 전사</td>
+              <td class="vox-td-right">강화인간 (Cyber-Newtype)</td>
+            </tr>
+            
+            <tr>
+              <td class="vox-td-dim">정체성</td>
+              <td class="vox-td-left">오리지널 클론 모체</td>
+              <td class="vox-td-right">클론 뉴타입 · 재조정</td>
+            </tr>
+            
+          </tbody>
+        </table>
+      </div>
+      
+    </figure>
+    
+                
+                
+                <div class="vox-para-subhead">
+                  <span class="vox-subhead-kicker">2025 GQuuuuuuX</span>
+                  <h3 class="vox-para-h3">GQuuuuuuX의 현대적 변주</h3>
+                </div>
+                
+                <div class="vox-para-block" data-start="285.560" data-end="325.340" id="turn-10">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="285.560" title="04:46 구간부터 재생">04:46</button></div>
+                  <p class="vox-prose">이러한 계보는 2025년 작품 GQuuuuuuX에서도 흥미롭게 재해석됩니다. 지온이 승리한 우주세기 0085년의 평행 세계에서, 무라사메 연구소의 두 번째 강화인간인 두 무라사메가 게이츠 캐파와 함께 등장해 특유의 감응 감각에 집착하는 모습을 보이거든요. 이처럼 강화인간이라는 개념은 우주세기를 넘어 비우주세기 건담 시리즈 전반으로 뻗어 나갔습니다. 건담 엑스의 인공 뉴타입부터 시드의 익스텐디드, 더블오의 초병, 수성의 마녀의 강화인사에 이르기까지, 건담 서사의 거대한 원형으로 자리 잡은 셈이죠.</p>
+                </div>
+                
+    <figure class="vox-figure vox-concept-box" data-beat-id="beat_038">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-badge-yellow">EXPLAINER</span>
+          <span class="vox-kicker-mono">GQuuuuuuX · MURASAME LAB</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="297.44" title="오디오 04:57 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 04:57</button>
+      </div>
+      <h3 class="vox-concept-term"><span class="vox-dotted-baseline">두 무라사메</span></h3>
+      <p class="vox-concept-def">무라사메 연구소 2번째 강화인간으로 게이츠 캐파와 함께 등장하는 인물</p>
+      <ul class="vox-concept-points"><li><span class="vox-step-circle">1</span><span>감응 감각(키라키라)에 집착</span></li><li><span class="vox-step-circle">2</span><span>포우 무라사메의 현대적 변주</span></li><li><span class="vox-step-circle">3</span><span>평행 우주세기 신세대 강화인간</span></li></ul>
+      <figcaption class="vox-fig-source">— Source: 기동전사 Gundam GQuuuuuuX (2025)</figcaption>
+    </figure>
+    
+                
+                
+                <div class="vox-para-subhead">
+                  <span class="vox-subhead-kicker">핵심 결론 · 인류의 모순</span>
+                  <h3 class="vox-para-h3">왜 뉴타입을 넘지 못했나</h3>
+                </div>
+                
+                <div class="vox-para-block" data-start="325.340" data-end="357.990" id="turn-11">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="325.340" title="05:25 구간부터 재생">05:25</button></div>
+                  <p class="vox-prose">그렇다면 처음의 질문으로 돌아가, 강화인간은 왜 끝내 뉴타입을 넘지 못했을까요. 그 이유는 기체 조종 실력이나 전투력이 부족해서가 아닙니다. 애초에 뉴타입은 우주라는 가혹한 환경 속에서 타인을 깊이 이해하기 위해 진화한 인류의 가능성을 뜻하거든요. 하지만 인류는 그 이해의 능력을 오직 타인을 파괴하는 병기 스펙으로만 인위적으로 복제하려 했고, 강화인간의 비극은 바로 그 깊은 모순이 응축된 결과인 셈입니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-table-figure" data-beat-id="beat_044">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-brick-inline" aria-hidden="true"></span>
+          <span class="vox-kicker-mono">FUNDAMENTAL CONTRADICTION</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="345.07" title="오디오 05:45 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 05:45</button>
+      </div>
+      <h3 class="vox-fig-title">이해의 능력을 파괴의 병기로 복제하다</h3>
+      <p class="vox-fig-dek">뉴타입과 강화인간 사이의 근본적 모순</p>
+      <div class="vox-table-scroll">
+        <table class="vox-compare-table">
+          <thead>
+            <tr>
+              <th class="vox-th-dim">DIMENSION</th>
+              <th class="vox-th-left">뉴타입의 본질</th>
+              <th class="vox-th-right"><span class="vox-sq-yellow" aria-hidden="true"></span>강화인간의 복제</th>
+            </tr>
+          </thead>
+          <tbody>
+            
+            <tr>
+              <td class="vox-td-dim">목적</td>
+              <td class="vox-td-left">타인과의 깊은 이해</td>
+              <td class="vox-td-right">타인을 파괴하는 병기</td>
+            </tr>
+            
+            <tr>
+              <td class="vox-td-dim">방식</td>
+              <td class="vox-td-left">우주 환경 속 자연 진화</td>
+              <td class="vox-td-right">전투 스펙의 인위적 복제</td>
+            </tr>
+            
+          </tbody>
+        </table>
+      </div>
+      
+    </figure>
+    
+                
+            </section>
+            
+            <section class="vox-article-section" id="sec-5" data-sec-kicker="CONCLUSION · THE BOTTOM LINE" data-sec-title="결론 및 향후 관전 포인트">
+              
+            <header class="vox-sec-header">
+              <div class="vox-sec-kicker-row">
+                <span class="vox-brick-inline" aria-hidden="true"></span>
+                <span class="vox-kicker-mono">CONCLUSION · THE BOTTOM LINE</span>
+                <span class="vox-sec-time-mono">05:58</span>
+              </div>
+              <h2 class="vox-sec-title">결론 및 향후 관전 포인트</h2>
+              <p class="vox-sec-dek">강화인간(Cyber-Newtype)은 왜 뉴타입을 넘지 못했나</p>
+            </header>
+            
+              
+              
+                
+                <div class="vox-para-block" data-start="357.990" data-end="379.580" id="turn-12">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="357.990" title="05:58 구간부터 재생">05:58</button></div>
+                  <p class="vox-prose">결국 강화인간은 우주세기의 전쟁이 낳은 인위적 병기인 셈이죠. 감응 능력과 반응 속도는 뉴타입에 필적했지만, 타인과 깊이 공감하는 본질까지는 복제하지 못했습니다. 기체와 기술이 아무리 발전해도 정신적 불안정이라는 구조적 한계는 끝내 넘지 못했거든요.</p>
+                </div>
+                
+    <figure class="vox-figure vox-flow-figure" data-beat-id="beat_048">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-brick-inline" aria-hidden="true"></span>
+          <span class="vox-kicker-mono">STRUCTURAL LIMIT</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="371.57" title="오디오 06:12 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 06:12</button>
+      </div>
+      <h3 class="vox-fig-title">기술의 발전도 넘지 못한 정신적 한계</h3>
+      <div class="vox-flow-grid">
+        
+            <div class="vox-flow-card">
+              <div class="vox-flow-step-head">
+                <span class="vox-step-circle">1</span>
+                <span class="vox-kicker-mono">STEP 01</span>
+              </div>
+              <div class="vox-flow-title">기체·기술 고도화</div>
+              <p class="vox-flow-sub">사이코뮤 병기 및 출력 증대</p>
+            </div>
+            
+            <div class="vox-flow-card">
+              <div class="vox-flow-step-head">
+                <span class="vox-step-circle">2</span>
+                <span class="vox-kicker-mono">STEP 02</span>
+              </div>
+              <div class="vox-flow-title">신경계 과부하</div>
+              <p class="vox-flow-sub">인위적 감응 증폭의 반작용</p>
+            </div>
+            
+            <div class="vox-flow-card is-final">
+              <div class="vox-flow-step-head">
+                <span class="vox-step-circle">3</span>
+                <span class="vox-kicker-mono">STEP 03</span>
+              </div>
+              <div class="vox-flow-title">정신적 불안정</div>
+              <p class="vox-flow-sub">자아 붕괴 및 전투 불능</p>
+            </div>
+            
+      </div>
+      <p class="vox-flow-takeaway">기체 스펙 향상과 반비례한 파일럿의 안정성</p>
+      
+    </figure>
+    
+                
+                
+                <div class="vox-para-subhead">
+                  <span class="vox-subhead-kicker">U.C. 역사의 교훈</span>
+                  <h3 class="vox-para-h3">도구화가 남긴 질문</h3>
+                </div>
+                
+                <div class="vox-para-block" data-start="379.580" data-end="400.870" id="turn-13">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="379.580" title="06:20 구간부터 재생">06:20</button></div>
+                  <p class="vox-prose">이번 시간에 살펴본 이들의 비극은 인간의 가능성을 전쟁의 도구로만 삼았을 때 어떤 결과가 따르는지 조용히 되묻습니다. 작품 속 설정을 넘어 우주세기 전체를 관통하는 묵직한 주제이기도 하죠. 지금까지 우주세기 역사가의 다락방이었습니다. 고맙습니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-bottomline" data-beat-id="beat_050">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-badge-yellow">THE BOTTOM LINE</span>
+          <span class="vox-kicker-mono">CORE THEME</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="388.88" title="오디오 06:29 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 06:29</button>
+      </div>
+      <h3 class="vox-fig-title"><span class="vox-dotted-baseline">우주세기 전체를 관통하는 묵직한 질문</span></h3>
+      <p class="vox-fig-dek">설정을 넘어 시대를 비추는 서사의 핵심</p>
+      <ul class="vox-check-list">
+        
+            <li class="vox-check-item is-proven">
+              <span class="vox-check-icon" aria-hidden="true">&#10003;</span>
+              <div>
+                <div class="vox-kicker-mono">VERIFIED</div>
+                <div class="vox-check-text">스펙은 뉴타입에 필적했으나 본질 복제 실패</div>
+              </div>
+            </li>
+            
+            <li class="vox-check-item is-caution">
+              <span class="vox-check-icon" aria-hidden="true">&#10005;</span>
+              <div>
+                <div class="vox-kicker-mono">LIMITATION</div>
+                <div class="vox-check-text">정신적 불안정이라는 구조적 한계 극복 불가</div>
+              </div>
+            </li>
+            
+            <li class="vox-check-item is-key">
+              <span class="vox-check-icon" aria-hidden="true">&#8594;</span>
+              <div>
+                <div class="vox-kicker-mono">KEY FACTOR</div>
+                <div class="vox-check-text">인간성 상실과 도구화에 대한 우주세기의 경고</div>
+              </div>
+            </li>
+            
+      </ul>
+    </figure>
+    
+                
+            </section>
+            
+    
+        <section class="vox-references" aria-label="참고 문헌 및 기술 표준">
+          <div class="vox-kicker-mono">REFERENCES &amp; STANDARDS</div>
+          <h2 class="vox-ref-heading">참고 문헌 및 아키텍처 표준 레퍼런스</h2>
+          <ol class="vox-ref-list">
+            <li><span>기동전사 Z 건담 (1985, 선라이즈)</span></li><li><span>GUNDAM Official Website 공식 설정</span></li><li><a class="vox-link" href="https://ja.namu.wiki/w/%EB%89%B4%ED%83%80%EC%9E%85%20%EC%97%B0%EA%B5%AC%EC%86%8C" target="_blank" rel="noopener noreferrer">namu.wiki</a></li><li><a class="vox-link" href="https://detail.chiebukuro.yahoo.co.jp/qa/question_detail/q1033654025" target="_blank" rel="noopener noreferrer">yahoo.co.jp</a></li><li><a class="vox-link" href="https://datagundam.com/memo/newtype-laboratory/" target="_blank" rel="noopener noreferrer">datagundam.com</a></li><li><span>기동전사 건담 ZZ / 역습의 샤아 / F91 / UC</span></li><li><span>후쿠이 하루토시 공식 인터뷰</span></li><li><span>기동전사 V 건담 소설판 / 기렌의 야망 / 어크로스 더 스카이</span></li><li><span>기동전사 Gundam GQuuuuuuX (2025)</span></li><li><span>기동전사 Z 건담 (1985, SUNRISE)</span></li><li><a class="vox-link" href="https://commons.wikimedia.org/wiki/File:Yoshiyuki_Tomino_20181205_(cropped).jpg" target="_blank" rel="noopener noreferrer">[자료화면] Yoshiyuki Tomino — Photo: Shin Suzuki (CC BY 4.0, cropped)</a> · <a class="vox-link" href="https://creativecommons.org/licenses/by/4.0" target="_blank" rel="noopener noreferrer">License</a></li><li><span>기동전사 건담 F91</span></li><li><span>기동전사 V 건담 소설판</span></li><li><span>기렌의 야망 / 어크로스 더 스카이</span></li>
+          </ol>
+        </section>
+        
+  </main>
+
+  <footer class="vox-footer">
+    <div class="vox-footer-inner">
+      <span>우주세기역사가의 다락방 (UNIVERSAL CENTURY HISTORIAN&#x27;S ATTIC)</span>
+      <span>2026-11-22 · Deep-Dive Systems Engineering Briefing</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var audio = document.getElementById('vox-audio-el');
+      var video = document.getElementById('vox-video-el');
+      var playBtn = document.getElementById('vox-play-btn');
+      var playIcon = document.getElementById('vox-play-icon');
+      var stickyPlay = document.getElementById('vox-sticky-play');
+      var speedBtn = document.getElementById('vox-speed-btn');
+      var followBtn = document.getElementById('vox-autofollow-btn');
+      var toggleVideoBtn = document.getElementById('vox-toggle-video');
+      var videoDrawer = document.getElementById('vox-video-drawer');
+      var timeLabel = document.getElementById('vox-time-label');
+      var scrubber = document.getElementById('vox-scrubber');
+      var scrubberFill = document.getElementById('vox-scrubber-fill');
+      var stickyBar = document.getElementById('vox-sticky-bar');
+      var stickyPart = document.getElementById('vox-sticky-part');
+      var stickyProgress = document.getElementById('vox-sticky-progress');
+      var hero = document.getElementById('vox-hero');
+      var paraBlocks = Array.prototype.slice.call(document.querySelectorAll('.vox-para-block'));
+      var sectionEls = Array.prototype.slice.call(document.querySelectorAll('.vox-article-section'));
+
+      var speeds = [1.0, 1.25, 1.5, 1.75];
+      var speedIdx = 0;
+      var autoFollow = true;
+      var lastActivePara = null;
+      var fallbackDuration = 400.870;
+
+      function fmtTime(sec) {
+        var s = Math.max(0, Math.round(sec || 0));
+        var m = Math.floor(s / 60);
+        var r = s % 60;
+        if (m >= 60) {
+          var h = Math.floor(m / 60);
+          m = m % 60;
+          return h + ':' + (m < 10 ? '0' + m : m) + ':' + (r < 10 ? '0' + r : r);
+        }
+        return (m < 10 ? '0' + m : m) + ':' + (r < 10 ? '0' + r : r);
+      }
+
+      function getDuration() {
+        if (audio && audio.duration && isFinite(audio.duration) && audio.duration > 0) {
+          return audio.duration;
+        }
+        return fallbackDuration;
+      }
+
+      function updatePlayButtons(paused) {
+        if (playIcon) playIcon.innerHTML = paused ? '&#9654;' : '&#10074;&#10074;';
+        if (stickyPlay) {
+          stickyPlay.innerHTML = (paused ? '&#9654; LISTEN ' : '&#10074;&#10074; PAUSE ') + fmtTime(audio ? audio.currentTime : 0);
+        }
+      }
+
+      function togglePlay() {
+        if (!audio) return;
+        if (audio.paused) {
+          if (video && !video.paused) video.pause();
+          audio.play();
+        } else {
+          audio.pause();
+        }
+      }
+
+      function seekTo(targetSec) {
+        if (videoDrawer && !videoDrawer.hidden && video) {
+          video.currentTime = targetSec;
+          video.play();
+          return;
+        }
+        if (!audio) return;
+        audio.currentTime = targetSec;
+        audio.play();
+      }
+
+      if (playBtn) playBtn.addEventListener('click', togglePlay);
+      if (stickyPlay) stickyPlay.addEventListener('click', togglePlay);
+
+      if (speedBtn && audio) {
+        speedBtn.addEventListener('click', function () {
+          speedIdx = (speedIdx + 1) % speeds.length;
+          var rate = speeds[speedIdx];
+          audio.playbackRate = rate;
+          if (video) video.playbackRate = rate;
+          speedBtn.textContent = rate.toFixed(rate % 1 === 0 ? 1 : 2) + 'x';
+        });
+      }
+
+      if (followBtn) {
+        followBtn.addEventListener('click', function () {
+          autoFollow = !autoFollow;
+          followBtn.classList.toggle('is-active', autoFollow);
+          followBtn.textContent = autoFollow ? '문단 추적 ON' : '문단 추적 OFF';
+        });
+      }
+
+      if (toggleVideoBtn && videoDrawer) {
+        toggleVideoBtn.addEventListener('click', function () {
+          var willShow = videoDrawer.hidden;
+          videoDrawer.hidden = !willShow;
+          toggleVideoBtn.textContent = willShow ? '모션 영상 닫기' : '모션 영상 열기 (MP4)';
+          if (willShow && audio && !audio.paused) {
+            var t = audio.currentTime;
+            audio.pause();
+            if (video) {
+              video.currentTime = t;
+            }
+          }
+        });
+      }
+
+      if (scrubber && audio) {
+        scrubber.addEventListener('click', function (ev) {
+          var rect = scrubber.getBoundingClientRect();
+          var ratio = Math.max(0, Math.min(1, (ev.clientX - rect.left) / Math.max(rect.width, 1)));
+          seekTo(ratio * getDuration());
+        });
+      }
+
+      document.addEventListener('click', function (ev) {
+        var btn = ev.target.closest('[data-seek]');
+        if (!btn) return;
+        var sec = parseFloat(btn.getAttribute('data-seek') || '0');
+        if (!isNaN(sec)) seekTo(sec);
+      });
+
+      if (audio) {
+        audio.addEventListener('play', function () { updatePlayButtons(false); });
+        audio.addEventListener('pause', function () { updatePlayButtons(true); });
+        audio.addEventListener('timeupdate', function () {
+          var cur = audio.currentTime || 0;
+          var dur = getDuration();
+          var pct = dur > 0 ? Math.min(100, (cur / dur) * 100) : 0;
+          if (scrubberFill) scrubberFill.style.width = pct.toFixed(2) + '%';
+          if (timeLabel) timeLabel.textContent = fmtTime(cur) + ' / ' + fmtTime(dur);
+          if (!audio.paused && stickyPlay) {
+            stickyPlay.innerHTML = '&#10074;&#10074; ' + fmtTime(cur);
+          }
+
+          var active = null;
+          for (var i = 0; i < paraBlocks.length; i++) {
+            var b = paraBlocks[i];
+            var st = parseFloat(b.getAttribute('data-start') || '0');
+            var en = parseFloat(b.getAttribute('data-end') || '0');
+            if (cur >= st && cur < en) {
+              active = b;
+              break;
+            }
+          }
+          if (active !== lastActivePara) {
+            if (lastActivePara) lastActivePara.classList.remove('is-playing');
+            if (active) {
+              active.classList.add('is-playing');
+              if (autoFollow && !audio.paused) {
+                var r = active.getBoundingClientRect();
+                if (r.top < 80 || r.bottom > window.innerHeight - 60) {
+                  active.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+              }
+            }
+            lastActivePara = active;
+          }
+        });
+      }
+
+      function onScroll() {
+        var scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+        var docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        var pct = Math.max(0, Math.min(100, (scrollTop / docH) * 100));
+        if (stickyProgress) stickyProgress.style.width = pct.toFixed(2) + '%';
+
+        if (hero && stickyBar) {
+          var heroBottom = hero.getBoundingClientRect().bottom;
+          stickyBar.classList.toggle('is-visible', heroBottom < 0);
+        }
+
+        if (stickyPart && sectionEls.length) {
+          var currentKicker = sectionEls[0].getAttribute('data-sec-kicker') || 'PROLOGUE';
+          for (var i = 0; i < sectionEls.length; i++) {
+            var rect = sectionEls[i].getBoundingClientRect();
+            if (rect.top <= 140) {
+              currentKicker = sectionEls[i].getAttribute('data-sec-kicker') || currentKicker;
+            }
+          }
+          stickyPart.textContent = currentKicker;
+        }
+      }
+
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+    })();
+  </script>
+
+  <script>
+    (function () {
+      var youtubeId = "ySlop9-V5a8";
+      var fallbackDuration = 400.870;
+      var isHttp = (window.location.protocol === 'http:' || window.location.protocol === 'https:');
+      var stage = document.getElementById('vox-yt-stage');
+      var mount = document.getElementById('vox-yt-player');
+      var posterFallback = document.getElementById('vox-yt-poster');
+      var toggleStageBtn = document.getElementById('vox-yt-toggle-stage');
+      var followBtn = document.getElementById('vox-yt-autofollow-btn');
+      var stickyPlay = document.getElementById('vox-sticky-yt-play');
+      var timeLabel = document.getElementById('vox-yt-time-label');
+      var scrubber = document.getElementById('vox-yt-scrubber');
+      var scrubberFill = document.getElementById('vox-yt-scrubber-fill');
+      var paraBlocks = Array.prototype.slice.call(document.querySelectorAll('.vox-para-block'));
+
+      var autoFollow = true;
+      var lastActivePara = null;
+      var player = null;
+      var playerReady = false;
+      var pendingSeek = null;
+
+      function fmtTime(sec) {
+        var s = Math.max(0, Math.round(sec || 0));
+        var m = Math.floor(s / 60);
+        var r = s % 60;
+        if (m >= 60) {
+          var h = Math.floor(m / 60);
+          m = m % 60;
+          return h + ':' + (m < 10 ? '0' + m : m) + ':' + (r < 10 ? '0' + r : r);
+        }
+        return (m < 10 ? '0' + m : m) + ':' + (r < 10 ? '0' + r : r);
+      }
+
+      function getDuration() {
+        if (playerReady && player && typeof player.getDuration === 'function') {
+          var d = player.getDuration();
+          if (d && isFinite(d) && d > 0) return d;
+        }
+        return fallbackDuration;
+      }
+
+      function updateFollowState(curSec, isPlaying) {
+        var dur = getDuration();
+        var pct = dur > 0 ? Math.min(100, (curSec / dur) * 100) : 0;
+        if (scrubberFill) scrubberFill.style.width = pct.toFixed(2) + '%';
+        if (timeLabel) timeLabel.textContent = fmtTime(curSec) + ' / ' + fmtTime(dur);
+        if (stickyPlay) {
+          stickyPlay.innerHTML = (isPlaying ? '&#10074;&#10074; PAUSE ' : '&#9654; WATCH ') + fmtTime(curSec);
+        }
+        var active = null;
+        for (var i = 0; i < paraBlocks.length; i++) {
+          var b = paraBlocks[i];
+          var st = parseFloat(b.getAttribute('data-start') || '0');
+          var en = parseFloat(b.getAttribute('data-end') || '0');
+          if (curSec >= st && curSec < en) {
+            active = b;
+            break;
+          }
+        }
+        if (active !== lastActivePara) {
+          if (lastActivePara) lastActivePara.classList.remove('is-playing');
+          if (active) {
+            active.classList.add('is-playing');
+            if (autoFollow && isPlaying) {
+              var r = active.getBoundingClientRect();
+              if (r.top < 80 || r.bottom > window.innerHeight - 60) {
+                active.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              }
+            }
+          }
+          lastActivePara = active;
+        }
+      }
+
+      function seekTo(targetSec) {
+        var sec = Math.max(0, Number(targetSec) || 0);
+        if (!isHttp) {
+          window.open('https://youtu.be/' + youtubeId + '?t=' + Math.floor(sec) + 's', '_blank', 'noopener');
+          updateFollowState(sec, false);
+          return;
+        }
+        if (stage && stage.hidden) {
+          stage.hidden = false;
+          if (toggleStageBtn) toggleStageBtn.textContent = '영상 접기';
+        }
+        if (playerReady && player) {
+          player.seekTo(sec, true);
+          player.playVideo();
+          updateFollowState(sec, true);
+        } else {
+          pendingSeek = sec;
+          if (stage) stage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
+
+      function toggleStickyPlay() {
+        if (!isHttp) {
+          window.open('https://youtu.be/' + youtubeId, '_blank', 'noopener');
+          return;
+        }
+        if (!playerReady || !player || typeof window.YT === 'undefined') {
+          if (stage) stage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
+        var st = player.getPlayerState();
+        if (st === window.YT.PlayerState.PLAYING) {
+          player.pauseVideo();
+        } else {
+          if (stage && stage.hidden) {
+            stage.hidden = false;
+            if (toggleStageBtn) toggleStageBtn.textContent = '영상 접기';
+          }
+          player.playVideo();
+        }
+      }
+
+      if (stickyPlay) stickyPlay.addEventListener('click', toggleStickyPlay);
+
+      if (followBtn) {
+        followBtn.addEventListener('click', function () {
+          autoFollow = !autoFollow;
+          followBtn.classList.toggle('is-active', autoFollow);
+          followBtn.textContent = autoFollow ? '문단 추적 ON' : '문단 추적 OFF';
+        });
+      }
+
+      if (toggleStageBtn && stage) {
+        toggleStageBtn.addEventListener('click', function () {
+          var willHide = !stage.hidden;
+          stage.hidden = willHide;
+          toggleStageBtn.textContent = willHide ? '영상 펼치기' : '영상 접기';
+        });
+      }
+
+      if (scrubber) {
+        scrubber.addEventListener('click', function (ev) {
+          var rect = scrubber.getBoundingClientRect();
+          var ratio = Math.max(0, Math.min(1, (ev.clientX - rect.left) / Math.max(rect.width, 1)));
+          seekTo(ratio * getDuration());
+        });
+      }
+
+      document.addEventListener('click', function (ev) {
+        var btn = ev.target.closest('[data-seek]');
+        if (!btn) return;
+        var sec = parseFloat(btn.getAttribute('data-seek') || '0');
+        if (!isNaN(sec)) seekTo(sec);
+      });
+
+      if (isHttp && mount) {
+        if (posterFallback) {
+          posterFallback.hidden = false;
+          posterFallback.addEventListener('click', function (ev) {
+            if (playerReady && player) {
+              ev.preventDefault();
+              posterFallback.hidden = true;
+              player.playVideo();
+            }
+          });
+        }
+        window.onYouTubeIframeAPIReady = function () {
+          player = new window.YT.Player('vox-yt-player', {
+            videoId: youtubeId,
+            playerVars: {
+              rel: 0,
+              modestbranding: 1,
+              playsinline: 1
+            },
+            events: {
+              onReady: function () {
+                playerReady = true;
+                if (posterFallback) posterFallback.hidden = true;
+                if (pendingSeek !== null) {
+                  var s = pendingSeek;
+                  pendingSeek = null;
+                  player.seekTo(s, true);
+                  player.playVideo();
+                }
+              },
+              onStateChange: function (ev) {
+                var playing = (ev.data === window.YT.PlayerState.PLAYING);
+                var cur = player && typeof player.getCurrentTime === 'function' ? player.getCurrentTime() : 0;
+                updateFollowState(cur || 0, playing);
+              }
+            }
+          });
+        };
+        var tag = document.createElement('script');
+        tag.src = 'https://www.youtube.com/iframe_api';
+        document.head.appendChild(tag);
+
+        window.setInterval(function () {
+          if (!playerReady || !player || typeof window.YT === 'undefined') return;
+          var playing = (player.getPlayerState() === window.YT.PlayerState.PLAYING);
+          if (playing) {
+            updateFollowState(player.getCurrentTime() || 0, true);
+          }
+        }, 250);
+      } else if (posterFallback) {
+        posterFallback.hidden = false;
+      }
+    })();
+  </script>
+
+</body>
+</html>

@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-23T13:22:16",
+  "updated_at": "2026-12-06T14:09:51",
   "episodes": {
     "gundam/2026-11-21-space-colony-physics-and-settings": {
       "episode_key": "gundam/2026-11-21-space-colony-physics-and-settings",
@@ -24,6 +24,102 @@
         "오닐 실린더"
       ],
       "youtube_id": "BW23dYMNShY"
+    },
+    "gundam/2026-11-21-what-is-newtype-and-who": {
+      "episode_key": "gundam/2026-11-21-what-is-newtype-and-who",
+      "program_id": "gundam",
+      "show_ko": "우주세기역사가의 다락방",
+      "stem": "2026-11-21-what-is-newtype-and-who",
+      "href": "gundam/2026-11-21-what-is-newtype-and-who/index.html",
+      "channel_href": "2026-11-21-what-is-newtype-and-who/index.html",
+      "thumb_rel": "gundam/2026-11-21-what-is-newtype-and-who/thumbnail.png",
+      "channel_thumb_rel": "2026-11-21-what-is-newtype-and-who/thumbnail.png",
+      "has_thumb": true,
+      "title": "뉴타입이란 무엇인가? 우주세기 인물 4분류와 47년 설정 변천 집중 분석",
+      "summary": "우주세기 건담의 핵심 개념인 '뉴타입'이 지온 줌 다이쿤의 상호 이해 사상에서 출발해 플래너건 기관의 사이코뮤 병기화로 변질된 과정, 그리고 '에스퍼가 싫어서 만든 조어'라는 토미노 요시유키 감독의 현실 제작 비화를 짚는다. 이어 자연발생 뉴타입·편린 묘사 인물·강화인간 및 클론·올드타입 4분류로 '누가 뉴타입이었나'를 공식 설정과 1차 사료 기준으로 검증하고, 샤아 아즈나블 저능력설의 진실과 THE ORIGIN·UC/NT·GQuuuuuuX·킬케의 마녀까지 이어지는 시대별 재해석, 카미유 비단 최강설의 근거를 종합 분석한다.",
+      "date": "2026-11-21",
+      "duration_label": "06:58",
+      "theme_color": "green",
+      "tags": [
+        "기동전사 건담",
+        "뉴타입",
+        "우주세기",
+        "U.C.",
+        "토미노 요시유키"
+      ],
+      "youtube_id": "sqUhFaZdBA4"
+    },
+    "gundam/2026-11-22-cyber-newtype-limits-analysis": {
+      "episode_key": "gundam/2026-11-22-cyber-newtype-limits-analysis",
+      "program_id": "gundam",
+      "show_ko": "우주세기역사가의 다락방",
+      "stem": "2026-11-22-cyber-newtype-limits-analysis",
+      "href": "gundam/2026-11-22-cyber-newtype-limits-analysis/index.html",
+      "channel_href": "2026-11-22-cyber-newtype-limits-analysis/index.html",
+      "thumb_rel": "gundam/2026-11-22-cyber-newtype-limits-analysis/thumbnail.png",
+      "channel_thumb_rel": "2026-11-22-cyber-newtype-limits-analysis/thumbnail.png",
+      "has_thumb": true,
+      "title": "강화인간이란 무엇인가? 왜 뉴타입을 넘지 못했나",
+      "summary": "전일 에피소드 '뉴타입이란 무엇인가?'의 후속 심화편으로, 뉴타입의 군사적 복제품인 강화인간(Cyber-Newtype)의 성립 배경과 세대별 진화, 그리고 스펙상 열등하지 않았음에도 결코 뉴타입을 넘지 못한 전술·정신·기술사적 3가지 구조적 이유와 매체별 설정 변천을 집중 분석한다.",
+      "date": "2026-11-22",
+      "duration_label": "06:41",
+      "theme_color": "green",
+      "tags": [
+        "기동전사 건담",
+        "우주세기",
+        "강화인간",
+        "Cyber-Newtype",
+        "뉴타입"
+      ],
+      "youtube_id": "ySlop9-V5a8"
+    },
+    "gundam/2026-11-26-space-colony-oxygen-supply": {
+      "episode_key": "gundam/2026-11-26-space-colony-oxygen-supply",
+      "program_id": "gundam",
+      "show_ko": "우주세기역사가의 다락방",
+      "stem": "2026-11-26-space-colony-oxygen-supply",
+      "href": "gundam/2026-11-26-space-colony-oxygen-supply/index.html",
+      "channel_href": "2026-11-26-space-colony-oxygen-supply/index.html",
+      "thumb_rel": "gundam/2026-11-26-space-colony-oxygen-supply/thumbnail.png",
+      "channel_thumb_rel": "2026-11-26-space-colony-oxygen-supply/thumbnail.png",
+      "has_thumb": true,
+      "title": "스페이스 콜로니의 산소는 어디서 오나: 달의 암석에서 공기세, 30번치의 비극까지",
+      "summary": "우주세기 스페이스 콜로니가 막대한 대기와 산소를 어떻게 처음 채우고 순환시키는지 공식 설정과 현실 우주공학으로 비교하고, 공기 공급망이 정치적 지배 수단이자 전쟁의 급소로 변모한 역사를 짚어 봅니다.",
+      "date": "2026-11-26",
+      "duration_label": "08:14",
+      "theme_color": "green",
+      "tags": [
+        "기동전사 건담",
+        "스페이스 콜로니",
+        "우주세기",
+        "산소 공급",
+        "THE ORIGIN"
+      ],
+      "youtube_id": "VuwxO8kJb1Q"
+    },
+    "gundam/2026-11-27-space-colony-size-korea-cities": {
+      "episode_key": "gundam/2026-11-27-space-colony-size-korea-cities",
+      "program_id": "gundam",
+      "show_ko": "우주세기역사가의 다락방",
+      "stem": "2026-11-27-space-colony-size-korea-cities",
+      "href": "gundam/2026-11-27-space-colony-size-korea-cities/index.html",
+      "channel_href": "2026-11-27-space-colony-size-korea-cities/index.html",
+      "thumb_rel": "gundam/2026-11-27-space-colony-size-korea-cities/thumbnail.png",
+      "channel_thumb_rel": "2026-11-27-space-colony-size-korea-cities/thumbnail.png",
+      "has_thumb": true,
+      "title": "스페이스 콜로니는 얼마나 클까? 서울·수원·한라산으로 재어 본 우주 도시의 실체",
+      "summary": "기동전사 건담 우주세기 스페이스 콜로니의 공식 제원을 1차 사료와 후속작 기준으로 정리하고, 실제 면적·길이·폭·높이·인구밀도를 서울특별시·수원시·부산광역시·한라산·롯데월드타워 등 한국의 도시와 지형에 대입해 비교합니다. 아울러 공간 체감 규모와 우주세기 최대 설정 쟁점인 '인구밀도 모순'의 변천을 짚어 봅니다.",
+      "date": "2026-11-27",
+      "duration_label": "07:14",
+      "theme_color": "green",
+      "tags": [
+        "기동전사 건담",
+        "스페이스 콜로니",
+        "우주세기",
+        "아일랜드 3형",
+        "사이드 3"
+      ],
+      "youtube_id": "GwYuX6fge9c"
     },
     "oslab/2026-11-14-commercial-unix-to-linux-migration": {
       "episode_key": "oslab/2026-11-14-commercial-unix-to-linux-migration",
@@ -192,6 +288,30 @@
         "MFM"
       ],
       "youtube_id": "LSYbgZMOJN0"
+    },
+    "oslab/2026-11-22-symbolic-link-hard-link-architecture": {
+      "episode_key": "oslab/2026-11-22-symbolic-link-hard-link-architecture",
+      "program_id": "oslab",
+      "show_ko": "전자유목민의 운영체제 연구소",
+      "stem": "2026-11-22-symbolic-link-hard-link-architecture",
+      "href": "oslab/2026-11-22-symbolic-link-hard-link-architecture/index.html",
+      "channel_href": "2026-11-22-symbolic-link-hard-link-architecture/index.html",
+      "thumb_rel": "oslab/2026-11-22-symbolic-link-hard-link-architecture/thumbnail.png",
+      "channel_thumb_rel": "2026-11-22-symbolic-link-hard-link-architecture/thumbnail.png",
+      "has_thumb": true,
+      "title": "Symbolic Link와 Hard Link 구조 분석: inode 설계부터 CoW Reflink·composefs까지",
+      "summary": "단순한 '바로가기'로 오해받기 쉬운 Symbolic Link와 Hard Link가 UNIX V1과 4.2BSD에서 각각 왜 탄생했는지 아키텍처 기원을 짚고, Linux VFS 경로 해석과 ext4 Fast Symlink, BusyBox·무중단 배포·OSTree 등 현업 실전 패턴을 살펴본다. 나아가 TOCTOU·매직 링크 보안 이슈와 openat2(2), CoW Reflink, Bind Mount, composefs로 이어지는 현대 인프라의 진화를 심층 분석한다.",
+      "date": "2026-11-22",
+      "duration_label": "07:29",
+      "theme_color": "yellow",
+      "tags": [
+        "Symbolic Link",
+        "Hard Link",
+        "심볼릭 링크",
+        "하드 링크",
+        "Linux"
+      ],
+      "youtube_id": "qsqyy4WULj8"
     }
   }
 }

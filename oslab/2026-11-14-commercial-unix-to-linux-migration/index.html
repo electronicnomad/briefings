@@ -1517,7 +1517,7 @@
                 
                 <div class="vox-para-block" data-start="35.270" data-end="65.470" id="turn-2">
                   <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="35.270" title="00:35 구간부터 재생">00:35</button></div>
-                  <p class="vox-prose">Itanium의 실패와 x86_64 NUMA 구조의 부상, 그리고 메모리 바이트 정렬 방식인 엔디안 변환의 물리적 난제까지 짚어봅니다. 나아가 Linux 커널이 io_uring과 eBPF로 입출력 병목을 돌파하고 하드웨어 RAS 격차를 극복한 과정도 살펴볼 텐데요. 미션 크리티컬 현장의 트레이드오프와 차세대 CXL이 열어갈 미래까지, 지금부터 깊이 있게 들어가 보겠습니다.</p>
+                  <p class="vox-prose">Itanium의 실패와 x86_64 NUMA 구조의 부상, 그리고 메모리 바이트 정렬 방식인 Endian 변환의 물리적 난제까지 짚어봅니다. 나아가 Linux 커널이 io_uring과 eBPF로 입출력 병목을 돌파하고 하드웨어 RAS 격차를 극복한 과정도 살펴볼 텐데요. 미션 크리티컬 현장의 트레이드오프와 차세대 CXL이 열어갈 미래까지, 지금부터 깊이 있게 들어가 보겠습니다.</p>
                 </div>
                 
     <figure class="vox-figure vox-concept-box" data-beat-id="beat_002">
@@ -1702,7 +1702,7 @@
                 
             </section>
             
-            <section class="vox-article-section" id="sec-3" data-sec-kicker="PART 02" data-sec-title="실리콘 엔디안 변환부터 Linux 커널 스케줄러·I/O·RAS 심층 분석">
+            <section class="vox-article-section" id="sec-3" data-sec-kicker="PART 02" data-sec-title="실리콘 Endian 변환부터 Linux 커널 스케줄러·I/O·RAS 심층 분석">
               
             <header class="vox-sec-header">
               <div class="vox-sec-kicker-row">
@@ -1710,7 +1710,7 @@
                 <span class="vox-kicker-mono">PART 02</span>
                 <span class="vox-sec-time-mono">04:34</span>
               </div>
-              <h2 class="vox-sec-title">실리콘 엔디안 변환부터 Linux 커널 스케줄러·I/O·RAS 심층 분석</h2>
+              <h2 class="vox-sec-title">실리콘 Endian 변환부터 Linux 커널 스케줄러·I/O·RAS 심층 분석</h2>
               <p class="vox-sec-dek">Big-Endian의 벽, CFS/EEVDF와 io_uring, 그리고 MCA/EDAC 결함 격리</p>
             </header>
             
@@ -1726,7 +1726,7 @@
                 
                 <div class="vox-para-block" data-start="274.000" data-end="326.270" id="turn-7">
                   <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="274.000" title="04:34 구간부터 재생">04:34</button></div>
-                  <p class="vox-prose">하드웨어 자체의 성능이 확보된 이후에도 미션 크리티컬 워크로드를 상용 UNIX에서 Linux로 전환하는 U2L 과정에는 실리콘 레벨의 거대한 장벽이 존재했습니다. 바로 SPARC이나 PA-RISC 같은 전통적 UNIX 프로세서가 최상위 바이트를 먼저 저장하는 빅 엔디안 방식인 반면, x86_64 아키텍처는 리틀 엔디안을 사용한다는 점입니다. 이로 인해 금융권의 오래된 씨 언어나 COBOL 애플리케이션에서 구조체 포인터를 직접 캐스팅하거나 네트워크 패킷을 메모리에서 바로 읽던 코드들은 바이트 순서가 뒤집히며 치명적인 데이터 오염을 일으켰습니다. 결국 엔지니어들은 소스 코드의 비트 연산을 전수 수정하고 테라바이트급 데이터베이스 테이블스페이스를 블록 단위로 변환하는 혹독한 아키텍처 재설계를 거쳐야만 했습니다.</p>
+                  <p class="vox-prose">하드웨어 자체의 성능이 확보된 이후에도 미션 크리티컬 워크로드를 상용 UNIX에서 Linux로 전환하는 U2L 과정에는 실리콘 레벨의 거대한 장벽이 존재했습니다. 바로 SPARC이나 PA-RISC 같은 전통적 UNIX 프로세서가 최상위 바이트를 먼저 저장하는 빅 Endian 방식인 반면, x86_64 아키텍처는 리틀 Endian을 사용한다는 점입니다. 이로 인해 금융권의 오래된 씨 언어나 COBOL 애플리케이션에서 구조체 포인터를 직접 캐스팅하거나 네트워크 패킷을 메모리에서 바로 읽던 코드들은 바이트 순서가 뒤집히며 치명적인 데이터 오염을 일으켰습니다. 결국 엔지니어들은 소스 코드의 비트 연산을 전수 수정하고 테라바이트급 데이터베이스 테이블스페이스를 블록 단위로 변환하는 혹독한 아키텍처 재설계를 거쳐야만 했습니다.</p>
                 </div>
                 
     <figure class="vox-figure vox-table-figure" data-beat-id="beat_031">
