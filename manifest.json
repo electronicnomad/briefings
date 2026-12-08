@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-06T14:09:51",
+  "updated_at": "2026-12-09T00:33:38",
   "episodes": {
     "gundam/2026-11-21-space-colony-physics-and-settings": {
       "episode_key": "gundam/2026-11-21-space-colony-physics-and-settings",
@@ -120,6 +120,54 @@
         "사이드 3"
       ],
       "youtube_id": "GwYuX6fge9c"
+    },
+    "gundam/2026-12-06-gundam-ms-joint-physics-reality": {
+      "episode_key": "gundam/2026-12-06-gundam-ms-joint-physics-reality",
+      "program_id": "gundam",
+      "show_ko": "우주세기역사가의 다락방",
+      "stem": "2026-12-06-gundam-ms-joint-physics-reality",
+      "href": "gundam/2026-12-06-gundam-ms-joint-physics-reality/index.html",
+      "channel_href": "2026-12-06-gundam-ms-joint-physics-reality/index.html",
+      "thumb_rel": "gundam/2026-12-06-gundam-ms-joint-physics-reality/thumbnail.png",
+      "channel_thumb_rel": "2026-12-06-gundam-ms-joint-physics-reality/thumbnail.png",
+      "has_thumb": true,
+      "title": "18미터 거대 로봇의 관절은 실제로 움직일 수 있을까? 모빌슈트 구동계와 현실 공학의 벽",
+      "summary": "전고 18미터, 무게 수십 톤에 달하는 모빌슈트(MS)가 사람처럼 뛰고 칼을 휘두르는 움직임이 현실 물리학에서 가능한지 살펴봅니다. 우주세기 작품들이 설정한 유체 펄스 시스템, 필드 모터, 마그넷 코팅, 무버블 프레임의 발전사를 짚어 보고, 2020년부터 2024년까지 가동된 요코하마 실물 크기 '움직이는 건담'의 공학 데이터와 비교합니다.",
+      "date": "2026-12-06",
+      "duration_label": "07:27",
+      "theme_color": "green",
+      "tags": [
+        "건담",
+        "모빌슈트",
+        "MS",
+        "RX-78-2",
+        "MS-06F"
+      ],
+      "youtube_id": "1xY5Sf9uqbk"
+    },
+    "gundam/2026-12-06-pezun-universal-century-history": {
+      "episode_key": "gundam/2026-12-06-pezun-universal-century-history",
+      "program_id": "gundam",
+      "show_ko": "우주세기역사가의 다락방",
+      "stem": "2026-12-06-pezun-universal-century-history",
+      "href": "gundam/2026-12-06-pezun-universal-century-history/index.html",
+      "channel_href": "2026-12-06-pezun-universal-century-history/index.html",
+      "thumb_rel": "gundam/2026-12-06-pezun-universal-century-history/thumbnail.png",
+      "channel_thumb_rel": "2026-12-06-pezun-universal-century-history/thumbnail.png",
+      "has_thumb": true,
+      "title": "소행성 기지 페즌: 지온의 마지막 실험실에서 연방 반란의 진원지까지",
+      "summary": "1년 전쟁 말기 지온 공국의 극비 병기 개발 거점이자, 전후 지구연방군 MS 교도단의 본거지가 된 소행성 페즌의 연표를 따라가 봅니다. 액트 자쿠와 가르발디에서 제크 아인으로 이어지는 기술 계보, U.C. 0088년 '페즌의 반란'이 우주세기 판도에 남긴 흔적, 그리고 중단된 프라모델 기획이 정사 세계관의 핵심 고리로 자리 잡은 작품사적 의미를 함께 짚어 봅니다.",
+      "date": "2026-12-06",
+      "duration_label": "07:01",
+      "theme_color": "yellow",
+      "tags": [
+        "건담",
+        "우주세기",
+        "페즌",
+        "MS-X",
+        "건담 센티넬"
+      ],
+      "youtube_id": "2yb7ijQygO4"
     },
     "oslab/2026-11-14-commercial-unix-to-linux-migration": {
       "episode_key": "oslab/2026-11-14-commercial-unix-to-linux-migration",
@@ -312,6 +360,30 @@
         "Linux"
       ],
       "youtube_id": "qsqyy4WULj8"
+    },
+    "oslab/2026-12-06-endian-byte-order-architecture": {
+      "episode_key": "oslab/2026-12-06-endian-byte-order-architecture",
+      "program_id": "oslab",
+      "show_ko": "전자유목민의 운영체제 연구소",
+      "stem": "2026-12-06-endian-byte-order-architecture",
+      "href": "oslab/2026-12-06-endian-byte-order-architecture/index.html",
+      "channel_href": "2026-12-06-endian-byte-order-architecture/index.html",
+      "thumb_rel": "oslab/2026-12-06-endian-byte-order-architecture/thumbnail.png",
+      "channel_thumb_rel": "2026-12-06-endian-byte-order-architecture/thumbnail.png",
+      "has_thumb": true,
+      "title": "Endian이란 무엇인가: Datapoint 2200부터 ppc64le과 ZFS까지",
+      "summary": "바이트 단위 메모리 주소 공간에 멀티바이트 데이터를 배치하는 규칙인 Endian의 기원과 Big-Endian·Little-Endian·Bi-Endian의 구조적 차이를 비교합니다. 이어서 x86·ARM·RISC-V·IBM z/Architecture의 하드웨어 바이트 스왑 명령어 성능, TCP/IP·Ethernet·PCIe·NVMe 프로토콜 및 ext4·XFS·ZFS 파일시스템의 온디스크 설계, 그리고 IBM POWER8의 ppc64le 전환과 Linux 커널 Sparse 검증까지 엔터프라이즈 현업에서의 Endian 설계 기준을 정리합니다.",
+      "date": "2026-12-06",
+      "duration_label": "07:42",
+      "theme_color": "yellow",
+      "tags": [
+        "Endian",
+        "엔디안",
+        "Big-Endian",
+        "Little-Endian",
+        "x86"
+      ],
+      "youtube_id": "0jWuJikza3I"
     }
   }
 }
