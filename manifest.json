@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-09T00:33:38",
+  "updated_at": "2026-12-10T00:25:43",
   "episodes": {
     "gundam/2026-11-21-space-colony-physics-and-settings": {
       "episode_key": "gundam/2026-11-21-space-colony-physics-and-settings",
@@ -120,6 +120,30 @@
         "사이드 3"
       ],
       "youtube_id": "GwYuX6fge9c"
+    },
+    "gundam/2026-12-06-birth-of-gunpla-history": {
+      "episode_key": "gundam/2026-12-06-birth-of-gunpla-history",
+      "program_id": "gundam",
+      "show_ko": "우주세기역사가의 다락방",
+      "stem": "2026-12-06-birth-of-gunpla-history",
+      "href": "gundam/2026-12-06-birth-of-gunpla-history/index.html",
+      "channel_href": "2026-12-06-birth-of-gunpla-history/index.html",
+      "thumb_rel": "gundam/2026-12-06-birth-of-gunpla-history/thumbnail.png",
+      "channel_thumb_rel": "2026-12-06-birth-of-gunpla-history/thumbnail.png",
+      "has_thumb": true,
+      "title": "건프라는 어떻게 탄생하게 되었나: 300엔 1/144 건담과 우주세기의 역전극",
+      "summary": "1979년 TV 방영 당시 조기 종영의 아픔을 겪었던 『기동전사 건담』이 어떻게 반다이 모형의 300엔짜리 프라모델을 계기로 거대한 사회현상과 우주세기 세계관 확장의 원동력이 되었는지, 1차 사료와 당대 제작진의 증언을 바탕으로 되짚어 봅니다.",
+      "date": "2026-12-06",
+      "duration_label": "07:47",
+      "theme_color": "yellow",
+      "tags": [
+        "건프라",
+        "Gunpla",
+        "기동전사 건담",
+        "RX-78-2",
+        "MS-06S"
+      ],
+      "youtube_id": "scajZ7CDVWI"
     },
     "gundam/2026-12-06-gundam-ms-joint-physics-reality": {
       "episode_key": "gundam/2026-12-06-gundam-ms-joint-physics-reality",
@@ -384,6 +408,30 @@
         "x86"
       ],
       "youtube_id": "0jWuJikza3I"
+    },
+    "oslab/2026-12-09-sun-microsystems-rise-fall-opensource": {
+      "episode_key": "oslab/2026-12-09-sun-microsystems-rise-fall-opensource",
+      "program_id": "oslab",
+      "show_ko": "전자유목민의 운영체제 연구소",
+      "stem": "2026-12-09-sun-microsystems-rise-fall-opensource",
+      "href": "oslab/2026-12-09-sun-microsystems-rise-fall-opensource/index.html",
+      "channel_href": "2026-12-09-sun-microsystems-rise-fall-opensource/index.html",
+      "thumb_rel": "oslab/2026-12-09-sun-microsystems-rise-fall-opensource/thumbnail.png",
+      "channel_thumb_rel": "2026-12-09-sun-microsystems-rise-fall-opensource/thumbnail.png",
+      "has_thumb": true,
+      "title": "Sun Microsystems: “네트워크가 곧 컴퓨터다”의 시작과 끝, 그리고 왜 무너질 수밖에 없었나",
+      "summary": "1982년 Stanford University의 워크스테이션 프로젝트로 출발해 UNIX 서버와 SPARC 실리콘, NFS, Java, ZFS, DTrace로 현대 컴퓨팅의 뼈대를 세운 Sun Microsystems의 기술적 궤적을 살펴봅니다. 상용 RISC 수직 계열화 아키텍처와 Solaris 커널의 공학적 성취를 짚어 보고, 오픈소스 생태계에 남긴 거대한 유산과 함께 2010년 Oracle 인수에 이르기까지 구조적으로 몰락할 수밖에 없었던 실리콘·라이선스·비즈니스 모델의 딜레마를 정리합니다.",
+      "date": "2026-12-09",
+      "duration_label": "11:56",
+      "theme_color": "red",
+      "tags": [
+        "Sun Microsystems",
+        "선 마이크로시스템즈",
+        "SPARC",
+        "Solaris",
+        "솔라리스"
+      ],
+      "youtube_id": "DIIAmbNDm9M"
     }
   }
 }
