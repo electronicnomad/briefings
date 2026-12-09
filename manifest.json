@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-10T00:25:43",
+  "updated_at": "2026-12-10T00:53:46",
   "episodes": {
     "gundam/2026-11-21-space-colony-physics-and-settings": {
       "episode_key": "gundam/2026-11-21-space-colony-physics-and-settings",
@@ -426,7 +426,7 @@
       "theme_color": "red",
       "tags": [
         "Sun Microsystems",
-        "선 마이크로시스템즈",
+        "썬 마이크로시스템즈",
         "SPARC",
         "Solaris",
         "솔라리스"
