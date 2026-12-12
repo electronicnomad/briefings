@@ -1,0 +1,2718 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme-color="yellow">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IBM PC 독점을 깬 클린룸 BIOS부터 ProLiant와 HP 합병까지: Compaq의 흥망과 PC 표준의 탄생 — 전자유목민의 운영체제 연구소</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Noto+Sans+KR:wght@500;700;900&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="canonical" href="https://electronicnomad.net/briefings/oslab/2026-12-10-ibm-compaq-bios-history/" />
+  <meta property="og:url" content="https://electronicnomad.net/briefings/oslab/2026-12-10-ibm-compaq-bios-history/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="전자유목민의 운영체제 연구소 (electronicnomad&#x27;s Operating System Lab)" />
+  <meta property="og:title" content="IBM PC 독점을 깬 클린룸 BIOS부터 ProLiant와 HP 합병까지: Compaq의 흥망과 PC 표준의 탄생" />
+  <meta property="og:description" content="1982년 IBM PC의 8 KiB BIOS 저작권 장벽을 클린룸 역공학으로 돌파하며 호환기종 시장을 연 Compaq의 기술사와 산업적 유산을 짚어 봅니다. Deskpro 386과 Flex Architecture, 그리고 IBM MCA에 맞선 EISA 버스 전쟁과 특허 분쟁을 통해 업계 표준의 주도권이 이동한 과정을 비교하고, SystemPro와 ProLiant로 x86 서버 시장을 개척하며 PC 대중화를 이끈 1990년대의 전성기를 정리합니다. 마지막으로 Dell의 주문생산 직판 구조와 대형 인수전의 후폭풍 속에서 Compaq이 HP에 합병되기까지의 구조적 원인과 오늘날 데이터센터에 남은 유산을 살펴봅니다." />
+  <meta property="og:image" content="https://electronicnomad.net/briefings/oslab/2026-12-10-ibm-compaq-bios-history/thumbnail.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <style>
+    :root {
+      --vox-accent: #FFF200;
+      --vox-on-accent: #131313;
+      --vox-marker: #FFF200;
+      --vox-pale: #FDFACE;
+      --vox-pale-soft: rgba(253, 250, 206, 0.55);
+      --vox-chart-primary: #1D5BFF;
+      --vox-chart-area: rgba(29, 91, 255, 0.09);
+      --vox-yellow: #FFF200;
+      --vox-yellow-pale: #FDFACE;
+      --vox-ink: #131313;
+      --vox-muted: #4A4A4A;
+      --vox-subtle: #636363;
+      --vox-bg: #FFFFFF;
+      --vox-callout: #FBFBFB;
+      --vox-paper-tint: #F6F4EE;
+      --vox-hairline: #E9E9E9;
+      --vox-cobalt: #1D5BFF;
+      --vox-emerald: #0B875B;
+      --vox-coral: #EE0033;
+      --font-sans: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-serif: 'Nanum Myeongjo', Georgia, 'Times New Roman', serif;
+      --font-mono: 'Roboto Mono', 'Noto Sans Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--vox-bg);
+      color: var(--vox-ink);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-serif);
+      color: var(--vox-ink);
+      background: var(--vox-bg);
+      line-height: 1.75;
+    }
+
+    /* Top Vox.com Signature Accent Masthead */
+    .vox-masthead {
+      background: var(--vox-yellow);
+      border-bottom: 1px solid var(--vox-ink);
+      padding: 14px 24px;
+    }
+
+    .vox-masthead-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .vox-brand {
+      display: flex;
+      align-items: baseline;
+      gap: 6px 12px;
+      flex-wrap: wrap;
+      text-decoration: none;
+      color: var(--vox-ink);
+      word-break: keep-all;
+    }
+
+    .vox-brand-ko {
+      font-family: var(--font-sans);
+      font-weight: 900;
+      font-size: 19px;
+      letter-spacing: -0.02em;
+    }
+
+    .vox-brand-en {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--vox-ink);
+      opacity: 0.78;
+    }
+
+    .vox-nav {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .vox-nav a {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--vox-ink);
+      text-decoration: none;
+      padding-bottom: 2px;
+      border-bottom: 1px solid transparent;
+    }
+
+    .vox-nav a:hover {
+      border-bottom-color: var(--vox-ink);
+    }
+
+    /* Sticky 54px Accent Context Bar on Scroll (Live Vox.com Pattern) */
+    .vox-sticky-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 54px;
+      background: var(--vox-yellow);
+      border-bottom: 1px solid var(--vox-ink);
+      z-index: 200;
+      transform: translateY(-105%);
+      transition: transform 0.2s ease;
+      display: flex;
+      align-items: center;
+    }
+
+    .vox-sticky-bar.is-visible {
+      transform: translateY(0);
+    }
+
+    .vox-sticky-inner {
+      max-width: 1080px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .vox-sticky-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .vox-sticky-part {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      background: var(--vox-ink);
+      color: var(--vox-yellow);
+      padding: 3px 8px;
+      white-space: nowrap;
+    }
+
+    .vox-sticky-title {
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--vox-ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .vox-sticky-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .vox-sticky-play {
+      background: var(--vox-ink);
+      color: var(--vox-yellow);
+      border: none;
+      padding: 6px 12px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .vox-sticky-progress {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 3px;
+      width: 0%;
+      background: var(--vox-ink);
+    }
+
+    /* Vox Signature Link Treatment (Zero Radius, Inset Highlighter Hover) */
+    .vox-link {
+      color: var(--vox-ink);
+      text-decoration: none;
+      box-shadow: inset 0 -1px 0 0 var(--vox-ink);
+      transition: box-shadow 0.14s ease;
+    }
+
+    .vox-link:hover {
+      box-shadow: inset 0 -9px 0 0 var(--vox-marker);
+    }
+
+    /* Dotted Baseline Utility (4px Repeat Pitch) */
+    .vox-dotted-baseline {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='2' viewBox='0 0 4 2'%3E%3Ccircle cx='1' cy='1' r='0.85' fill='%23131313'/%3E%3C/svg%3E");
+      background-repeat: repeat-x;
+      background-position: 0 1.06em;
+      background-size: 4px 2px;
+      padding-bottom: 3px;
+    }
+
+    /* Feature Hero Header */
+    .vox-hero {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 52px 24px 32px;
+      border-bottom: 1px dotted var(--vox-ink);
+    }
+
+    .vox-rubric-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .vox-badge-yellow {
+      background: var(--vox-yellow);
+      color: var(--vox-ink);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 4px 9px;
+    }
+
+    .vox-kicker-mono {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--vox-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vox-kicker-unit {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--vox-subtle);
+      border-left: 1px solid var(--vox-hairline);
+      padding-left: 10px;
+    }
+
+    .vox-hero-h1 {
+      font-family: var(--font-sans);
+      font-weight: 900;
+      font-size: clamp(32px, 4.4vw, 48px);
+      line-height: 1.16;
+      letter-spacing: -0.025em;
+      margin: 0 0 20px;
+      word-break: keep-all;
+    }
+
+    .vox-hero-dek {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: clamp(18px, 2.1vw, 22px);
+      line-height: 1.55;
+      color: var(--vox-muted);
+      margin: 0 0 26px;
+      word-break: keep-all;
+    }
+
+    .vox-byline-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-top: 16px;
+      border-top: 1px solid var(--vox-hairline);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--vox-subtle);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vox-tags-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .vox-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--vox-muted);
+      background: var(--vox-paper-tint);
+      padding: 3px 8px;
+    }
+
+    .vox-asset-links {
+      margin-top: 12px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--vox-subtle);
+    }
+
+    /* Inline Podcast Audio Player (Zero Drop-Shadow, 1px Hairline + 12px Yellow Top Bar) */
+    .vox-audio-card {
+      max-width: 860px;
+      margin: 28px auto 8px;
+      padding: 0 24px;
+    }
+
+    .vox-player-main {
+      background: var(--vox-callout);
+      border-top: 12px solid var(--vox-yellow);
+      border-left: 1px solid var(--vox-hairline);
+      border-right: 1px solid var(--vox-hairline);
+      border-bottom: 1px solid var(--vox-hairline);
+      padding: 20px 22px;
+      display: flex;
+      align-items: flex-start;
+      gap: 18px;
+    }
+
+    .vox-play-btn {
+      width: 54px;
+      height: 54px;
+      background: var(--vox-yellow);
+      border: 1.5px solid var(--vox-ink);
+      color: var(--vox-ink);
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .vox-play-btn:hover {
+      background: var(--vox-ink);
+      color: var(--vox-yellow);
+    }
+
+    .vox-player-TrackCol {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .vox-player-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .vox-player-controls-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .vox-player-ctrl-btn {
+      background: #FFFFFF;
+      border: 1px solid var(--vox-hairline);
+      color: var(--vox-ink);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      cursor: pointer;
+    }
+
+    .vox-player-ctrl-btn.is-active {
+      background: var(--vox-yellow-pale);
+      border-color: var(--vox-ink);
+    }
+
+    .vox-time-mono {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--vox-ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vox-scrubber {
+      position: relative;
+      height: 10px;
+      background: #E5E2DA;
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
+
+    .vox-scrubber-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      background: var(--vox-ink);
+    }
+
+    .vox-scrubber-tick {
+      position: absolute;
+      top: -2px;
+      bottom: -2px;
+      width: 2px;
+      background: var(--vox-bg);
+      border-right: 1px solid var(--vox-ink);
+      z-index: 2;
+    }
+
+    .vox-chapter-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .vox-chapter-chip {
+      background: #FFFFFF;
+      border: 1px solid var(--vox-hairline);
+      padding: 4px 9px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--vox-ink);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .vox-chapter-chip:hover {
+      background: var(--vox-yellow-pale);
+      border-color: var(--vox-ink);
+    }
+
+    .vox-chip-time {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--vox-subtle);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vox-video-drawer {
+      border-left: 1px solid var(--vox-hairline);
+      border-right: 1px solid var(--vox-hairline);
+      border-bottom: 1px solid var(--vox-hairline);
+      background: #0F1011;
+      padding: 16px;
+    }
+
+    .vox-video-drawer video {
+      width: 100%;
+      max-height: 480px;
+      display: block;
+    }
+
+    /* Main Article Stream */
+    .vox-main {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 24px 24px 88px;
+    }
+
+    .vox-article-section {
+      margin-top: 44px;
+    }
+
+    .vox-sec-header {
+      max-width: 720px;
+      margin: 0 auto 28px;
+      padding-top: 28px;
+      border-top: 1px dotted var(--vox-ink);
+    }
+
+    .vox-sec-kicker-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .vox-brick-inline {
+      display: inline-block;
+      width: 36px;
+      height: 8px;
+      background: var(--vox-yellow);
+    }
+
+    .vox-brick-70 {
+      display: block;
+      width: 70px;
+      height: 14px;
+      background: var(--vox-yellow);
+      margin-bottom: 10px;
+    }
+
+    .vox-sec-time-mono {
+      margin-left: auto;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--vox-subtle);
+    }
+
+    .vox-sec-title {
+      font-family: var(--font-sans);
+      font-weight: 900;
+      font-size: clamp(24px, 3.1vw, 34px);
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+      margin: 0 0 10px;
+      word-break: keep-all;
+    }
+
+    .vox-sec-dek {
+      font-family: var(--font-serif);
+      font-size: 17.5px;
+      line-height: 1.5;
+      color: var(--vox-muted);
+      margin: 0;
+      word-break: keep-all;
+    }
+
+    /* Section Key Takeaways Box */
+    .vox-section-brief {
+      max-width: 660px;
+      margin: 0 auto 30px;
+      background: var(--vox-callout);
+      border-top: 6px solid var(--vox-yellow);
+      border-left: 1px solid var(--vox-hairline);
+      border-right: 1px solid var(--vox-hairline);
+      border-bottom: 1px solid var(--vox-hairline);
+      padding: 18px 22px;
+    }
+
+    .vox-brief-list {
+      list-style: none;
+      padding: 0;
+      margin: 12px 0 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .vox-brief-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.45;
+      color: var(--vox-ink);
+      word-break: keep-all;
+    }
+
+    .vox-step-circle {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--vox-yellow);
+      color: var(--vox-ink);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    /* Paragraph Subheads & Body Prose (640px Measure + Timestamp Gutter) */
+    .vox-para-subhead {
+      max-width: 640px;
+      margin: 34px auto 10px;
+    }
+
+    .vox-subhead-kicker {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--vox-subtle);
+      margin-bottom: 4px;
+    }
+
+    .vox-para-h3 {
+      font-family: var(--font-sans);
+      font-weight: 900;
+      font-size: 21px;
+      line-height: 1.28;
+      margin: 0;
+      color: var(--vox-ink);
+      word-break: keep-all;
+    }
+
+    .vox-para-block {
+      max-width: 720px;
+      margin: 0 auto 22px;
+      display: grid;
+      grid-template-columns: 64px minmax(0, 640px);
+      gap: 16px;
+      align-items: baseline;
+      padding: 6px 8px;
+      border-left: 3px solid transparent;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .vox-para-block.is-playing {
+      background: var(--vox-pale-soft);
+      border-left-color: var(--vox-accent);
+    }
+
+    .vox-para-gutter {
+      text-align: right;
+    }
+
+    .vox-para-time,
+    .vox-para-time-static {
+      background: transparent;
+      border: none;
+      padding: 2px 4px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--vox-subtle);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vox-para-time {
+      cursor: pointer;
+    }
+
+    .vox-para-time:hover {
+      background: var(--vox-yellow);
+      color: var(--vox-ink);
+    }
+
+    .vox-prose {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 19px;
+      line-height: 1.82;
+      letter-spacing: -0.005em;
+      color: var(--vox-ink);
+      word-break: keep-all;
+    }
+
+    .vox-prose.has-dropcap::first-letter {
+      float: left;
+      font-family: var(--font-sans);
+      font-weight: 900;
+      font-size: 54px;
+      line-height: 0.92;
+      padding: 4px 10px 0 0;
+      color: var(--vox-ink);
+    }
+
+    /* Shared Inline Visual Figure Frame */
+    .vox-figure {
+      margin: 34px auto 38px;
+      background: var(--vox-callout);
+      border-left: 1px solid var(--vox-hairline);
+      border-right: 1px solid var(--vox-hairline);
+      border-bottom: 1px solid var(--vox-hairline);
+      padding: 26px 28px;
+    }
+
+    .vox-box-head-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .vox-kicker-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .vox-seek-chip {
+      background: #FFFFFF;
+      border: 1px solid var(--vox-hairline);
+      padding: 3px 9px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--vox-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vox-seek-chip:hover {
+      background: var(--vox-yellow);
+      border-color: var(--vox-ink);
+      color: var(--vox-ink);
+    }
+
+    .vox-seek-icon {
+      font-size: 9px;
+    }
+
+    .vox-fig-title {
+      font-family: var(--font-sans);
+      font-weight: 900;
+      font-size: clamp(20px, 2.4vw, 26px);
+      line-height: 1.22;
+      letter-spacing: -0.02em;
+      margin: 0 0 6px;
+      color: var(--vox-ink);
+      word-break: keep-all;
+    }
+
+    .vox-fig-dek {
+      font-family: var(--font-serif);
+      font-size: 15.5px;
+      line-height: 1.48;
+      color: var(--vox-muted);
+      margin: 0 0 20px;
+      word-break: keep-all;
+    }
+
+    .vox-fig-source {
+      margin-top: 18px;
+      padding-top: 10px;
+      border-top: 1px solid var(--vox-hairline);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.4;
+      color: var(--vox-subtle);
+    }
+
+    /* 1. Concept Card (12px Accent Top Bar) */
+    .vox-concept-box {
+      max-width: 720px;
+      border-top: 12px solid var(--vox-yellow);
+    }
+
+    .vox-concept-term {
+      font-family: var(--font-sans);
+      font-weight: 900;
+      font-size: 27px;
+      line-height: 1.2;
+      margin: 4px 0 14px;
+    }
+
+    .vox-concept-def {
+      font-family: var(--font-serif);
+      font-size: 17px;
+      line-height: 1.68;
+      color: var(--vox-ink);
+      margin: 0 0 16px;
+      word-break: keep-all;
+    }
+
+    .vox-concept-points {
+      list-style: none;
+      padding: 14px 0 0;
+      margin: 0;
+      border-top: 1px dotted var(--vox-ink);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .vox-concept-points li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.45;
+      word-break: keep-all;
+    }
+
+    /* 1b. Archival Hardware Photo Card (12px Accent Top Bar + 2-Column Matte Frame) */
+    .vox-hardware-figure {
+      border-top: 12px solid var(--vox-yellow);
+    }
+
+    .vox-hardware-grid {
+      display: grid;
+      grid-template-columns: 1.06fr 0.94fr;
+      gap: 24px;
+      align-items: center;
+      margin-top: 8px;
+    }
+
+    .vox-hardware-frame {
+      background: #161614;
+      border: 2px solid var(--vox-ink);
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 220px;
+    }
+
+    .vox-hardware-frame img {
+      width: 100%;
+      max-height: 320px;
+      height: auto;
+      object-fit: contain;
+      display: block;
+    }
+
+    .vox-hardware-meta {
+      min-width: 0;
+    }
+
+    /* 2. Horizontal Bar & Line Chart Figures (8px Accent Top Bar) */
+    .vox-chart-figure {
+      border-top: 8px solid var(--vox-yellow);
+    }
+
+    .vox-hbar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .vox-hbar-row {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      gap: 16px;
+      align-items: center;
+      padding-bottom: 12px;
+      border-bottom: 1px dotted #D5D2C8;
+    }
+
+    .vox-hbar-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .vox-hbar-label {
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--vox-muted);
+      text-align: right;
+      line-height: 1.3;
+      word-break: keep-all;
+    }
+
+    .vox-hbar-row.is-highlight .vox-hbar-label {
+      font-weight: 900;
+      color: var(--vox-ink);
+    }
+
+    .vox-hbar-track {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-left: 2px solid var(--vox-ink);
+      min-height: 36px;
+    }
+
+    .vox-hbar-fill {
+      height: 28px;
+      background: #78746C;
+      min-width: 6px;
+    }
+
+    .vox-hbar-fill.is-highlight {
+      background: var(--vox-chart-primary);
+      border-right: 5px solid var(--vox-accent);
+    }
+
+    .vox-hbar-val {
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--vox-ink);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vox-hbar-val.is-highlight {
+      background: var(--vox-yellow);
+      padding: 2px 8px;
+    }
+
+    .vox-svg-wrap {
+      width: 100%;
+      margin-top: 10px;
+      background: #FFFFFF;
+      border: 1px solid var(--vox-hairline);
+      padding: 8px;
+    }
+
+    .vox-svg-wrap svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* 3. Split Compare Zebra Table (6px Accent Top Bar + Pale Highlight Column) */
+    .vox-table-figure {
+      border-top: 6px solid var(--vox-yellow);
+    }
+
+    .vox-table-scroll {
+      overflow-x: auto;
+      margin-top: 16px;
+    }
+
+    .vox-compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #FFFFFF;
+      border: 1px solid var(--vox-hairline);
+    }
+
+    .vox-compare-table th,
+    .vox-compare-table td {
+      padding: 13px 16px;
+      text-align: left;
+      vertical-align: middle;
+      word-break: keep-all;
+    }
+
+    .vox-compare-table thead tr {
+      border-bottom: 2px solid var(--vox-ink);
+      background: #F5F3EE;
+    }
+
+    .vox-th-dim {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--vox-subtle);
+      border-right: 1px dotted var(--vox-ink);
+      width: 22%;
+    }
+
+    .vox-th-left {
+      font-family: var(--font-sans);
+      font-size: 15.5px;
+      font-weight: 900;
+      color: var(--vox-muted);
+      border-right: 1px dotted var(--vox-ink);
+      width: 39%;
+    }
+
+    .vox-th-right {
+      font-family: var(--font-sans);
+      font-size: 15.5px;
+      font-weight: 900;
+      color: var(--vox-ink);
+      background: var(--vox-yellow-pale);
+      width: 39%;
+    }
+
+    .vox-sq-yellow {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      background: var(--vox-yellow);
+      border: 1.5px solid var(--vox-ink);
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+
+    .vox-compare-table tbody tr {
+      border-bottom: 1px solid var(--vox-hairline);
+    }
+
+    .vox-compare-table tbody tr:nth-child(even) {
+      background: #FAF8F3;
+    }
+
+    .vox-td-dim {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--vox-muted);
+      border-right: 1px dotted var(--vox-ink);
+    }
+
+    .vox-td-left {
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      font-weight: 500;
+      color: var(--vox-muted);
+      border-right: 1px dotted var(--vox-ink);
+      line-height: 1.45;
+    }
+
+    .vox-td-right {
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--vox-ink);
+      background: var(--vox-pale-soft);
+      line-height: 1.45;
+    }
+
+    .vox-compare-table tbody tr:nth-child(even) .vox-td-right {
+      background: var(--vox-yellow-pale);
+    }
+
+    /* 4. Flow Diagram Cards */
+    .vox-flow-figure {
+      border-top: 6px solid var(--vox-ink);
+    }
+
+    .vox-flow-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .vox-flow-card {
+      background: #FFFFFF;
+      border-top: 3px solid var(--vox-ink);
+      border-left: 1px solid var(--vox-hairline);
+      border-right: 1px solid var(--vox-hairline);
+      border-bottom: 1px solid var(--vox-hairline);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .vox-flow-card.is-final {
+      background: var(--vox-yellow-pale);
+      border-top: 6px solid var(--vox-yellow);
+    }
+
+    .vox-flow-step-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .vox-flow-title {
+      font-family: var(--font-sans);
+      font-size: 16px;
+      font-weight: 900;
+      line-height: 1.3;
+      color: var(--vox-ink);
+      word-break: keep-all;
+    }
+
+    .vox-flow-sub {
+      margin: 4px 0 0;
+      padding-top: 8px;
+      border-top: 1px dotted #D5D2C8;
+      font-family: var(--font-serif);
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--vox-muted);
+      word-break: keep-all;
+    }
+
+    .vox-flow-takeaway {
+      margin: 16px 0 0;
+      border-left: 4px solid var(--vox-yellow);
+      padding-left: 14px;
+      font-family: var(--font-serif);
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--vox-ink);
+    }
+
+    /* 5. Stat Callout */
+    .vox-stat-figure {
+      max-width: 680px;
+      border-top: 1px solid var(--vox-hairline);
+    }
+
+    .vox-stat-number {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: clamp(40px, 6vw, 62px);
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      margin: 6px 0 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vox-stat-number span {
+      box-shadow: inset 0 -12px 0 0 var(--vox-marker);
+      padding: 0 4px;
+    }
+
+    .vox-stat-headline {
+      font-family: var(--font-sans);
+      font-size: 21px;
+      font-weight: 900;
+      line-height: 1.3;
+      margin: 0 0 6px;
+      word-break: keep-all;
+    }
+
+    .vox-stat-label {
+      font-family: var(--font-serif);
+      font-size: 15.5px;
+      color: var(--vox-muted);
+      margin: 0;
+    }
+
+    /* 6. Pull Quote / Article Highlight */
+    .vox-pullquote {
+      max-width: 680px;
+      border-top: 1px solid var(--vox-hairline);
+    }
+
+    .vox-pullquote blockquote {
+      margin: 8px 0 0;
+      font-family: var(--font-serif);
+      font-size: 19px;
+      line-height: 1.72;
+      color: var(--vox-ink);
+      word-break: keep-all;
+    }
+
+    .vox-highlight {
+      background: transparent;
+      color: var(--vox-ink);
+      font-weight: 700;
+      box-shadow: inset 0 -10px 0 0 var(--vox-marker);
+      padding: 0 2px;
+    }
+
+    /* 7. Summary Checklist (The Bottom Line) */
+    .vox-bottomline {
+      max-width: 720px;
+      border-top: 12px solid var(--vox-yellow);
+    }
+
+    .vox-check-list {
+      list-style: none;
+      padding: 0;
+      margin: 18px 0 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .vox-check-item {
+      background: #FFFFFF;
+      border: 1px solid var(--vox-hairline);
+      border-left-width: 5px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .vox-check-item.is-proven {
+      border-left-color: var(--vox-emerald);
+    }
+
+    .vox-check-item.is-key {
+      border-left-color: var(--vox-yellow);
+    }
+
+    .vox-check-item.is-caution {
+      border-left-color: var(--vox-coral);
+    }
+
+    .vox-check-icon {
+      width: 24px;
+      height: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      background: var(--vox-paper-tint);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .vox-check-item.is-key .vox-check-icon {
+      background: var(--vox-yellow);
+    }
+
+    .vox-check-text {
+      font-family: var(--font-sans);
+      font-size: 15.5px;
+      font-weight: 700;
+      line-height: 1.45;
+      color: var(--vox-ink);
+      margin-top: 2px;
+      word-break: keep-all;
+    }
+
+    /* References & Footer */
+    .vox-references {
+      max-width: 720px;
+      margin: 64px auto 0;
+      padding-top: 28px;
+      border-top: 2px solid var(--vox-ink);
+    }
+
+    .vox-ref-heading {
+      font-family: var(--font-sans);
+      font-size: 20px;
+      font-weight: 900;
+      margin: 6px 0 16px;
+    }
+
+    .vox-ref-list {
+      margin: 0;
+      padding-left: 22px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.75;
+      color: var(--vox-muted);
+    }
+
+    .vox-footer {
+      border-top: 1px solid var(--vox-hairline);
+      background: var(--vox-paper-tint);
+      padding: 28px 24px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--vox-subtle);
+    }
+
+    .vox-footer-inner {
+      max-width: 860px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    @media (max-width: 720px) {
+      .vox-para-block {
+        grid-template-columns: 1fr;
+        gap: 4px;
+      }
+      .vox-para-gutter {
+        text-align: left;
+      }
+      .vox-hbar-row {
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+      .vox-hbar-label {
+        text-align: left;
+      }
+      .vox-player-main {
+        flex-direction: column;
+      }
+      .vox-hardware-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+      }
+    }
+
+    .vox-yt-card {
+      max-width: 860px;
+      margin: 28px auto 8px;
+      padding: 0 24px;
+    }
+
+    .vox-yt-shell {
+      background: var(--vox-callout);
+      border-top: 12px solid var(--vox-yellow);
+      border-left: 1px solid var(--vox-hairline);
+      border-right: 1px solid var(--vox-hairline);
+      border-bottom: 1px solid var(--vox-hairline);
+      padding: 18px 22px 20px;
+    }
+
+    .vox-yt-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .vox-yt-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #111317;
+      border: 1px solid var(--vox-ink);
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .vox-yt-stage[hidden] {
+      display: none;
+    }
+
+    .vox-yt-stage iframe,
+    .vox-yt-stage #vox-yt-player {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .vox-yt-poster {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: block;
+      text-decoration: none;
+      color: #FFFFFF;
+      z-index: 2;
+    }
+
+    .vox-yt-poster[hidden] {
+      display: none;
+    }
+
+    .vox-yt-poster img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: brightness(0.86);
+    }
+
+    .vox-yt-poster-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: rgba(17, 19, 23, 0.42);
+      text-align: center;
+      padding: 18px;
+    }
+
+    .vox-yt-poster-cta {
+      background: var(--vox-yellow);
+      color: var(--vox-ink);
+      border: 1.5px solid var(--vox-ink);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 9px 18px;
+      letter-spacing: 0.04em;
+    }
+
+    .vox-yt-poster-note {
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, 0.92);
+      background: rgba(17, 19, 23, 0.72);
+      padding: 4px 10px;
+    }
+
+    .vox-yt-pending {
+      max-width: 860px;
+      margin: 24px auto 6px;
+      padding: 0 24px;
+    }
+
+    .vox-yt-pending-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      background: var(--vox-callout);
+      border-top: 6px solid var(--vox-yellow);
+      border-left: 1px solid var(--vox-hairline);
+      border-right: 1px solid var(--vox-hairline);
+      border-bottom: 1px solid var(--vox-hairline);
+      padding: 14px 20px;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      color: var(--vox-muted);
+    }
+
+  </style>
+</head>
+<body>
+  <header class="vox-masthead">
+    <div class="vox-masthead-inner">
+      <a href="../index.html" class="vox-brand">
+        <span class="vox-brand-ko">전자유목민의 운영체제 연구소</span>
+        <span class="vox-brand-en">ELECTRONICNOMAD&#x27;S OPERATING SYSTEM LAB</span>
+      </a>
+      <nav class="vox-nav" aria-label="아티클 섹션 이동">
+        <a href="../index.html">CHANNEL</a><a href="../../index.html">ALL ARCHIVES</a><a href="#sec-1">PROLOGUE</a><a href="#sec-2">PART 01</a><a href="#sec-3">PART 02</a><a href="#sec-4">PART 03</a><a href="#sec-5">PART 04</a><a href="#sec-6">BOTTOM LINE</a>
+      </nav>
+    </div>
+  </header>
+
+  <div id="vox-sticky-bar" class="vox-sticky-bar" aria-hidden="true">
+    <div class="vox-sticky-inner">
+      <div class="vox-sticky-left">
+        <span id="vox-sticky-part" class="vox-sticky-part">PROLOGUE</span>
+        <span class="vox-sticky-title">IBM PC 독점을 깬 클린룸 BIOS부터 ProLiant와 HP 합병까지: Compaq의 흥망과 PC 표준의 탄생</span>
+      </div>
+      <div class="vox-sticky-right"><button type="button" id="vox-sticky-yt-play" class="vox-sticky-play">&#9654; WATCH</button></div>
+    </div>
+    <div id="vox-sticky-progress" class="vox-sticky-progress"></div>
+  </div>
+
+  <header id="vox-hero" class="vox-hero">
+    <div class="vox-rubric-row">
+      <span class="vox-badge-yellow">EXPLANATORY BRIEFING</span>
+      <span class="vox-kicker-mono">IBM과 Compaq의 법적분쟁, 어떻게 Compaq은 IBM 호환기종 시장에서 강자가 되었나. BIOS를 둘러싼 이야기, 그리고 업계 표준과 PC 대중화에 대한 기여... 그리고 HP에 인수되면서 문을 닫게된 이유 ... Compaq의 역사를 돌아보자</span>
+    </div>
+    <h1 class="vox-hero-h1"><span class="vox-dotted-baseline">IBM PC 독점을 깬 클린룸 BIOS부터 ProLiant와 HP 합병까지: Compaq의 흥망과 PC 표준의 탄생</span></h1>
+    <p class="vox-hero-dek">1982년 IBM PC의 8 KiB BIOS 저작권 장벽을 클린룸 역공학으로 돌파하며 호환기종 시장을 연 Compaq의 기술사와 산업적 유산을 짚어 봅니다. Deskpro 386과 Flex Architecture, 그리고 IBM MCA에 맞선 EISA 버스 전쟁과 특허 분쟁을 통해 업계 표준의 주도권이 이동한 과정을 비교하고, SystemPro와 ProLiant로 x86 서버 시장을 개척하며 PC 대중화를 이끈 1990년대의 전성기를 정리합니다. 마지막으로 Dell의 주문생산 직판 구조와 대형 인수전의 후폭풍 속에서 Compaq이 HP에 합병되기까지의 구조적 원인과 오늘날 데이터센터에 남은 유산을 살펴봅니다.</p>
+    <div class="vox-byline-bar">
+      <span>BY <strong>전자유목민의 운영체제 연구소</strong> · 2026-12-10</span>
+      <span>오디오 11:57 · 읽기 약 9분 (4,933자)</span>
+    </div>
+    <div class="vox-tags-row">
+      <span class="vox-tag">#Compaq</span><span class="vox-tag">#컴팩</span><span class="vox-tag">#IBM</span><span class="vox-tag">#BIOS</span><span class="vox-tag">#바이오스</span>
+    </div>
+    
+  </header>
+
+  
+
+  
+  <section class="vox-yt-card" aria-label="YouTube 영상 브리핑 플레이어">
+    <div class="vox-yt-shell">
+      <div class="vox-yt-head">
+        <span class="vox-kicker-mono">YOUTUBE BRIEFING · WATCH &amp; FOLLOW</span>
+        <div class="vox-player-controls-right">
+          <button type="button" id="vox-yt-autofollow-btn" class="vox-player-ctrl-btn is-active" title="재생 중인 문단 자동 하이라이트 및 스크롤">문단 추적 ON</button>
+          <button type="button" id="vox-yt-toggle-stage" class="vox-player-ctrl-btn">영상 접기</button>
+          <span id="vox-yt-time-label" class="vox-time-mono">00:00 / 11:57</span>
+          <a class="vox-player-ctrl-btn" style="text-decoration:none;" href="https://youtu.be/45wKEzFabZY" target="_blank" rel="noopener">YouTube &#8599;</a>
+        </div>
+      </div>
+      <div id="vox-yt-stage" class="vox-yt-stage">
+        <div id="vox-yt-player"></div>
+        <a id="vox-yt-poster" class="vox-yt-poster" href="https://youtu.be/45wKEzFabZY" target="_blank" rel="noopener" hidden>
+          <img src="thumbnail.png" alt="YouTube 에피소드 썸네일" />
+          <span class="vox-yt-poster-overlay">
+            <span class="vox-yt-poster-cta">&#9654; YouTube에서 영상 재생</span>
+            <span class="vox-yt-poster-note">GitHub Pages(HTTPS) 또는 로컬 HTTP 서버에서는 이 화면에서 바로 재생되며 문단 타임스탬프가 연동됩니다.</span>
+          </span>
+        </a>
+      </div>
+      <div id="vox-yt-scrubber" class="vox-scrubber" role="slider" tabindex="0" aria-label="영상 탐색 바" aria-valuemin="0" aria-valuemax="717" aria-valuenow="0">
+        <div id="vox-yt-scrubber-fill" class="vox-scrubber-fill"></div>
+        <span class="vox-scrubber-tick" style="left: 7.25%;" title="PART 01"></span><span class="vox-scrubber-tick" style="left: 29.40%;" title="PART 02"></span><span class="vox-scrubber-tick" style="left: 51.35%;" title="PART 03"></span><span class="vox-scrubber-tick" style="left: 71.09%;" title="PART 04"></span><span class="vox-scrubber-tick" style="left: 92.56%;" title="CONCLUSION · THE BOTTOM LINE"></span>
+      </div>
+      <div class="vox-chapter-row">
+        <button type="button" class="vox-chapter-chip" data-seek="0.00"><span class="vox-chip-time">00:00</span> PROLOGUE · BRIEFING OVERVIEW</button><button type="button" class="vox-chapter-chip" data-seek="51.98"><span class="vox-chip-time">00:52</span> PART 01</button><button type="button" class="vox-chapter-chip" data-seek="210.90"><span class="vox-chip-time">03:31</span> PART 02</button><button type="button" class="vox-chapter-chip" data-seek="368.38"><span class="vox-chip-time">06:08</span> PART 03</button><button type="button" class="vox-chapter-chip" data-seek="509.97"><span class="vox-chip-time">08:30</span> PART 04</button><button type="button" class="vox-chapter-chip" data-seek="664.01"><span class="vox-chip-time">11:04</span> CONCLUSION · THE BOTTOM LINE</button>
+      </div>
+    </div>
+  </section>
+
+  <main class="vox-main">
+    
+            <section class="vox-article-section" id="sec-1" data-sec-kicker="PROLOGUE · BRIEFING OVERVIEW" data-sec-title="IBM PC 독점을 깬 클린룸 BIOS부터 ProLiant와 HP 합병까지: Compaq의 흥망과 PC 표준의 탄생">
+              
+              
+              
+                
+                <div class="vox-para-block" data-start="0.000" data-end="22.960" id="turn-1">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="0.000" title="00:00 구간부터 재생">00:00</button></div>
+                  <p class="vox-prose has-dropcap">안녕하세요, 전자유목민의 운영체제 연구소입니다. 오늘 우리가 함께 살펴볼 주제는 IBM 호환기종 시장을 열고 x86 업계 표준을 주도했던 Compaq의 기술사입니다. 일개 신생 기업이 어떻게 IBM의 견고한 BIOS 저작권 장벽을 합법적으로 넘어섰는지 그 공학적 해법이 핵심입니다.</p>
+                </div>
+                
+                
+                
+                <div class="vox-para-block" data-start="22.960" data-end="51.980" id="turn-2">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="22.960" title="00:23 구간부터 재생">00:23</button></div>
+                  <p class="vox-prose">단순한 과거 기업 회고를 넘어, 개방형 아키텍처와 버스 표준 전쟁이 오늘날 PC 대중화와 데이터센터 서버 구조를 어떻게 빚어냈는지 짚어 보겠습니다. 더불어 시장을 호령하던 Compaq이 왜 유통 구조의 한계와 대형 인수전의 여파 속에서 에이치피에 합병되며 막을 내렸는지도 정리해 보겠습니다. 지금부터 Compaq이 남긴 설계 철학과 산업적 유산을 차근차근 따라가 보겠습니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-hardware-figure" data-beat-id="beat_002">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-badge-yellow">ARCHIVE PHOTO</span>
+          <span class="vox-kicker-mono">HARDWARE ARCHIVE · x86 PC</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="4.38" title="오디오 00:04 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 00:04</button>
+      </div>
+      <div class="vox-hardware-grid">
+        <div class="vox-hardware-frame">
+          <img src="images/beat_002_compaq_portable.jpg" alt="Compaq Portable" loading="lazy" />
+        </div>
+        <div class="vox-hardware-meta">
+          <h3 class="vox-concept-term"><span class="vox-dotted-baseline">Compaq Portable</span></h3>
+          <p class="vox-concept-def">1983년 출시된 IBM PC 호환기종으로 x86 표준 대중화의 기점</p>
+          <ul class="vox-concept-points"><li><span class="vox-step-circle">1</span><span>Intel 8088 프로세서 탑재</span></li><li><span class="vox-step-circle">2</span><span>100% IBM PC 소프트웨어 호환</span></li><li><span class="vox-step-circle">3</span><span>휴대 가능한 일체형 폼팩터</span></li></ul>
+        </div>
+      </div>
+      <figcaption class="vox-fig-source">— Photo: <a class="vox-link" href="https://commons.wikimedia.org/wiki/File:Compaq_Portable_6.jpg" target="_blank" rel="noopener noreferrer">Dmitry Brant</a> · <a class="vox-link" href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></figcaption>
+    </figure>
+    
+                
+            </section>
+            
+            <section class="vox-article-section" id="sec-2" data-sec-kicker="PART 01" data-sec-title="IBM PC 5150의 개방 구조와 BIOS 저작권 장벽">
+              
+            <header class="vox-sec-header">
+              <div class="vox-sec-kicker-row">
+                <span class="vox-brick-inline" aria-hidden="true"></span>
+                <span class="vox-kicker-mono">PART 01</span>
+                <span class="vox-sec-time-mono">00:52</span>
+              </div>
+              <h2 class="vox-sec-title">IBM PC 5150의 개방 구조와 BIOS 저작권 장벽</h2>
+              <p class="vox-sec-dek">클린룸 역공학으로 호환기종 시장을 연 Compaq Portable</p>
+            </header>
+            
+              
+    <aside class="vox-section-brief" aria-label="이 파트의 핵심 논점">
+      <div class="vox-kicker-mono">KEY TAKEAWAYS · PART 01</div>
+      <ul class="vox-brief-list">
+        <li><span class="vox-step-circle">1</span><span>IBM PC 5150, 범용 부품 채택 및 BIOS 소스 공개</span></li><li><span class="vox-step-circle">2</span><span>8 KiB BIOS 저작권으로 타사 호환기종 복제 차단</span></li><li><span class="vox-step-circle">3</span><span>Compaq, 100만 달러 투입해 2팀 격리 클린룸 역공학</span></li><li><span class="vox-step-circle">4</span><span>MDA·CGA 하이브리드 비디오로 IBM보다 앞선 휴대용 PC</span></li>
+      </ul>
+    </aside>
+    
+              
+                
+                <div class="vox-para-block" data-start="51.980" data-end="95.810" id="turn-3">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="51.980" title="00:52 구간부터 재생">00:52</button></div>
+                  <p class="vox-prose">1981년 팔월 IBM은 PC 오일오공을 빠르게 출시하기 위해 Intel 팔공팔팔 CPU와 MS-DOS 같은 외부 부품을 채택하고 회로도와 소스 코드까지 공개했습니다. 대신 일 메비바이트 주소 공간 최상단의 팔 키비바이트 롬 영역에 담긴 바이오스만큼은 독점 저작권으로 묶어 두었습니다. 여기서 BIOS는 전원을 켤 때 하드웨어를 점검하는 포스트와 화면 출력이나 디스크 입출력을 중계하는 인터럽트 루틴을 뜻합니다. IBM은 이 핵심 팔 키비바이트만 법적으로 막아 두면 완벽한 호환기종은 나올 수 없다고 판단했습니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-concept-box" data-beat-id="beat_009">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-badge-yellow">EXPLAINER</span>
+          <span class="vox-kicker-mono">ROM FIRMWARE · INT 10h/13h/16h</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="75.86" title="오디오 01:16 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 01:16</button>
+      </div>
+      <h3 class="vox-concept-term"><span class="vox-dotted-baseline">BIOS (Basic Input/Output System)</span></h3>
+      <p class="vox-concept-def">전원 인가 시 하드웨어를 점검(POST)하고 OS와 장치 간 입출력을 중계하는 펌웨어</p>
+      <ul class="vox-concept-points"><li><span class="vox-step-circle">1</span><span>POST: 부팅 시 메모리·장치 자가 진단</span></li><li><span class="vox-step-circle">2</span><span>인터럽트 루틴: 화면·디스크 I/O 표준화</span></li><li><span class="vox-step-circle">3</span><span>하드웨어 추상화 계층 역할 수행</span></li></ul>
+      <figcaption class="vox-fig-source">— Source: IBM PC Technical Reference Manual (1981)</figcaption>
+    </figure>
+    
+                
+                
+                <div class="vox-para-subhead">
+                  <span class="vox-subhead-kicker">2개 팀 완전 격리</span>
+                  <h3 class="vox-para-h3">클린룸 역공학의 저작권 우회</h3>
+                </div>
+                
+                <div class="vox-para-block" data-start="95.810" data-end="138.240" id="turn-4">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="95.810" title="01:36 구간부터 재생">01:36</button></div>
+                  <p class="vox-prose">Compaq이 이 장벽을 넘은 방식은 마치 원본 요리책을 보지 않고 맛을 재현하는 과정과 같습니다. 한 팀이 음식의 맛과 식감만 글로 적어 넘기면, 요리책을 본 적 없는 다른 팀이 그 설명서만 보고 처음부터 새로 조리하는 구조입니다. 다만 실제 엔지니어링에서는 감각이 아니라 하드웨어 레지스터 입출력과 인터럽트 반환값만 엄격히 명세화하고 법률 검수까지 거쳐 코드 유출을 차단했습니다. 코드를 직접 베낀 코로나나 이글 같은 업체들은 IBM에 제소당했지만, 두 팀을 완벽히 격리한 클린룸 역공학을 쓴 Compaq은 끝내 소송을 피했습니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-table-figure" data-beat-id="beat_014">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-brick-inline" aria-hidden="true"></span>
+          <span class="vox-kicker-mono">LEGAL OUTCOME</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="121.93" title="오디오 02:02 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 02:02</button>
+      </div>
+      <h3 class="vox-fig-title">직접 복제 vs 클린룸의 엇갈린 운명</h3>
+      <p class="vox-fig-dek">법률 검수로 코드 유출 원천 차단</p>
+      <div class="vox-table-scroll">
+        <table class="vox-compare-table">
+          <thead>
+            <tr>
+              <th class="vox-th-dim">DIMENSION</th>
+              <th class="vox-th-left">Corona · Eagle · Handwell</th>
+              <th class="vox-th-right"><span class="vox-sq-yellow" aria-hidden="true"></span>Compaq (클린룸)</th>
+            </tr>
+          </thead>
+          <tbody>
+            
+            <tr>
+              <td class="vox-td-dim">구현 방식</td>
+              <td class="vox-td-left">IBM BIOS 코드 직접 복제</td>
+              <td class="vox-td-right">2팀 격리 백지 재작성</td>
+            </tr>
+            
+            <tr>
+              <td class="vox-td-dim">법률 검수</td>
+              <td class="vox-td-left">저작권 침해 회피 불가</td>
+              <td class="vox-td-right">명세서 단계부터 법률 검수</td>
+            </tr>
+            
+            <tr>
+              <td class="vox-td-dim">소송 결과</td>
+              <td class="vox-td-left">IBM에 제소당해 시장 퇴출</td>
+              <td class="vox-td-right">IBM 제소 불가·합법 인정</td>
+            </tr>
+            
+          </tbody>
+        </table>
+      </div>
+      
+    </figure>
+    
+                
+                
+                <div class="vox-para-subhead">
+                  <span class="vox-subhead-kicker">1983년 128 KiB</span>
+                  <h3 class="vox-para-h3">단일 CRT로 MDA·CGA 통합</h3>
+                </div>
+                
+                <div class="vox-para-block" data-start="138.240" data-end="176.270" id="turn-5">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="138.240" title="02:18 구간부터 재생">02:18</button></div>
+                  <p class="vox-prose">이렇게 완성한 BIOS를 탑재해 1983년에 출시한 Compaq 포터블은 사점칠칠 메가헤르츠 Intel 팔공팔팔 CPU와 백이십팔 키비바이트 램을 갖춘 휴대형 기기였습니다. 당시 IBM이 문자용 엠디에이와 그래픽용 씨지에이 카드를 따로 팔았던 것과 달리, Compaq은 단일 씨알티 화면에서 두 모드를 모두 지원하는 영리한 설계를 택했습니다. 특히 BIOS를 우회해 하드웨어를 직접 제어하던 로터스 원투쓰리와 Microsoft 플라이트 시뮬레이터까지 오류 없이 구동해 백 퍼센트 호환성을 입증했습니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-concept-box" data-beat-id="beat_016">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-badge-yellow">EXPLAINER</span>
+          <span class="vox-kicker-mono">HARDWARE ARCHIVE · PORTABLE PC</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="138.24" title="오디오 02:18 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 02:18</button>
+      </div>
+      <h3 class="vox-concept-term"><span class="vox-dotted-baseline">Compaq Portable (1983)</span></h3>
+      <p class="vox-concept-def">1983년 출시된 최초의 100% IBM PC 호환 휴대형 컴퓨터</p>
+      <ul class="vox-concept-points"><li><span class="vox-step-circle">1</span><span>CPU: Intel 8088 (4.77 MHz)</span></li><li><span class="vox-step-circle">2</span><span>메모리: 128 KiB RAM</span></li><li><span class="vox-step-circle">3</span><span>무게: 28 lb (약 12.7 kg)</span></li></ul>
+      
+    </figure>
+    
+                
+                
+                <div class="vox-para-subhead">
+                  <span class="vox-subhead-kicker">첫해 53,000대 출하</span>
+                  <h3 class="vox-para-h3">저작권 돌파와 특허 장벽의 한계</h3>
+                </div>
+                
+                <div class="vox-para-block" data-start="176.270" data-end="210.900" id="turn-6">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="176.270" title="02:56 구간부터 재생">02:56</button></div>
+                  <p class="vox-prose">Compaq은 첫해 오만 삼천 대를 출하해 일억 천백만 달러 매출을 올렸고, 창업 사 년 만에 포춘 오백 대 기업에 진입했습니다. 이어 피닉스 테크놀로지스 등이 범용 클린룸 BIOS를 공급하며 호환기종 시장은 폭발적으로 커졌습니다. 다만 클린룸 방식은 코드 복제를 막는 저작권은 넘었지만, 기술 구조 자체를 보호하는 특허까지는 피할 수 없다는 한계가 있었습니다. 이 한계는 훗날 IBM과의 특허 로열티 분쟁으로 이어졌습니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-flow-figure" data-beat-id="beat_021">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-brick-inline" aria-hidden="true"></span>
+          <span class="vox-kicker-mono">ECOSYSTEM EXPANSION</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="185.61" title="오디오 03:06 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 03:06</button>
+      </div>
+      <h3 class="vox-fig-title">범용 클린룸 BIOS가 연 호환기종 시대</h3>
+      <div class="vox-flow-grid">
+        
+            <div class="vox-flow-card">
+              <div class="vox-flow-step-head">
+                <span class="vox-step-circle">1</span>
+                <span class="vox-kicker-mono">STEP 01</span>
+              </div>
+              <div class="vox-flow-title">Compaq 성공 입증</div>
+              <p class="vox-flow-sub">클린룸 BIOS 합법성·시장성 확인</p>
+            </div>
+            
+            <div class="vox-flow-card">
+              <div class="vox-flow-step-head">
+                <span class="vox-step-circle">2</span>
+                <span class="vox-kicker-mono">STEP 02</span>
+              </div>
+              <div class="vox-flow-title">Phoenix 등 BIOS 공급</div>
+              <p class="vox-flow-sub">타 제조사에 범용 클린룸 BIOS 판매</p>
+            </div>
+            
+            <div class="vox-flow-card is-final">
+              <div class="vox-flow-step-head">
+                <span class="vox-step-circle">3</span>
+                <span class="vox-kicker-mono">STEP 03</span>
+              </div>
+              <div class="vox-flow-title">호환기종 시장 폭발</div>
+              <p class="vox-flow-sub">IBM PC 표준의 전 세계 확산</p>
+            </div>
+            
+      </div>
+      <p class="vox-flow-takeaway">Phoenix Technologies 등의 BIOS 공급</p>
+      
+    </figure>
+    
+                
+            </section>
+            
+            <section class="vox-article-section" id="sec-3" data-sec-kicker="PART 02" data-sec-title="Deskpro 386, Flex Architecture, 그리고 MCA 대 EISA 버스 전쟁">
+              
+            <header class="vox-sec-header">
+              <div class="vox-sec-kicker-row">
+                <span class="vox-brick-inline" aria-hidden="true"></span>
+                <span class="vox-kicker-mono">PART 02</span>
+                <span class="vox-sec-time-mono">03:31</span>
+              </div>
+              <h2 class="vox-sec-title">Deskpro 386, Flex Architecture, 그리고 MCA 대 EISA 버스 전쟁</h2>
+              <p class="vox-sec-dek">업계 표준의 주도권이 IBM에서 Compaq으로 넘어간 과정</p>
+            </header>
+            
+              
+    <aside class="vox-section-brief" aria-label="이 파트의 핵심 논점">
+      <div class="vox-kicker-mono">KEY TAKEAWAYS · PART 02</div>
+      <ul class="vox-brief-list">
+        <li><span class="vox-step-circle">1</span><span>1986년 Deskpro 386, IBM보다 먼저 32비트 PC 시대 개막</span></li><li><span class="vox-step-circle">2</span><span>Flex Architecture로 고속 메모리 버스와 8 MHz ISA 분리</span></li><li><span class="vox-step-circle">3</span><span>IBM PS/2 MCA 독점·로열티 공세에 Gang of Nine 결성</span></li><li><span class="vox-step-circle">4</span><span>198핀 2단 복층 EISA 슬롯으로 하위 호환·32비트 동시 달성</span></li>
+      </ul>
+    </aside>
+    
+              
+                
+                <div class="vox-para-block" data-start="210.900" data-end="252.910" id="turn-7">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="210.900" title="03:31 구간부터 재생">03:31</button></div>
+                  <p class="vox-prose">1986년 구월 Compaq은 IBM보다 먼저 Intel 팔공삼팔육 기반의 데스크프로 삼팔육을 출시하며 PC 세대 교체를 주도했습니다. 하지만 빠른 삼십이비트 CPU가 느린 팔 메가헤르츠 입출력 버스에 막히는 병목이 문제였습니다. Compaq은 1987년 플렉스 아키텍처를 도입해 Intel 팔이삼팔오 캐시 컨트롤러와 삼십오 나노초 SRAM이 묶인 고속 메모리 버스를 기존 I/O 버스와 물리적으로 분리했습니다. 고속도로와 시내 도로를 나눈 셈인데, 실제로는 메인보드 위 브리지 회로가 서로 다른 클럭 영역을 중재하는 구조입니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-concept-box" data-beat-id="beat_026">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-badge-yellow">EXPLAINER</span>
+          <span class="vox-kicker-mono">SYSTEM BUS · 1987</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="229.54" title="오디오 03:50 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 03:50</button>
+      </div>
+      <h3 class="vox-concept-term"><span class="vox-dotted-baseline">Compaq Flex Architecture</span></h3>
+      <p class="vox-concept-def">고속 32비트 CPU·메모리·캐시 버스를 8 MHz ISA I/O 버스와 물리적으로 분리한 구조</p>
+      <ul class="vox-concept-points"><li><span class="vox-step-circle">1</span><span>Intel 82385 캐시 컨트롤러 탑재</span></li><li><span class="vox-step-circle">2</span><span>35 ns 초고속 SRAM 캐시 메모리 연동</span></li><li><span class="vox-step-circle">3</span><span>기존 8 MHz ISA 확장 카드 완벽 호환</span></li></ul>
+      <figcaption class="vox-fig-source">— Source: Compaq Deskpro 386/20 Technical Reference</figcaption>
+    </figure>
+    
+                
+                
+                <div class="vox-para-subhead">
+                  <span class="vox-subhead-kicker">로열티 최대 5%</span>
+                  <h3 class="vox-para-h3">IBM PS/2와 MCA 반격</h3>
+                </div>
+                
+                <div class="vox-para-block" data-start="252.910" data-end="287.420" id="turn-8">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="252.910" title="04:13 구간부터 재생">04:13</button></div>
+                  <p class="vox-prose">위기감을 느낀 IBM은 1987년 사월 독자 삼십이비트 버스인 MCA를 탑재한 PS/2로 반격했습니다. MCA는 십 메가헤르츠 클럭에 이십 메가바이트 퍼 세크, 확장 시 사십 메가바이트 퍼 세크 대역폭을 냈고, 확장 카드 자원을 자동 설정하는 피오에스 기능까지 갖춰 기술적으로 우수했습니다. 그러나 기존 ISA 카드와 호환이 완전히 단절되었고, 호환기종 제조사에 최대 오 퍼센트의 특허 로열티를 요구하며 생태계의 강한 반발을 샀습니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-hardware-figure" data-beat-id="beat_028">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-badge-yellow">ARCHIVE PHOTO</span>
+          <span class="vox-kicker-mono">HARDWARE ARCHIVE · SYSTEM</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="252.91" title="오디오 04:13 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 04:13</button>
+      </div>
+      <div class="vox-hardware-grid">
+        <div class="vox-hardware-frame">
+          <img src="images/beat_028_ibm_ps_2_mca.jpg" alt="IBM PS/2 (MCA)" loading="lazy" />
+        </div>
+        <div class="vox-hardware-meta">
+          <h3 class="vox-concept-term"><span class="vox-dotted-baseline">IBM PS/2 (MCA)</span></h3>
+          <p class="vox-concept-def">1987년 4월 IBM이 독자 32비트 버스 MCA를 탑재해 출시한 PS/2 시스템</p>
+          <ul class="vox-concept-points"><li><span class="vox-step-circle">1</span><span>32비트 Micro Channel Architecture</span></li><li><span class="vox-step-circle">2</span><span>10 MHz 클럭 기반 독자 버스</span></li><li><span class="vox-step-circle">3</span><span>기존 ISA 슬롯과 물리적 비호환</span></li></ul>
+        </div>
+      </div>
+      <figcaption class="vox-fig-source">— Photo: <a class="vox-link" href="https://commons.wikimedia.org/wiki/File:IBM_PS2_P70_(2).jpg" target="_blank" rel="noopener noreferrer">Wikström, Johan</a> · <a class="vox-link" href="https://creativecommons.org/licenses/by/3.0" target="_blank" rel="noopener noreferrer">CC BY 3.0</a></figcaption>
+    </figure>
+    
+                
+                
+                <div class="vox-para-subhead">
+                  <span class="vox-subhead-kicker">33.3MB/s 198핀</span>
+                  <h3 class="vox-para-h3">Gang of Nine과 EISA</h3>
+                </div>
+                
+                <div class="vox-para-block" data-start="287.420" data-end="324.700" id="turn-9">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="287.420" title="04:47 구간부터 재생">04:47</button></div>
+                  <p class="vox-prose">이에 Compaq은 1988년 에이치피와 엔이씨 등 아홉 개사로 갱 오브 나인을 꾸려 개방형 EISA를 내놓았습니다. 상단 구십팔 핀은 ISA, 하단 백 핀은 EISA로 나눈 백구십팔 핀 이단 복층 슬롯이 핵심이었습니다. 기존 도로 아래 고속 차선을 둔 셈으로, 실제 슬롯 내부 턱이 구형 카드의 깊은 삽입을 막아 호환성과 삼십삼점삼 메가바이트 퍼 세크 대역폭을 양립시켰습니다. 1989년 칠월에는 IBM과 특허 교차 라이선스에 합의해 PS/2 독점을 무력화했습니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-concept-box" data-beat-id="beat_032">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-badge-yellow">EXPLAINER</span>
+          <span class="vox-kicker-mono">OPEN STANDARD · 1988</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="287.42" title="오디오 04:47 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 04:47</button>
+      </div>
+      <h3 class="vox-concept-term"><span class="vox-dotted-baseline">EISA (Extended ISA)</span></h3>
+      <p class="vox-concept-def">IBM의 MCA 독점에 맞서 Gang of Nine이 제정한 32비트 개방형 확장 버스 표준</p>
+      <ul class="vox-concept-points"><li><span class="vox-step-circle">1</span><span>Compaq·HP·NEC 등 9개사 공동 개발</span></li><li><span class="vox-step-circle">2</span><span>기존 PC 버스를 ISA로 공식 명명</span></li><li><span class="vox-step-circle">3</span><span>개방형 표준으로 로열티 장벽 제거</span></li></ul>
+      <figcaption class="vox-fig-source">— Source: EISA Specification Version 3.12</figcaption>
+    </figure>
+    
+                
+                
+                <div class="vox-para-subhead">
+                  <span class="vox-subhead-kicker">PCI 133MB/s</span>
+                  <h3 class="vox-para-h3">개방형 표준으로 넘어간 주도권</h3>
+                </div>
+                
+                <div class="vox-para-block" data-start="324.700" data-end="368.380" id="turn-10">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="324.700" title="05:25 구간부터 재생">05:25</button></div>
+                  <p class="vox-prose">다만 EISA는 하위 호환을 지키려 팔점삼삼 메가헤르츠 클럭과 오 볼트 신호, 정밀 복층 슬롯의 높은 제조 단가를 감수해야 했습니다. 결국 데스크톱 시장은 슬롯 호환을 과감히 분리해 고클럭과 백삼십삼 메가바이트 퍼 세크를 구현한 1993년 Intel PCI로 통일되었습니다. 그럼에도 EISA는 1990년대 초 엔터프라이즈 서버의 표준 입출력 버스로 자리 잡았습니다. 무엇보다 PC 아키텍처의 주도권이 IBM에서 개방형 업계 컨소시엄으로 영구히 넘어가는 결정적 분기점이 되었습니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-chart-figure" data-beat-id="beat_037">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-kicker-mono">1993 · INTEL PCI</span>
+          <span class="vox-kicker-unit">UNIT: MB/s</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="336.20" title="오디오 05:36 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 05:36</button>
+      </div>
+      <h3 class="vox-fig-title">호환성을 버리고 133 MB/s로 도약한 Intel PCI</h3>
+      <p class="vox-fig-dek">데스크톱 시장은 결국 신규 슬롯으로 통일</p>
+      <div class="vox-hbar-list">
+        
+            <div class="vox-hbar-row">
+              <div class="vox-hbar-label">MCA 기본</div>
+              <div class="vox-hbar-track">
+                <div class="vox-hbar-fill" style="width: 11.7%;"></div>
+                <span class="vox-hbar-val">20 MB/s</span>
+              </div>
+            </div>
+            
+            <div class="vox-hbar-row">
+              <div class="vox-hbar-label">EISA</div>
+              <div class="vox-hbar-track">
+                <div class="vox-hbar-fill" style="width: 19.5%;"></div>
+                <span class="vox-hbar-val">33.3 MB/s</span>
+              </div>
+            </div>
+            
+            <div class="vox-hbar-row">
+              <div class="vox-hbar-label">MCA 확장</div>
+              <div class="vox-hbar-track">
+                <div class="vox-hbar-fill" style="width: 23.5%;"></div>
+                <span class="vox-hbar-val">40 MB/s</span>
+              </div>
+            </div>
+            
+            <div class="vox-hbar-row is-highlight">
+              <div class="vox-hbar-label">Intel PCI</div>
+              <div class="vox-hbar-track">
+                <div class="vox-hbar-fill is-highlight" style="width: 78.0%;"></div>
+                <span class="vox-hbar-val is-highlight">133 MB/s</span>
+              </div>
+            </div>
+            
+      </div>
+      <figcaption class="vox-fig-source">— Source: Compaq Deskpro 386/20 Technical Reference</figcaption>
+    </figure>
+    
+                
+            </section>
+            
+            <section class="vox-article-section" id="sec-4" data-sec-kicker="PART 03" data-sec-title="SystemPro·ProLiant와 ProLinea·Presario의 전성기">
+              
+            <header class="vox-sec-header">
+              <div class="vox-sec-kicker-row">
+                <span class="vox-brick-inline" aria-hidden="true"></span>
+                <span class="vox-kicker-mono">PART 03</span>
+                <span class="vox-sec-time-mono">06:08</span>
+              </div>
+              <h2 class="vox-sec-title">SystemPro·ProLiant와 ProLinea·Presario의 전성기</h2>
+              <p class="vox-sec-dek">x86 서버 아키텍처의 창시와 PC 대중화의 기폭제</p>
+            </header>
+            
+              
+    <aside class="vox-section-brief" aria-label="이 파트의 핵심 논점">
+      <div class="vox-kicker-mono">KEY TAKEAWAYS · PART 03</div>
+      <ul class="vox-brief-list">
+        <li><span class="vox-step-circle">1</span><span>1989년 SystemPro, x86 기반 최초의 엔터프라이즈 서버 정의</span></li><li><span class="vox-step-circle">2</span><span>ProLiant로 Smart Array·iLO 등 서버 RAS 표준 확립</span></li><li><span class="vox-step-circle">3</span><span>1991년 Rod Canion 해임 후 Eckhard Pfeiffer 가격 전쟁 주도</span></li><li><span class="vox-step-circle">4</span><span>ProLinea($899)·Presario($799)로 1994년 IBM 제치고 세계 1위</span></li>
+      </ul>
+    </aside>
+    
+              
+                
+                <div class="vox-para-block" data-start="368.380" data-end="404.500" id="turn-11">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="368.380" title="06:08 구간부터 재생">06:08</button></div>
+                  <p class="vox-prose">팔십 년대 후반까지 기업용 서버는 독점 리스크 미니컴퓨터가 독식했고, x86 PC는 사무용 단말기에 머물렀습니다. Compaq은 천구백팔십구 년 시스템프로로 이 경계를 허물었습니다. 듀얼 삼팔육 프로세서와 최대 이백오십육 메비바이트 메모리에, 삼십이 비트 확장 버스인 EISA 기반 하드웨어 RAID 컨트롤러를 얹어 여러 디스크에 데이터를 분산 저장하고 장애에 대비했습니다. PC 부품으로 엔터프라이즈급 가용성을 구현한 최초의 x86 전용 서버였습니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-concept-box" data-beat-id="beat_043">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-badge-yellow">EXPLAINER</span>
+          <span class="vox-kicker-mono">ENTERPRISE x86 SERVER</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="397.52" title="오디오 06:38 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 06:38</button>
+      </div>
+      <h3 class="vox-concept-term"><span class="vox-dotted-baseline">Compaq SystemPro (1989)</span></h3>
+      <p class="vox-concept-def">PC 부품 기반에 듀얼 CPU와 하드웨어 RAID를 결합한 최초의 x86 전용 엔터프라이즈 서버</p>
+      <ul class="vox-concept-points"><li><span class="vox-step-circle">1</span><span>독점 RISC 미니컴퓨터 영역 진입</span></li><li><span class="vox-step-circle">2</span><span>표준 x86 아키텍처의 서버 확장</span></li></ul>
+      <figcaption class="vox-fig-source">— Source: Compaq SystemPro Hardware Technical Reference</figcaption>
+    </figure>
+    
+                
+                
+                <div class="vox-para-subhead">
+                  <span class="vox-subhead-kicker">1993년 ProLiant</span>
+                  <h3 class="vox-para-h3">ProLiant, 서버 표준 완성</h3>
+                </div>
+                
+                <div class="vox-para-block" data-start="404.500" data-end="437.600" id="turn-12">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="404.500" title="06:44 구간부터 재생">06:44</button></div>
+                  <p class="vox-prose">천구백구십삼 년 등장한 ProLiant는 현대 x86 서버의 표준을 완성했습니다. 스마트 어레이 스토리지와 장애를 사전 예측하는 인사이트 매니저, BMC 기반의 iLO 원격 관리 기술이 핵심입니다. BMC는 정전 시 비상 전원으로 차단기를 조작하는 별도 경비실처럼, 운영체제가 멈춰도 원격에서 서버를 진단하고 재부팅하는 보조 프로세서입니다. 다만 실제로 방이 나뉜 것은 아니고, 메인보드 위에서 대기 전원으로 상시 동작하는 독립 마이크로컨트롤러 구조입니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-hardware-figure" data-beat-id="beat_044">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-badge-yellow">ARCHIVE PHOTO</span>
+          <span class="vox-kicker-mono">HARDWARE ARCHIVE · x86 SERVER</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="404.50" title="오디오 06:44 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 06:44</button>
+      </div>
+      <div class="vox-hardware-grid">
+        <div class="vox-hardware-frame">
+          <img src="images/beat_044_compaq_proliant_server.jpg" alt="Compaq ProLiant Server" loading="lazy" />
+        </div>
+        <div class="vox-hardware-meta">
+          <h3 class="vox-concept-term"><span class="vox-dotted-baseline">Compaq ProLiant Server</span></h3>
+          <p class="vox-concept-def">1993년 등장해 현대 x86 서버의 RAS 표준을 정립한 ProLiant 아키텍처</p>
+          <ul class="vox-concept-points"><li><span class="vox-step-circle">1</span><span>Smart Array 스토리지 탑재</span></li><li><span class="vox-step-circle">2</span><span>Insight Manager 장애 예측</span></li><li><span class="vox-step-circle">3</span><span>iLO 기반 원격 서버 관리</span></li></ul>
+        </div>
+      </div>
+      <figcaption class="vox-fig-source">— Photo: <a class="vox-link" href="https://commons.wikimedia.org/wiki/File:Two_server_towers,_one_Compaq_Proliant_-_IMG_2443.jpg" target="_blank" rel="noopener noreferrer">Jemimus</a> · <a class="vox-link" href="https://creativecommons.org/licenses/by/2.0" target="_blank" rel="noopener noreferrer">CC BY 2.0</a> (cropped)</figcaption>
+    </figure>
+    
+                
+                
+                <div class="vox-para-subhead">
+                  <span class="vox-subhead-kicker">ProLinea $899</span>
+                  <h3 class="vox-para-h3">서브 1000달러 PC 대중화</h3>
+                </div>
+                
+                <div class="vox-para-block" data-start="437.600" data-end="474.990" id="turn-13">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="437.600" title="07:18 구간부터 재생">07:18</button></div>
+                  <p class="vox-prose">한편 데스크톱 시장에서는 천구백구십일 년 저가 클론 업체의 공세로 Compaq이 첫 분기 적자를 맞았습니다. 창업자 로드 캐니언이 물러나고 에크하르트 파이퍼가 취임하며, 고가 딜러 전략을 버리고 공격적 가격 인하로 선회했습니다. 천구백구십이 년 팔백구십구 달러의 ProLinea는 반년 만에 사십만 대가 팔리며 전 세계 PC 가격 전쟁을 촉발했습니다. 이어 가정용 올인원 PC Presario가 구십칠 년 천 달러 미만 시대를 열며 Compaq을 세계 일 위로 올렸습니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-chart-figure" data-beat-id="beat_051">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-kicker-mono">SUB-$1000 ERA</span>
+          <span class="vox-kicker-unit">UNIT: $</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="465.84" title="오디오 07:46 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 07:46</button>
+      </div>
+      <h3 class="vox-fig-title">1,000달러 미만 PC 시대를 열며 세계 1위에 오르다</h3>
+      <p class="vox-fig-dek">가정용 올인원 Presario의 가격 파괴 행보</p>
+      <div class="vox-svg-wrap">
+        <svg viewBox="0 0 760 260" role="img" aria-label="1,000달러 미만 PC 시대를 열며 세계 1위에 오르다">
+          <line x1="52" y1="44.0" x2="708" y2="44.0" stroke="#D9D6CE" stroke-width="1" stroke-dasharray="3 4" /><line x1="52" y1="100.1" x2="708" y2="100.1" stroke="#D9D6CE" stroke-width="1" stroke-dasharray="3 4" /><line x1="52" y1="156.2" x2="708" y2="156.2" stroke="#D9D6CE" stroke-width="1" stroke-dasharray="3 4" /><line x1="52" y1="214.0" x2="708" y2="214.0" stroke="#131313" stroke-width="1.6"  />
+          <polygon points="68.0,214.0 68.0,61.0 380.0,44.0 692.0,78.0 692.0,214.0" fill="rgba(29, 91, 255, 0.09)" />
+          <polyline points="68.0,61.0 380.0,44.0 692.0,78.0" fill="none" stroke="#1D5BFF" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="68.0" cy="61.0" r="4.2" fill="#FFFFFF" stroke="#1D5BFF" stroke-width="2.4" /><text x="68.0" y="49.0" text-anchor="middle" font-family="Roboto Mono, Noto Sans Mono, monospace" font-size="12.5" font-weight="700" fill="#131313">$899</text><text x="68.0" y="238.0" text-anchor="middle" font-family="Roboto Mono, Noto Sans Mono, monospace" font-size="12" font-weight="400" fill="#4A4A4A">ProLinea (1992)</text><circle cx="380.0" cy="44.0" r="4.2" fill="#FFFFFF" stroke="#1D5BFF" stroke-width="2.4" /><text x="380.0" y="32.0" text-anchor="middle" font-family="Roboto Mono, Noto Sans Mono, monospace" font-size="12.5" font-weight="700" fill="#131313">$999</text><text x="380.0" y="238.0" text-anchor="middle" font-family="Roboto Mono, Noto Sans Mono, monospace" font-size="12" font-weight="400" fill="#4A4A4A">Presario (1997)</text><circle cx="692.0" cy="78.0" r="6.5" fill="#FFF200" stroke="#131313" stroke-width="2.4" /><rect x="660.0" y="47.0" width="64" height="22" fill="#FFF200" /><text x="692.0" y="62.0" text-anchor="middle" font-family="Roboto Mono, Noto Sans Mono, monospace" font-size="12.5" font-weight="700" fill="#131313">$799</text><text x="692.0" y="238.0" text-anchor="middle" font-family="Roboto Mono, Noto Sans Mono, monospace" font-size="12" font-weight="700" fill="#131313">Presario 보급형</text>
+        </svg>
+      </div>
+      <figcaption class="vox-fig-source">— Source: Compaq SystemPro Hardware Technical Reference</figcaption>
+    </figure>
+    
+                
+                
+                <div class="vox-para-subhead">
+                  <span class="vox-subhead-kicker">하드웨어 범용화의 역설</span>
+                  <h3 class="vox-para-h3">PC 범용화가 부른 양날의 검</h3>
+                </div>
+                
+                <div class="vox-para-block" data-start="474.990" data-end="509.970" id="turn-14">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="474.990" title="07:55 구간부터 재생">07:55</button></div>
+                  <p class="vox-prose">결국 Compaq은 두 전선에서 산업 지형을 바꿨습니다. ProLiant로 독점 리스크 서버를 표준 x86 생태계로 대체했고, ProLinea와 Presario로 PC를 기업 업무 도구에서 일반 가정의 필수 가전으로 대중화했습니다. 하지만 스스로 연 가격 전쟁은 PC 하드웨어의 극심한 범용화와 마진 급락을 앞당겼습니다. 하드웨어 차별화가 옅어진 시장에서 대리점 유통망의 원가 부담은 훗날 직판 모델과의 경쟁에서 발목을 잡는 양날의 검이 되었습니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-concept-box" data-beat-id="beat_053">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-badge-yellow">EXPLAINER</span>
+          <span class="vox-kicker-mono">CONSUMER MARKET · 1992-1997</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="484.29" title="오디오 08:04 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 08:04</button>
+      </div>
+      <h3 class="vox-concept-term"><span class="vox-dotted-baseline">PC의 가전제품화</span></h3>
+      <p class="vox-concept-def">ProLinea와 Presario가 PC를 기업 업무 도구에서 일반 가정의 필수 가전으로 전환</p>
+      <ul class="vox-concept-points"><li><span class="vox-step-circle">1</span><span>올인원 설계로 진입 장벽 완화</span></li><li><span class="vox-step-circle">2</span><span>서브 1,000달러 대중 가격 실현</span></li></ul>
+      <figcaption class="vox-fig-source">— Source: Compaq SystemPro Hardware Technical Reference</figcaption>
+    </figure>
+    
+                
+            </section>
+            
+            <section class="vox-article-section" id="sec-5" data-sec-kicker="PART 04" data-sec-title="유통 채널의 덫, 대형 인수전의 후폭풍, 그리고 HP 합병">
+              
+            <header class="vox-sec-header">
+              <div class="vox-sec-kicker-row">
+                <span class="vox-brick-inline" aria-hidden="true"></span>
+                <span class="vox-kicker-mono">PART 04</span>
+                <span class="vox-sec-time-mono">08:30</span>
+              </div>
+              <h2 class="vox-sec-title">유통 채널의 덫, 대형 인수전의 후폭풍, 그리고 HP 합병</h2>
+              <p class="vox-sec-dek">세계 1위 PC 제국의 소멸과 데이터센터에 남은 유산</p>
+            </header>
+            
+              
+    <aside class="vox-section-brief" aria-label="이 파트의 핵심 논점">
+      <div class="vox-kicker-mono">KEY TAKEAWAYS · PART 04</div>
+      <ul class="vox-brief-list">
+        <li><span class="vox-step-circle">1</span><span>Compaq 선생산(BTS) vs Dell 직판(BTO), 10~15% 원가 열위</span></li><li><span class="vox-step-circle">2</span><span>딜러 반발로 직판 전환 실기, 2001년 Dell에 1위 왕좌 상실</span></li><li><span class="vox-step-circle">3</span><span>Tandem($3B)·DEC($9.6B) 인수 후 아키텍처·문화 통합 난항</span></li><li><span class="vox-step-circle">4</span><span>2002년 HP 합병으로 소멸했으나 ProLiant·iLO 유산은 현존</span></li>
+      </ul>
+    </aside>
+    
+              
+                
+                <div class="vox-para-block" data-start="509.970" data-end="551.940" id="turn-15">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="509.970" title="08:30 구간부터 재생">08:30</button></div>
+                  <p class="vox-prose">Compaq이 정점에서 흔들린 첫 번째 원인은 유통 구조의 덫이었습니다. 미리 요리를 대량으로 만들어 진열하는 방식과 주문이 들어오면 즉시 조리하는 주방의 차이에 비유할 수 있습니다. 델은 고객 주문 직후 조립하는 BTO 직판과 음의 현금전환주기로 무장한 반면, Compaq은 대리점에 먼저 물량을 밀어 넣는 BTS 방식에 묶여 있었습니다. 다만 PC 산업에서는 단순한 납기 차이를 넘어, 매달 가격이 하락하는 핵심 부품의 재고 평가손실과 유통 채널의 반발이 겹치며 십에서 십오 퍼센트에 달하는 치명적인 원가 열세로 이어졌습니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-table-figure" data-beat-id="beat_057">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-brick-inline" aria-hidden="true"></span>
+          <span class="vox-kicker-mono">비즈니스 모델 비유</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="515.27" title="오디오 08:35 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 08:35</button>
+      </div>
+      <h3 class="vox-fig-title">미리 만든 진열 vs 주문 즉시 조리</h3>
+      <p class="vox-fig-dek">공급망 구조가 결정한 PC 시장의 승패</p>
+      <div class="vox-table-scroll">
+        <table class="vox-compare-table">
+          <thead>
+            <tr>
+              <th class="vox-th-dim">DIMENSION</th>
+              <th class="vox-th-left">선생산 진열 (BTS)</th>
+              <th class="vox-th-right"><span class="vox-sq-yellow" aria-hidden="true"></span>주문 조리 (BTO)</th>
+            </tr>
+          </thead>
+          <tbody>
+            
+            <tr>
+              <td class="vox-td-dim">생산 시점</td>
+              <td class="vox-td-left">수요 예측 후 대량 선생산</td>
+              <td class="vox-td-right">고객 주문 접수 후 즉시 조립</td>
+            </tr>
+            
+            <tr>
+              <td class="vox-td-dim">재고 부담</td>
+              <td class="vox-td-left">유통 채널 내 완제품 적체</td>
+              <td class="vox-td-right">최소 부품 재고만 유지</td>
+            </tr>
+            
+          </tbody>
+        </table>
+      </div>
+      
+    </figure>
+    
+                
+                
+                <div class="vox-para-subhead">
+                  <span class="vox-subhead-kicker">인수 총액 $12.6B</span>
+                  <h3 class="vox-para-h3">이질적 아키텍처의 정면 충돌</h3>
+                </div>
+                
+                <div class="vox-para-block" data-start="551.940" data-end="584.740" id="turn-16">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="551.940" title="09:12 구간부터 재생">09:12</button></div>
+                  <p class="vox-prose">저마진 PC 시장의 한계를 넘으려던 대형 인수전은 오히려 독이 되었습니다. Compaq은 1997년 무중단 시스템 강자인 탠덤을 삼십억 달러에, 이듬해에는 덱을 구십육억 달러에 인수했습니다. 문제는 x86 ProLiant 서버와 덱의 알파 프로세서, OpenVMS, 탠덤 논스톱처럼 이질적인 아키텍처가 한 지붕 아래 충돌했다는 점입니다. 연구개발이 분산되고 로드맵이 흐려지자 기업 고객마저 발주를 보류했습니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-hardware-figure" data-beat-id="beat_064">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-badge-yellow">ARCHIVE PHOTO</span>
+          <span class="vox-kicker-mono">HARDWARE ARCHIVE · SERVER</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="566.70" title="오디오 09:27 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 09:27</button>
+      </div>
+      <div class="vox-hardware-grid">
+        <div class="vox-hardware-frame">
+          <img src="images/beat_064_dec_alphaserver.jpg" alt="DEC AlphaServer" loading="lazy" />
+        </div>
+        <div class="vox-hardware-meta">
+          <h3 class="vox-concept-term"><span class="vox-dotted-baseline">DEC AlphaServer</span></h3>
+          <p class="vox-concept-def">64비트 RISC 아키텍처 기반의 고성능 엔터프라이즈 서버</p>
+          <ul class="vox-concept-points"><li><span class="vox-step-circle">1</span><span>독자 Alpha 프로세서 탑재</span></li><li><span class="vox-step-circle">2</span><span>OpenVMS·Tru64 UNIX 지원</span></li></ul>
+        </div>
+      </div>
+      <figcaption class="vox-fig-source">— Photo: <a class="vox-link" href="https://commons.wikimedia.org/wiki/File:DEC_AlphaServer_1000A_5-400.jpg" target="_blank" rel="noopener noreferrer">walknboston</a> · <a class="vox-link" href="https://creativecommons.org/licenses/by/2.0" target="_blank" rel="noopener noreferrer">CC BY 2.0</a></figcaption>
+    </figure>
+    
+                
+                
+                <div class="vox-para-subhead">
+                  <span class="vox-subhead-kicker">2002년 합병 종결</span>
+                  <h3 class="vox-para-h3">HP 합병과 Compaq의 종언</h3>
+                </div>
+                
+                <div class="vox-para-block" data-start="584.740" data-end="625.570" id="turn-17">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="584.740" title="09:45 구간부터 재생">09:45</button></div>
+                  <p class="vox-prose">인수 후폭풍에 닷컴 버블 붕괴까지 겹치며 Compaq의 리더십은 빠르게 무너졌습니다. 1999년 경영진 교체 이후에도 실적 반등에 실패해 2001년 매출이 삼백삼십오억 오천만 달러로 주저앉았고, 결국 에이치피와의 합병을 선택하게 됩니다. 정보기술 역사상 가장 치열했던 위임장 대결 끝에 2002년 최종 종결가 백구십억 달러 규모의 합병이 성사되며 연매출 팔백칠십억 달러의 거대 기업이 탄생했습니다. 이 합병으로 독립 법인 Compaq은 역사 속으로 사라졌고, 소비자용 Compaq 브랜드마저 2013년 완전히 막을 내렸습니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-concept-box" data-beat-id="beat_067">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-badge-yellow">EXPLAINER</span>
+          <span class="vox-kicker-mono">GOVERNANCE · CRISIS</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="584.74" title="오디오 09:45 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 09:45</button>
+      </div>
+      <h3 class="vox-concept-term"><span class="vox-dotted-baseline">리더십 위기 (1999)</span></h3>
+      <p class="vox-concept-def">Eckhard Pfeiffer 축출 후 Michael Capellas가 취임했으나 실적 반등에 실패한 국면</p>
+      <ul class="vox-concept-points"><li><span class="vox-step-circle">1</span><span>인수 조직 간 화학적 결합 실패</span></li><li><span class="vox-step-circle">2</span><span>2000년대 초반 IT 침체기 직격탄</span></li></ul>
+      <figcaption class="vox-fig-source">— Source: HP-Compaq Merger Proxy Statement (2002)</figcaption>
+    </figure>
+    
+                
+                
+                <div class="vox-para-subhead">
+                  <span class="vox-subhead-kicker">Gen12 · iLO 7</span>
+                  <h3 class="vox-para-h3">데이터센터에 남은 ProLiant</h3>
+                </div>
+                
+                <div class="vox-para-block" data-start="625.570" data-end="664.010" id="turn-18">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="625.570" title="10:26 구간부터 재생">10:26</button></div>
+                  <p class="vox-prose">그러나 Compaq의 엔지니어링 유산은 사라지지 않고 현대 데이터센터의 표준 뼈대로 살아남았습니다. 합병 이후 에이치피는 서버 라인업을 Compaq의 ProLiant로 통합하며 x86 표준 서버의 주류화를 확정지었습니다. 오늘날 에이치피이 ProLiant 십이 세대와, 운영체제 없이도 서버를 원격 제어하는 대역 외 관리 엔진인 iLO 세븐에도 그 철학이 계승되어 있습니다. 클린룸 BIOS로 열린 개방형 생태계는 지금도 전 세계 클라우드 인프라의 심장부에서 가동되고 있습니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-hardware-figure" data-beat-id="beat_074">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-badge-yellow">ARCHIVE PHOTO</span>
+          <span class="vox-kicker-mono">HARDWARE ARCHIVE · ENTERPRISE</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="642.35" title="오디오 10:42 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 10:42</button>
+      </div>
+      <div class="vox-hardware-grid">
+        <div class="vox-hardware-frame">
+          <img src="images/beat_074_hpe_proliant_server.jpg" alt="HPE ProLiant Server" loading="lazy" />
+        </div>
+        <div class="vox-hardware-meta">
+          <h3 class="vox-concept-term"><span class="vox-dotted-baseline">HPE ProLiant Server</span></h3>
+          <p class="vox-concept-def">Compaq의 설계 유산을 계승한 현대 x86 랙마운트 서버</p>
+          <ul class="vox-concept-points"><li><span class="vox-step-circle">1</span><span>ProLiant Compute Gen12 아키텍처</span></li><li><span class="vox-step-circle">2</span><span>iLO 7 대역 외(OOB) 원격 관리</span></li></ul>
+        </div>
+      </div>
+      <figcaption class="vox-fig-source">— Photo: <a class="vox-link" href="https://commons.wikimedia.org/wiki/File:HP_ProLiant_DL580_G7_in_2023.jpg" target="_blank" rel="noopener noreferrer">Btrs</a> · <a class="vox-link" href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></figcaption>
+    </figure>
+    
+                
+            </section>
+            
+            <section class="vox-article-section" id="sec-6" data-sec-kicker="CONCLUSION · THE BOTTOM LINE" data-sec-title="결론 및 향후 관전 포인트">
+              
+            <header class="vox-sec-header">
+              <div class="vox-sec-kicker-row">
+                <span class="vox-brick-inline" aria-hidden="true"></span>
+                <span class="vox-kicker-mono">CONCLUSION · THE BOTTOM LINE</span>
+                <span class="vox-sec-time-mono">11:04</span>
+              </div>
+              <h2 class="vox-sec-title">결론 및 향후 관전 포인트</h2>
+              <p class="vox-sec-dek">IBM과 Compaq의 법적분쟁, 어떻게 Compaq은 IBM 호환기종 시장에서 강자가 되었나. BIOS를 둘러싼 이야기, 그리고 업계 표준과 PC 대중화에 대한 기여... 그리고 HP에 인수되면서 문을 닫게된 이유 ... Compaq의 역사를 돌아보자</p>
+            </header>
+            
+              
+              
+                
+                <div class="vox-para-block" data-start="664.010" data-end="692.560" id="turn-19">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="664.010" title="11:04 구간부터 재생">11:04</button></div>
+                  <p class="vox-prose">Compaq의 역사는 폐쇄적인 단일 벤더 표준이 개방형 호환 생태계로 전환되는 과정을 선명하게 보여 줍니다. 클린룸 BIOS 역공학과 EISA 버스 연대를 통해 하드웨어 호환성을 지켜 낸 엔지니어링이 PC 대중화의 토대가 되었습니다. 기술 표준을 독점하려는 전략보다 개방과 호환으로 시장을 넓히는 아키텍처가 결국 살아남았다는 점이 핵심입니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-table-figure" data-beat-id="beat_078">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-brick-inline" aria-hidden="true"></span>
+          <span class="vox-kicker-mono">STRATEGY CONTRAST</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="682.97" title="오디오 11:23 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 11:23</button>
+      </div>
+      <h3 class="vox-fig-title">독점보다 개방형 아키텍처가 살아남았다</h3>
+      <p class="vox-fig-dek">시장 확장성과 생태계 주도권의 결정적 차이</p>
+      <div class="vox-table-scroll">
+        <table class="vox-compare-table">
+          <thead>
+            <tr>
+              <th class="vox-th-dim">DIMENSION</th>
+              <th class="vox-th-left">폐쇄형 단일 벤더</th>
+              <th class="vox-th-right"><span class="vox-sq-yellow" aria-hidden="true"></span>개방형 호환 생태계</th>
+            </tr>
+          </thead>
+          <tbody>
+            
+            <tr>
+              <td class="vox-td-dim">표준 전략</td>
+              <td class="vox-td-left">독점 규격·라이선스 통제</td>
+              <td class="vox-td-right">공개 표준·다수 벤더 참여</td>
+            </tr>
+            
+            <tr>
+              <td class="vox-td-dim">시장 확장</td>
+              <td class="vox-td-left">단일 제조사 공급 한계</td>
+              <td class="vox-td-right">가격 경쟁과 폭발적 보급</td>
+            </tr>
+            
+          </tbody>
+        </table>
+      </div>
+      
+    </figure>
+    
+                
+                
+                <div class="vox-para-subhead">
+                  <span class="vox-subhead-kicker">HP 합병과 서버 유산</span>
+                  <h3 class="vox-para-h3">데이터센터에 남은 x86 유산</h3>
+                </div>
+                
+                <div class="vox-para-block" data-start="692.560" data-end="717.370" id="turn-20">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="692.560" title="11:33 구간부터 재생">11:33</button></div>
+                  <p class="vox-prose">비록 공급망 변화와 대형 인수 여파로 Compaq이라는 이름은 에이치피 합병과 함께 역사의 뒤안길로 사라졌습니다. 그러나 Compaq이 개척한 ProLiant와 x86 서버 아키텍처는 오늘날 데이터센터의 표준 유산으로 여전히 살아 숨 쉬고 있습니다. 지금까지 전자유목민의 운영체제 연구소였습니다. 고맙습니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-bottomline" data-beat-id="beat_081">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-badge-yellow">THE BOTTOM LINE</span>
+          <span class="vox-kicker-mono">KEY TAKEAWAYS</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="711.02" title="오디오 11:51 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 11:51</button>
+      </div>
+      <h3 class="vox-fig-title"><span class="vox-dotted-baseline">Compaq이 남긴 3가지 핵심 유산</span></h3>
+      <p class="vox-fig-dek">전자유목민의 운영체제 연구소</p>
+      <ul class="vox-check-list">
+        
+            <li class="vox-check-item is-proven">
+              <span class="vox-check-icon" aria-hidden="true">&#10003;</span>
+              <div>
+                <div class="vox-kicker-mono">VERIFIED</div>
+                <div class="vox-check-text">클린룸 BIOS 역공학으로 호환 PC 시대 개막</div>
+              </div>
+            </li>
+            
+            <li class="vox-check-item is-key">
+              <span class="vox-check-icon" aria-hidden="true">&#8594;</span>
+              <div>
+                <div class="vox-kicker-mono">KEY FACTOR</div>
+                <div class="vox-check-text">EISA 연대로 개방형 하드웨어 표준 수호</div>
+              </div>
+            </li>
+            
+            <li class="vox-check-item is-proven">
+              <span class="vox-check-icon" aria-hidden="true">&#10003;</span>
+              <div>
+                <div class="vox-kicker-mono">VERIFIED</div>
+                <div class="vox-check-text">ProLiant x86 서버로 데이터센터 표준 정립</div>
+              </div>
+            </li>
+            
+      </ul>
+    </figure>
+    
+                
+            </section>
+            
+    
+        <section class="vox-references" aria-label="참고 문헌 및 기술 표준">
+          <div class="vox-kicker-mono">REFERENCES &amp; STANDARDS</div>
+          <h2 class="vox-ref-heading">참고 문헌 및 아키텍처 표준 레퍼런스</h2>
+          <ol class="vox-ref-list">
+            <li><span>IBM PC Technical Reference Manual (1981)</span></li><li><span>Apple Computer, Inc. v. Franklin Computer Corp., 714 F.2d 1240 (1983)</span></li><li><a class="vox-link" href="https://retrocomputing.stackexchange.com/questions/5855/who-were-the-first-engineers-to-clean-room-the-ibm-pc-bios" target="_blank" rel="noopener noreferrer">stackexchange.com</a></li><li><a class="vox-link" href="https://www.taskade.com/blog/history-of-reverse-engineering" target="_blank" rel="noopener noreferrer">taskade.com</a></li><li><a class="vox-link" href="https://www.reddit.com/r/ArtCraftAI/comments/1x8of60/compaq_and_cleanrooms/" target="_blank" rel="noopener noreferrer">reddit.com</a></li><li><span>Compaq Deskpro 386/20 Technical Reference</span></li><li><span>EISA Specification Version 3.12</span></li><li><span>Compaq SystemPro Hardware Technical Reference</span></li><li><span>US Patent 5,249,279 (Intelligent Drive Array)</span></li><li><span>HP-Compaq Merger Proxy Statement (2002)</span></li><li><span>HPE ProLiant Compute Gen12 &amp; iLO 7 Architecture Overview</span></li><li><a class="vox-link" href="https://commons.wikimedia.org/wiki/File:Compaq_Portable_6.jpg" target="_blank" rel="noopener noreferrer">[자료화면] Compaq Portable — Photo: Dmitry Brant (CC BY-SA 4.0)</a> · <a class="vox-link" href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener noreferrer">License</a></li><li><span>Apple Computer, Inc. v. Franklin Computer Corp. (1983)</span></li><li><a class="vox-link" href="https://commons.wikimedia.org/wiki/File:IBM_PS2_P70_(2).jpg" target="_blank" rel="noopener noreferrer">[자료화면] IBM PS/2 (MCA) — Photo: Wikström, Johan (CC BY 3.0)</a> · <a class="vox-link" href="https://creativecommons.org/licenses/by/3.0" target="_blank" rel="noopener noreferrer">License</a></li><li><span>US Patent 5,249,279</span></li><li><a class="vox-link" href="https://commons.wikimedia.org/wiki/File:Two_server_towers,_one_Compaq_Proliant_-_IMG_2443.jpg" target="_blank" rel="noopener noreferrer">[자료화면] Compaq ProLiant Server — Photo: Jemimus (CC BY 2.0, cropped)</a> · <a class="vox-link" href="https://creativecommons.org/licenses/by/2.0" target="_blank" rel="noopener noreferrer">License</a></li><li><a class="vox-link" href="https://commons.wikimedia.org/wiki/File:DEC_AlphaServer_1000A_5-400.jpg" target="_blank" rel="noopener noreferrer">[자료화면] DEC AlphaServer — Photo: walknboston (CC BY 2.0)</a> · <a class="vox-link" href="https://creativecommons.org/licenses/by/2.0" target="_blank" rel="noopener noreferrer">License</a></li><li><a class="vox-link" href="https://commons.wikimedia.org/wiki/File:HP_ProLiant_DL580_G7_in_2023.jpg" target="_blank" rel="noopener noreferrer">[자료화면] HPE ProLiant Server — Photo: Btrs (CC BY-SA 4.0)</a> · <a class="vox-link" href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener noreferrer">License</a></li>
+          </ol>
+        </section>
+        
+  </main>
+
+  <footer class="vox-footer">
+    <div class="vox-footer-inner">
+      <span>전자유목민의 운영체제 연구소 (ELECTRONICNOMAD&#x27;S OPERATING SYSTEM LAB)</span>
+      <span>2026-12-10 · Deep-Dive Systems Engineering Briefing</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var audio = document.getElementById('vox-audio-el');
+      var video = document.getElementById('vox-video-el');
+      var playBtn = document.getElementById('vox-play-btn');
+      var playIcon = document.getElementById('vox-play-icon');
+      var stickyPlay = document.getElementById('vox-sticky-play');
+      var speedBtn = document.getElementById('vox-speed-btn');
+      var followBtn = document.getElementById('vox-autofollow-btn');
+      var toggleVideoBtn = document.getElementById('vox-toggle-video');
+      var videoDrawer = document.getElementById('vox-video-drawer');
+      var timeLabel = document.getElementById('vox-time-label');
+      var scrubber = document.getElementById('vox-scrubber');
+      var scrubberFill = document.getElementById('vox-scrubber-fill');
+      var stickyBar = document.getElementById('vox-sticky-bar');
+      var stickyPart = document.getElementById('vox-sticky-part');
+      var stickyProgress = document.getElementById('vox-sticky-progress');
+      var hero = document.getElementById('vox-hero');
+      var paraBlocks = Array.prototype.slice.call(document.querySelectorAll('.vox-para-block'));
+      var sectionEls = Array.prototype.slice.call(document.querySelectorAll('.vox-article-section'));
+
+      var speeds = [1.0, 1.25, 1.5, 1.75];
+      var speedIdx = 0;
+      var autoFollow = true;
+      var lastActivePara = null;
+      var fallbackDuration = 717.370;
+
+      function fmtTime(sec) {
+        var s = Math.max(0, Math.round(sec || 0));
+        var m = Math.floor(s / 60);
+        var r = s % 60;
+        if (m >= 60) {
+          var h = Math.floor(m / 60);
+          m = m % 60;
+          return h + ':' + (m < 10 ? '0' + m : m) + ':' + (r < 10 ? '0' + r : r);
+        }
+        return (m < 10 ? '0' + m : m) + ':' + (r < 10 ? '0' + r : r);
+      }
+
+      function getDuration() {
+        if (audio && audio.duration && isFinite(audio.duration) && audio.duration > 0) {
+          return audio.duration;
+        }
+        return fallbackDuration;
+      }
+
+      function updatePlayButtons(paused) {
+        if (playIcon) playIcon.innerHTML = paused ? '&#9654;' : '&#10074;&#10074;';
+        if (stickyPlay) {
+          stickyPlay.innerHTML = (paused ? '&#9654; LISTEN ' : '&#10074;&#10074; PAUSE ') + fmtTime(audio ? audio.currentTime : 0);
+        }
+      }
+
+      function togglePlay() {
+        if (!audio) return;
+        if (audio.paused) {
+          if (video && !video.paused) video.pause();
+          audio.play();
+        } else {
+          audio.pause();
+        }
+      }
+
+      function seekTo(targetSec) {
+        if (videoDrawer && !videoDrawer.hidden && video) {
+          video.currentTime = targetSec;
+          video.play();
+          return;
+        }
+        if (!audio) return;
+        audio.currentTime = targetSec;
+        audio.play();
+      }
+
+      if (playBtn) playBtn.addEventListener('click', togglePlay);
+      if (stickyPlay) stickyPlay.addEventListener('click', togglePlay);
+
+      if (speedBtn && audio) {
+        speedBtn.addEventListener('click', function () {
+          speedIdx = (speedIdx + 1) % speeds.length;
+          var rate = speeds[speedIdx];
+          audio.playbackRate = rate;
+          if (video) video.playbackRate = rate;
+          speedBtn.textContent = rate.toFixed(rate % 1 === 0 ? 1 : 2) + 'x';
+        });
+      }
+
+      if (followBtn) {
+        followBtn.addEventListener('click', function () {
+          autoFollow = !autoFollow;
+          followBtn.classList.toggle('is-active', autoFollow);
+          followBtn.textContent = autoFollow ? '문단 추적 ON' : '문단 추적 OFF';
+        });
+      }
+
+      if (toggleVideoBtn && videoDrawer) {
+        toggleVideoBtn.addEventListener('click', function () {
+          var willShow = videoDrawer.hidden;
+          videoDrawer.hidden = !willShow;
+          toggleVideoBtn.textContent = willShow ? '모션 영상 닫기' : '모션 영상 열기 (MP4)';
+          if (willShow && audio && !audio.paused) {
+            var t = audio.currentTime;
+            audio.pause();
+            if (video) {
+              video.currentTime = t;
+            }
+          }
+        });
+      }
+
+      if (scrubber && audio) {
+        scrubber.addEventListener('click', function (ev) {
+          var rect = scrubber.getBoundingClientRect();
+          var ratio = Math.max(0, Math.min(1, (ev.clientX - rect.left) / Math.max(rect.width, 1)));
+          seekTo(ratio * getDuration());
+        });
+      }
+
+      document.addEventListener('click', function (ev) {
+        var btn = ev.target.closest('[data-seek]');
+        if (!btn) return;
+        var sec = parseFloat(btn.getAttribute('data-seek') || '0');
+        if (!isNaN(sec)) seekTo(sec);
+      });
+
+      if (audio) {
+        audio.addEventListener('play', function () { updatePlayButtons(false); });
+        audio.addEventListener('pause', function () { updatePlayButtons(true); });
+        audio.addEventListener('timeupdate', function () {
+          var cur = audio.currentTime || 0;
+          var dur = getDuration();
+          var pct = dur > 0 ? Math.min(100, (cur / dur) * 100) : 0;
+          if (scrubberFill) scrubberFill.style.width = pct.toFixed(2) + '%';
+          if (timeLabel) timeLabel.textContent = fmtTime(cur) + ' / ' + fmtTime(dur);
+          if (!audio.paused && stickyPlay) {
+            stickyPlay.innerHTML = '&#10074;&#10074; ' + fmtTime(cur);
+          }
+
+          var active = null;
+          for (var i = 0; i < paraBlocks.length; i++) {
+            var b = paraBlocks[i];
+            var st = parseFloat(b.getAttribute('data-start') || '0');
+            var en = parseFloat(b.getAttribute('data-end') || '0');
+            if (cur >= st && cur < en) {
+              active = b;
+              break;
+            }
+          }
+          if (active !== lastActivePara) {
+            if (lastActivePara) lastActivePara.classList.remove('is-playing');
+            if (active) {
+              active.classList.add('is-playing');
+              if (autoFollow && !audio.paused) {
+                var r = active.getBoundingClientRect();
+                if (r.top < 80 || r.bottom > window.innerHeight - 60) {
+                  active.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+              }
+            }
+            lastActivePara = active;
+          }
+        });
+      }
+
+      function onScroll() {
+        var scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+        var docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        var pct = Math.max(0, Math.min(100, (scrollTop / docH) * 100));
+        if (stickyProgress) stickyProgress.style.width = pct.toFixed(2) + '%';
+
+        if (hero && stickyBar) {
+          var heroBottom = hero.getBoundingClientRect().bottom;
+          stickyBar.classList.toggle('is-visible', heroBottom < 0);
+        }
+
+        if (stickyPart && sectionEls.length) {
+          var currentKicker = sectionEls[0].getAttribute('data-sec-kicker') || 'PROLOGUE';
+          for (var i = 0; i < sectionEls.length; i++) {
+            var rect = sectionEls[i].getBoundingClientRect();
+            if (rect.top <= 140) {
+              currentKicker = sectionEls[i].getAttribute('data-sec-kicker') || currentKicker;
+            }
+          }
+          stickyPart.textContent = currentKicker;
+        }
+      }
+
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+    })();
+  </script>
+
+  <script>
+    (function () {
+      var youtubeId = "45wKEzFabZY";
+      var fallbackDuration = 717.370;
+      var isHttp = (window.location.protocol === 'http:' || window.location.protocol === 'https:');
+      var stage = document.getElementById('vox-yt-stage');
+      var mount = document.getElementById('vox-yt-player');
+      var posterFallback = document.getElementById('vox-yt-poster');
+      var toggleStageBtn = document.getElementById('vox-yt-toggle-stage');
+      var followBtn = document.getElementById('vox-yt-autofollow-btn');
+      var stickyPlay = document.getElementById('vox-sticky-yt-play');
+      var timeLabel = document.getElementById('vox-yt-time-label');
+      var scrubber = document.getElementById('vox-yt-scrubber');
+      var scrubberFill = document.getElementById('vox-yt-scrubber-fill');
+      var paraBlocks = Array.prototype.slice.call(document.querySelectorAll('.vox-para-block'));
+
+      var autoFollow = true;
+      var lastActivePara = null;
+      var player = null;
+      var playerReady = false;
+      var pendingSeek = null;
+
+      function fmtTime(sec) {
+        var s = Math.max(0, Math.round(sec || 0));
+        var m = Math.floor(s / 60);
+        var r = s % 60;
+        if (m >= 60) {
+          var h = Math.floor(m / 60);
+          m = m % 60;
+          return h + ':' + (m < 10 ? '0' + m : m) + ':' + (r < 10 ? '0' + r : r);
+        }
+        return (m < 10 ? '0' + m : m) + ':' + (r < 10 ? '0' + r : r);
+      }
+
+      function getDuration() {
+        if (playerReady && player && typeof player.getDuration === 'function') {
+          var d = player.getDuration();
+          if (d && isFinite(d) && d > 0) return d;
+        }
+        return fallbackDuration;
+      }
+
+      function updateFollowState(curSec, isPlaying) {
+        var dur = getDuration();
+        var pct = dur > 0 ? Math.min(100, (curSec / dur) * 100) : 0;
+        if (scrubberFill) scrubberFill.style.width = pct.toFixed(2) + '%';
+        if (timeLabel) timeLabel.textContent = fmtTime(curSec) + ' / ' + fmtTime(dur);
+        if (stickyPlay) {
+          stickyPlay.innerHTML = (isPlaying ? '&#10074;&#10074; PAUSE ' : '&#9654; WATCH ') + fmtTime(curSec);
+        }
+        var active = null;
+        for (var i = 0; i < paraBlocks.length; i++) {
+          var b = paraBlocks[i];
+          var st = parseFloat(b.getAttribute('data-start') || '0');
+          var en = parseFloat(b.getAttribute('data-end') || '0');
+          if (curSec >= st && curSec < en) {
+            active = b;
+            break;
+          }
+        }
+        if (active !== lastActivePara) {
+          if (lastActivePara) lastActivePara.classList.remove('is-playing');
+          if (active) {
+            active.classList.add('is-playing');
+            if (autoFollow && isPlaying) {
+              var r = active.getBoundingClientRect();
+              if (r.top < 80 || r.bottom > window.innerHeight - 60) {
+                active.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              }
+            }
+          }
+          lastActivePara = active;
+        }
+      }
+
+      function seekTo(targetSec) {
+        var sec = Math.max(0, Number(targetSec) || 0);
+        if (!isHttp) {
+          window.open('https://youtu.be/' + youtubeId + '?t=' + Math.floor(sec) + 's', '_blank', 'noopener');
+          updateFollowState(sec, false);
+          return;
+        }
+        if (stage && stage.hidden) {
+          stage.hidden = false;
+          if (toggleStageBtn) toggleStageBtn.textContent = '영상 접기';
+        }
+        if (playerReady && player) {
+          player.seekTo(sec, true);
+          player.playVideo();
+          updateFollowState(sec, true);
+        } else {
+          pendingSeek = sec;
+          if (stage) stage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
+
+      function toggleStickyPlay() {
+        if (!isHttp) {
+          window.open('https://youtu.be/' + youtubeId, '_blank', 'noopener');
+          return;
+        }
+        if (!playerReady || !player || typeof window.YT === 'undefined') {
+          if (stage) stage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
+        var st = player.getPlayerState();
+        if (st === window.YT.PlayerState.PLAYING) {
+          player.pauseVideo();
+        } else {
+          if (stage && stage.hidden) {
+            stage.hidden = false;
+            if (toggleStageBtn) toggleStageBtn.textContent = '영상 접기';
+          }
+          player.playVideo();
+        }
+      }
+
+      if (stickyPlay) stickyPlay.addEventListener('click', toggleStickyPlay);
+
+      if (followBtn) {
+        followBtn.addEventListener('click', function () {
+          autoFollow = !autoFollow;
+          followBtn.classList.toggle('is-active', autoFollow);
+          followBtn.textContent = autoFollow ? '문단 추적 ON' : '문단 추적 OFF';
+        });
+      }
+
+      if (toggleStageBtn && stage) {
+        toggleStageBtn.addEventListener('click', function () {
+          var willHide = !stage.hidden;
+          stage.hidden = willHide;
+          toggleStageBtn.textContent = willHide ? '영상 펼치기' : '영상 접기';
+        });
+      }
+
+      if (scrubber) {
+        scrubber.addEventListener('click', function (ev) {
+          var rect = scrubber.getBoundingClientRect();
+          var ratio = Math.max(0, Math.min(1, (ev.clientX - rect.left) / Math.max(rect.width, 1)));
+          seekTo(ratio * getDuration());
+        });
+      }
+
+      document.addEventListener('click', function (ev) {
+        var btn = ev.target.closest('[data-seek]');
+        if (!btn) return;
+        var sec = parseFloat(btn.getAttribute('data-seek') || '0');
+        if (!isNaN(sec)) seekTo(sec);
+      });
+
+      if (isHttp && mount) {
+        if (posterFallback) {
+          posterFallback.hidden = false;
+          posterFallback.addEventListener('click', function (ev) {
+            if (playerReady && player) {
+              ev.preventDefault();
+              posterFallback.hidden = true;
+              player.playVideo();
+            }
+          });
+        }
+        window.onYouTubeIframeAPIReady = function () {
+          player = new window.YT.Player('vox-yt-player', {
+            videoId: youtubeId,
+            playerVars: {
+              rel: 0,
+              modestbranding: 1,
+              playsinline: 1
+            },
+            events: {
+              onReady: function () {
+                playerReady = true;
+                if (posterFallback) posterFallback.hidden = true;
+                if (pendingSeek !== null) {
+                  var s = pendingSeek;
+                  pendingSeek = null;
+                  player.seekTo(s, true);
+                  player.playVideo();
+                }
+              },
+              onStateChange: function (ev) {
+                var playing = (ev.data === window.YT.PlayerState.PLAYING);
+                var cur = player && typeof player.getCurrentTime === 'function' ? player.getCurrentTime() : 0;
+                updateFollowState(cur || 0, playing);
+              }
+            }
+          });
+        };
+        var tag = document.createElement('script');
+        tag.src = 'https://www.youtube.com/iframe_api';
+        document.head.appendChild(tag);
+
+        window.setInterval(function () {
+          if (!playerReady || !player || typeof window.YT === 'undefined') return;
+          var playing = (player.getPlayerState() === window.YT.PlayerState.PLAYING);
+          if (playing) {
+            updateFollowState(player.getCurrentTime() || 0, true);
+          }
+        }, 250);
+      } else if (posterFallback) {
+        posterFallback.hidden = false;
+      }
+    })();
+  </script>
+
+</body>
+</html>

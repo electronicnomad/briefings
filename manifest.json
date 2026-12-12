@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-10T10:12:56",
+  "updated_at": "2026-12-12T22:34:12",
   "episodes": {
     "gundam/2026-11-21-space-colony-physics-and-settings": {
       "episode_key": "gundam/2026-11-21-space-colony-physics-and-settings",
@@ -432,6 +432,54 @@
         "솔라리스"
       ],
       "youtube_id": "DIIAmbNDm9M"
+    },
+    "oslab/2026-12-10-dec-legacy-and-compaq-merger": {
+      "episode_key": "oslab/2026-12-10-dec-legacy-and-compaq-merger",
+      "program_id": "oslab",
+      "show_ko": "전자유목민의 운영체제 연구소",
+      "stem": "2026-12-10-dec-legacy-and-compaq-merger",
+      "href": "oslab/2026-12-10-dec-legacy-and-compaq-merger/index.html",
+      "channel_href": "2026-12-10-dec-legacy-and-compaq-merger/index.html",
+      "thumb_rel": "oslab/2026-12-10-dec-legacy-and-compaq-merger/thumbnail.png",
+      "channel_thumb_rel": "2026-12-10-dec-legacy-and-compaq-merger/thumbnail.png",
+      "has_thumb": true,
+      "title": "DEC이 남긴 현대 컴퓨팅의 뼈대, 그리고 왜 Compaq에 합병될 수밖에 없었나",
+      "summary": "1960~1980년대 IBM 메인프레임의 독점을 깨뜨리며 미니컴퓨터 시대를 연 DEC이 PDP-11, VAX, OpenVMS, Alpha 아키텍처와 Ethernet·VT100·Windows NT의 원형을 통해 현대 엔터프라이즈 인프라에 어떤 기술적 유산을 남겼는지 정리합니다. 아울러 세계 최고 속도의 64비트 RISC 프로세서를 설계하고도 VAX 9000의 투자 실패, 매트릭스 경영의 딜레마, 1997년 Intel 특허 소송 합의에 따른 Hudson 반도체 팹 매각을 거쳐 1998년 Compaq에 96억 달러로 합병될 수밖에 없었던 구조적 원인을 살펴봅니다.",
+      "date": "2026-12-10",
+      "duration_label": "11:43",
+      "theme_color": "yellow",
+      "tags": [
+        "DEC",
+        "덱",
+        "Compaq",
+        "컴팩",
+        "PDP-11"
+      ],
+      "youtube_id": "l-DoKMqQKrc"
+    },
+    "oslab/2026-12-10-ibm-compaq-bios-history": {
+      "episode_key": "oslab/2026-12-10-ibm-compaq-bios-history",
+      "program_id": "oslab",
+      "show_ko": "전자유목민의 운영체제 연구소",
+      "stem": "2026-12-10-ibm-compaq-bios-history",
+      "href": "oslab/2026-12-10-ibm-compaq-bios-history/index.html",
+      "channel_href": "2026-12-10-ibm-compaq-bios-history/index.html",
+      "thumb_rel": "oslab/2026-12-10-ibm-compaq-bios-history/thumbnail.png",
+      "channel_thumb_rel": "2026-12-10-ibm-compaq-bios-history/thumbnail.png",
+      "has_thumb": true,
+      "title": "IBM PC 독점을 깬 클린룸 BIOS부터 ProLiant와 HP 합병까지: Compaq의 흥망과 PC 표준의 탄생",
+      "summary": "1982년 IBM PC의 8 KiB BIOS 저작권 장벽을 클린룸 역공학으로 돌파하며 호환기종 시장을 연 Compaq의 기술사와 산업적 유산을 짚어 봅니다. Deskpro 386과 Flex Architecture, 그리고 IBM MCA에 맞선 EISA 버스 전쟁과 특허 분쟁을 통해 업계 표준의 주도권이 이동한 과정을 비교하고, SystemPro와 ProLiant로 x86 서버 시장을 개척하며 PC 대중화를 이끈 1990년대의 전성기를 정리합니다. 마지막으로 Dell의 주문생산 직판 구조와 대형 인수전의 후폭풍 속에서 Compaq이 HP에 합병되기까지의 구조적 원인과 오늘날 데이터센터에 남은 유산을 살펴봅니다.",
+      "date": "2026-12-10",
+      "duration_label": "11:57",
+      "theme_color": "yellow",
+      "tags": [
+        "Compaq",
+        "컴팩",
+        "IBM",
+        "BIOS",
+        "바이오스"
+      ],
+      "youtube_id": "45wKEzFabZY"
     }
   }
 }
