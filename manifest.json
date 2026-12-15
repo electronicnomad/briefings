@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-12T22:34:12",
+  "updated_at": "2026-12-16T00:39:25",
   "episodes": {
     "gundam/2026-11-21-space-colony-physics-and-settings": {
       "episode_key": "gundam/2026-11-21-space-colony-physics-and-settings",
@@ -192,6 +192,54 @@
         "건담 센티넬"
       ],
       "youtube_id": "2yb7ijQygO4"
+    },
+    "gundam/2026-12-11-minovsky-craft-flight-history": {
+      "episode_key": "gundam/2026-12-11-minovsky-craft-flight-history",
+      "program_id": "gundam",
+      "show_ko": "우주세기역사가의 다락방",
+      "stem": "2026-12-11-minovsky-craft-flight-history",
+      "href": "gundam/2026-12-11-minovsky-craft-flight-history/index.html",
+      "channel_href": "2026-12-11-minovsky-craft-flight-history/index.html",
+      "thumb_rel": "gundam/2026-12-11-minovsky-craft-flight-history/thumbnail.png",
+      "channel_thumb_rel": "2026-12-11-minovsky-craft-flight-history/thumbnail.png",
+      "has_thumb": true,
+      "title": "미노프스키 크래프트와 미노프스키 플라이트: 무엇이 다르고, 어떻게 만들어졌나?",
+      "summary": "우주세기 전함과 모빌슈트가 지구 중력을 거슬러 하늘을 나는 두 핵심 기술, 미노프스키 크래프트와 미노프스키 플라이트의 원리적 차이와 현실 제작사 속 탄생 비화를 살펴봅니다. 화이트베이스의 '공중 후진' 연출을 수습하기 위해 태어난 크래프트 설정이 토미노 요시유키의 소설과 1990년대 설정집의 충돌을 거쳐, 2021년과 2026년 극장판 『섬광의 하사웨이』에서 어떻게 '미노프스키 플라이트'로 재정립되었는지 되짚어 봅니다.",
+      "date": "2026-12-11",
+      "duration_label": "11:14",
+      "theme_color": "green",
+      "tags": [
+        "기동전사 건담",
+        "우주세기",
+        "미노프스키 크래프트",
+        "미노프스키 플라이트",
+        "미노프스키 드라이브"
+      ],
+      "youtube_id": "RHXOuuCE3Vk"
+    },
+    "gundam/2026-12-12-gundam-beam-saber-last-shooting": {
+      "episode_key": "gundam/2026-12-12-gundam-beam-saber-last-shooting",
+      "program_id": "gundam",
+      "show_ko": "우주세기역사가의 다락방",
+      "stem": "2026-12-12-gundam-beam-saber-last-shooting",
+      "href": "gundam/2026-12-12-gundam-beam-saber-last-shooting/index.html",
+      "channel_href": "2026-12-12-gundam-beam-saber-last-shooting/index.html",
+      "thumb_rel": "gundam/2026-12-12-gundam-beam-saber-last-shooting/thumbnail.png",
+      "channel_thumb_rel": "2026-12-12-gundam-beam-saber-last-shooting/thumbnail.png",
+      "has_thumb": true,
+      "title": "건담의 빔 사벨은 라이트세이버를 베꼈을까? 그리고 스타워즈 포스터와 라스트 슈팅",
+      "summary": "기동전사 건담의 상징 무기인 빔 사벨이 스타워즈의 라이트세이버를 모방했는지 제작진의 엇갈린 1차 증언과 우주세기 공식 설정의 변천을 통해 짚어 봅니다. 아울러 1977년 스타워즈 포스터와 RX-78-2의 라스트 슈팅 구도 사이의 유사성을 공식 사료와 팬덤 해석으로 나누어 비교합니다.",
+      "date": "2026-12-12",
+      "duration_label": "07:05",
+      "theme_color": "yellow",
+      "tags": [
+        "기동전사 건담",
+        "빔 사벨",
+        "라이트세이버",
+        "스타워즈",
+        "라스트 슈팅"
+      ],
+      "youtube_id": "gyDYsfKT6Wg"
     },
     "oslab/2026-11-14-commercial-unix-to-linux-migration": {
       "episode_key": "oslab/2026-11-14-commercial-unix-to-linux-migration",
@@ -480,6 +528,30 @@
         "바이오스"
       ],
       "youtube_id": "45wKEzFabZY"
+    },
+    "oslab/2026-12-10-ibm-os-history-architecture": {
+      "episode_key": "oslab/2026-12-10-ibm-os-history-architecture",
+      "program_id": "oslab",
+      "show_ko": "전자유목민의 운영체제 연구소",
+      "stem": "2026-12-10-ibm-os-history-architecture",
+      "href": "oslab/2026-12-10-ibm-os-history-architecture/index.html",
+      "channel_href": "2026-12-10-ibm-os-history-architecture/index.html",
+      "thumb_rel": "oslab/2026-12-10-ibm-os-history-architecture/thumbnail.png",
+      "channel_thumb_rel": "2026-12-10-ibm-os-history-architecture/thumbnail.png",
+      "has_thumb": true,
+      "title": "IBM OS/2의 40년: 80286 보호 모드에서 Windows NT의 탄생과 ArcaOS까지",
+      "summary": "1980년대 후반 MS-DOS의 640KiB 메모리 한계를 넘기 위해 IBM과 Microsoft가 공동 설계한 차세대 운영체제 OS/2의 탄생부터 결별, 그리고 2026년 ArcaOS로 이어지는 40년 계보를 살펴봅니다. Intel 80286 보호 모드의 물리적 족쇄와 80386 32비트 평면 모델 전환, MVDM·Win-OS/2 가상화와 객체지향 WPS, HPFS·JFS 파일시스템 구조를 경쟁 운영체제인 Windows 3.x·95·NT와 대조해 비교합니다. 아울러 금융 ATM과 뉴욕 지하철 등 미션 크리티컬 현업에서 장수한 기술적 배경과 SIQ 병목·드라이버 생태계 한계까지 함께 짚어 봅니다.",
+      "date": "2026-12-10",
+      "duration_label": "11:35",
+      "theme_color": "yellow",
+      "tags": [
+        "IBM",
+        "OS/2",
+        "오에스투",
+        "Microsoft",
+        "Windows NT"
+      ],
+      "youtube_id": "eOmlM_9MIuw"
     }
   }
 }

@@ -1,0 +1,2777 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme-color="yellow">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IBM OS/2의 40년: 80286 보호 모드에서 Windows NT의 탄생과 ArcaOS까지 — 전자유목민의 운영체제 연구소</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Noto+Sans+KR:wght@500;700;900&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="canonical" href="https://electronicnomad.net/briefings/oslab/2026-12-10-ibm-os-history-architecture/" />
+  <meta property="og:url" content="https://electronicnomad.net/briefings/oslab/2026-12-10-ibm-os-history-architecture/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="전자유목민의 운영체제 연구소 (electronicnomad&#x27;s Operating System Lab)" />
+  <meta property="og:title" content="IBM OS/2의 40년: 80286 보호 모드에서 Windows NT의 탄생과 ArcaOS까지" />
+  <meta property="og:description" content="1980년대 후반 MS-DOS의 640KiB 메모리 한계를 넘기 위해 IBM과 Microsoft가 공동 설계한 차세대 운영체제 OS/2의 탄생부터 결별, 그리고 2026년 ArcaOS로 이어지는 40년 계보를 살펴봅니다. Intel 80286 보호 모드의 물리적 족쇄와 80386 32비트 평면 모델 전환, MVDM·Win-OS/2 가상화와 객체지향 WPS, HPFS·JFS 파일시스템 구조를 경쟁 운영체제인 Windows 3.x·95·NT와 대조해 비교합니다. 아울러 금융 ATM과 뉴욕 지하철 등 미션 크리티컬 현업에서 장수한 기술적 배경과 SIQ 병목·드라이버 생태계 한계까지 함께 짚어 봅니다." />
+  <meta property="og:image" content="https://electronicnomad.net/briefings/oslab/2026-12-10-ibm-os-history-architecture/thumbnail.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <style>
+    :root {
+      --vox-accent: #FFF200;
+      --vox-on-accent: #131313;
+      --vox-marker: #FFF200;
+      --vox-pale: #FDFACE;
+      --vox-pale-soft: rgba(253, 250, 206, 0.55);
+      --vox-chart-primary: #1D5BFF;
+      --vox-chart-area: rgba(29, 91, 255, 0.09);
+      --vox-yellow: #FFF200;
+      --vox-yellow-pale: #FDFACE;
+      --vox-ink: #131313;
+      --vox-muted: #4A4A4A;
+      --vox-subtle: #636363;
+      --vox-bg: #FFFFFF;
+      --vox-callout: #FBFBFB;
+      --vox-paper-tint: #F6F4EE;
+      --vox-hairline: #E9E9E9;
+      --vox-cobalt: #1D5BFF;
+      --vox-emerald: #0B875B;
+      --vox-coral: #EE0033;
+      --font-sans: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-serif: 'Nanum Myeongjo', Georgia, 'Times New Roman', serif;
+      --font-mono: 'Roboto Mono', 'Noto Sans Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--vox-bg);
+      color: var(--vox-ink);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-serif);
+      color: var(--vox-ink);
+      background: var(--vox-bg);
+      line-height: 1.75;
+    }
+
+    /* Top Vox.com Signature Accent Masthead */
+    .vox-masthead {
+      background: var(--vox-yellow);
+      border-bottom: 1px solid var(--vox-ink);
+      padding: 14px 24px;
+    }
+
+    .vox-masthead-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .vox-brand {
+      display: flex;
+      align-items: baseline;
+      gap: 6px 12px;
+      flex-wrap: wrap;
+      text-decoration: none;
+      color: var(--vox-ink);
+      word-break: keep-all;
+    }
+
+    .vox-brand-ko {
+      font-family: var(--font-sans);
+      font-weight: 900;
+      font-size: 19px;
+      letter-spacing: -0.02em;
+    }
+
+    .vox-brand-en {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--vox-ink);
+      opacity: 0.78;
+    }
+
+    .vox-nav {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .vox-nav a {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--vox-ink);
+      text-decoration: none;
+      padding-bottom: 2px;
+      border-bottom: 1px solid transparent;
+    }
+
+    .vox-nav a:hover {
+      border-bottom-color: var(--vox-ink);
+    }
+
+    /* Sticky 54px Accent Context Bar on Scroll (Live Vox.com Pattern) */
+    .vox-sticky-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 54px;
+      background: var(--vox-yellow);
+      border-bottom: 1px solid var(--vox-ink);
+      z-index: 200;
+      transform: translateY(-105%);
+      transition: transform 0.2s ease;
+      display: flex;
+      align-items: center;
+    }
+
+    .vox-sticky-bar.is-visible {
+      transform: translateY(0);
+    }
+
+    .vox-sticky-inner {
+      max-width: 1080px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .vox-sticky-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .vox-sticky-part {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      background: var(--vox-ink);
+      color: var(--vox-yellow);
+      padding: 3px 8px;
+      white-space: nowrap;
+    }
+
+    .vox-sticky-title {
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--vox-ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .vox-sticky-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .vox-sticky-play {
+      background: var(--vox-ink);
+      color: var(--vox-yellow);
+      border: none;
+      padding: 6px 12px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .vox-sticky-progress {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 3px;
+      width: 0%;
+      background: var(--vox-ink);
+    }
+
+    /* Vox Signature Link Treatment (Zero Radius, Inset Highlighter Hover) */
+    .vox-link {
+      color: var(--vox-ink);
+      text-decoration: none;
+      box-shadow: inset 0 -1px 0 0 var(--vox-ink);
+      transition: box-shadow 0.14s ease;
+    }
+
+    .vox-link:hover {
+      box-shadow: inset 0 -9px 0 0 var(--vox-marker);
+    }
+
+    /* Dotted Baseline Utility (4px Repeat Pitch) */
+    .vox-dotted-baseline {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='2' viewBox='0 0 4 2'%3E%3Ccircle cx='1' cy='1' r='0.85' fill='%23131313'/%3E%3C/svg%3E");
+      background-repeat: repeat-x;
+      background-position: 0 1.06em;
+      background-size: 4px 2px;
+      padding-bottom: 3px;
+    }
+
+    /* Feature Hero Header */
+    .vox-hero {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 52px 24px 32px;
+      border-bottom: 1px dotted var(--vox-ink);
+    }
+
+    .vox-rubric-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .vox-badge-yellow {
+      background: var(--vox-yellow);
+      color: var(--vox-ink);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 4px 9px;
+    }
+
+    .vox-kicker-mono {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--vox-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vox-kicker-unit {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--vox-subtle);
+      border-left: 1px solid var(--vox-hairline);
+      padding-left: 10px;
+    }
+
+    .vox-hero-h1 {
+      font-family: var(--font-sans);
+      font-weight: 900;
+      font-size: clamp(32px, 4.4vw, 48px);
+      line-height: 1.16;
+      letter-spacing: -0.025em;
+      margin: 0 0 20px;
+      word-break: keep-all;
+    }
+
+    .vox-hero-dek {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: clamp(18px, 2.1vw, 22px);
+      line-height: 1.55;
+      color: var(--vox-muted);
+      margin: 0 0 26px;
+      word-break: keep-all;
+    }
+
+    .vox-byline-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-top: 16px;
+      border-top: 1px solid var(--vox-hairline);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--vox-subtle);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vox-tags-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .vox-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--vox-muted);
+      background: var(--vox-paper-tint);
+      padding: 3px 8px;
+    }
+
+    .vox-asset-links {
+      margin-top: 12px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--vox-subtle);
+    }
+
+    /* Inline Podcast Audio Player (Zero Drop-Shadow, 1px Hairline + 12px Yellow Top Bar) */
+    .vox-audio-card {
+      max-width: 860px;
+      margin: 28px auto 8px;
+      padding: 0 24px;
+    }
+
+    .vox-player-main {
+      background: var(--vox-callout);
+      border-top: 12px solid var(--vox-yellow);
+      border-left: 1px solid var(--vox-hairline);
+      border-right: 1px solid var(--vox-hairline);
+      border-bottom: 1px solid var(--vox-hairline);
+      padding: 20px 22px;
+      display: flex;
+      align-items: flex-start;
+      gap: 18px;
+    }
+
+    .vox-play-btn {
+      width: 54px;
+      height: 54px;
+      background: var(--vox-yellow);
+      border: 1.5px solid var(--vox-ink);
+      color: var(--vox-ink);
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .vox-play-btn:hover {
+      background: var(--vox-ink);
+      color: var(--vox-yellow);
+    }
+
+    .vox-player-TrackCol {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .vox-player-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .vox-player-controls-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .vox-player-ctrl-btn {
+      background: #FFFFFF;
+      border: 1px solid var(--vox-hairline);
+      color: var(--vox-ink);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      cursor: pointer;
+    }
+
+    .vox-player-ctrl-btn.is-active {
+      background: var(--vox-yellow-pale);
+      border-color: var(--vox-ink);
+    }
+
+    .vox-time-mono {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--vox-ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vox-scrubber {
+      position: relative;
+      height: 10px;
+      background: #E5E2DA;
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
+
+    .vox-scrubber-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      background: var(--vox-ink);
+    }
+
+    .vox-scrubber-tick {
+      position: absolute;
+      top: -2px;
+      bottom: -2px;
+      width: 2px;
+      background: var(--vox-bg);
+      border-right: 1px solid var(--vox-ink);
+      z-index: 2;
+    }
+
+    .vox-chapter-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .vox-chapter-chip {
+      background: #FFFFFF;
+      border: 1px solid var(--vox-hairline);
+      padding: 4px 9px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--vox-ink);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .vox-chapter-chip:hover {
+      background: var(--vox-yellow-pale);
+      border-color: var(--vox-ink);
+    }
+
+    .vox-chip-time {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--vox-subtle);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vox-video-drawer {
+      border-left: 1px solid var(--vox-hairline);
+      border-right: 1px solid var(--vox-hairline);
+      border-bottom: 1px solid var(--vox-hairline);
+      background: #0F1011;
+      padding: 16px;
+    }
+
+    .vox-video-drawer video {
+      width: 100%;
+      max-height: 480px;
+      display: block;
+    }
+
+    /* Main Article Stream */
+    .vox-main {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 24px 24px 88px;
+    }
+
+    .vox-article-section {
+      margin-top: 44px;
+    }
+
+    .vox-sec-header {
+      max-width: 720px;
+      margin: 0 auto 28px;
+      padding-top: 28px;
+      border-top: 1px dotted var(--vox-ink);
+    }
+
+    .vox-sec-kicker-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .vox-brick-inline {
+      display: inline-block;
+      width: 36px;
+      height: 8px;
+      background: var(--vox-yellow);
+    }
+
+    .vox-brick-70 {
+      display: block;
+      width: 70px;
+      height: 14px;
+      background: var(--vox-yellow);
+      margin-bottom: 10px;
+    }
+
+    .vox-sec-time-mono {
+      margin-left: auto;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--vox-subtle);
+    }
+
+    .vox-sec-title {
+      font-family: var(--font-sans);
+      font-weight: 900;
+      font-size: clamp(24px, 3.1vw, 34px);
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+      margin: 0 0 10px;
+      word-break: keep-all;
+    }
+
+    .vox-sec-dek {
+      font-family: var(--font-serif);
+      font-size: 17.5px;
+      line-height: 1.5;
+      color: var(--vox-muted);
+      margin: 0;
+      word-break: keep-all;
+    }
+
+    /* Section Key Takeaways Box */
+    .vox-section-brief {
+      max-width: 660px;
+      margin: 0 auto 30px;
+      background: var(--vox-callout);
+      border-top: 6px solid var(--vox-yellow);
+      border-left: 1px solid var(--vox-hairline);
+      border-right: 1px solid var(--vox-hairline);
+      border-bottom: 1px solid var(--vox-hairline);
+      padding: 18px 22px;
+    }
+
+    .vox-brief-list {
+      list-style: none;
+      padding: 0;
+      margin: 12px 0 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .vox-brief-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.45;
+      color: var(--vox-ink);
+      word-break: keep-all;
+    }
+
+    .vox-step-circle {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--vox-yellow);
+      color: var(--vox-ink);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    /* Paragraph Subheads & Body Prose (640px Measure + Timestamp Gutter) */
+    .vox-para-subhead {
+      max-width: 640px;
+      margin: 34px auto 10px;
+    }
+
+    .vox-subhead-kicker {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--vox-subtle);
+      margin-bottom: 4px;
+    }
+
+    .vox-para-h3 {
+      font-family: var(--font-sans);
+      font-weight: 900;
+      font-size: 21px;
+      line-height: 1.28;
+      margin: 0;
+      color: var(--vox-ink);
+      word-break: keep-all;
+    }
+
+    .vox-para-block {
+      max-width: 720px;
+      margin: 0 auto 22px;
+      display: grid;
+      grid-template-columns: 64px minmax(0, 640px);
+      gap: 16px;
+      align-items: baseline;
+      padding: 6px 8px;
+      border-left: 3px solid transparent;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .vox-para-block.is-playing {
+      background: var(--vox-pale-soft);
+      border-left-color: var(--vox-accent);
+    }
+
+    .vox-para-gutter {
+      text-align: right;
+    }
+
+    .vox-para-time,
+    .vox-para-time-static {
+      background: transparent;
+      border: none;
+      padding: 2px 4px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--vox-subtle);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vox-para-time {
+      cursor: pointer;
+    }
+
+    .vox-para-time:hover {
+      background: var(--vox-yellow);
+      color: var(--vox-ink);
+    }
+
+    .vox-prose {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 19px;
+      line-height: 1.82;
+      letter-spacing: -0.005em;
+      color: var(--vox-ink);
+      word-break: keep-all;
+    }
+
+    .vox-prose.has-dropcap::first-letter {
+      float: left;
+      font-family: var(--font-sans);
+      font-weight: 900;
+      font-size: 54px;
+      line-height: 0.92;
+      padding: 4px 10px 0 0;
+      color: var(--vox-ink);
+    }
+
+    /* Shared Inline Visual Figure Frame */
+    .vox-figure {
+      margin: 34px auto 38px;
+      background: var(--vox-callout);
+      border-left: 1px solid var(--vox-hairline);
+      border-right: 1px solid var(--vox-hairline);
+      border-bottom: 1px solid var(--vox-hairline);
+      padding: 26px 28px;
+    }
+
+    .vox-box-head-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .vox-kicker-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .vox-seek-chip {
+      background: #FFFFFF;
+      border: 1px solid var(--vox-hairline);
+      padding: 3px 9px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--vox-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vox-seek-chip:hover {
+      background: var(--vox-yellow);
+      border-color: var(--vox-ink);
+      color: var(--vox-ink);
+    }
+
+    .vox-seek-icon {
+      font-size: 9px;
+    }
+
+    .vox-fig-title {
+      font-family: var(--font-sans);
+      font-weight: 900;
+      font-size: clamp(20px, 2.4vw, 26px);
+      line-height: 1.22;
+      letter-spacing: -0.02em;
+      margin: 0 0 6px;
+      color: var(--vox-ink);
+      word-break: keep-all;
+    }
+
+    .vox-fig-dek {
+      font-family: var(--font-serif);
+      font-size: 15.5px;
+      line-height: 1.48;
+      color: var(--vox-muted);
+      margin: 0 0 20px;
+      word-break: keep-all;
+    }
+
+    .vox-fig-source {
+      margin-top: 18px;
+      padding-top: 10px;
+      border-top: 1px solid var(--vox-hairline);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.4;
+      color: var(--vox-subtle);
+    }
+
+    /* 1. Concept Card (12px Accent Top Bar) */
+    .vox-concept-box {
+      max-width: 720px;
+      border-top: 12px solid var(--vox-yellow);
+    }
+
+    .vox-concept-term {
+      font-family: var(--font-sans);
+      font-weight: 900;
+      font-size: 27px;
+      line-height: 1.2;
+      margin: 4px 0 14px;
+    }
+
+    .vox-concept-def {
+      font-family: var(--font-serif);
+      font-size: 17px;
+      line-height: 1.68;
+      color: var(--vox-ink);
+      margin: 0 0 16px;
+      word-break: keep-all;
+    }
+
+    .vox-concept-points {
+      list-style: none;
+      padding: 14px 0 0;
+      margin: 0;
+      border-top: 1px dotted var(--vox-ink);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .vox-concept-points li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.45;
+      word-break: keep-all;
+    }
+
+    /* 1b. Archival Hardware Photo Card (12px Accent Top Bar + 2-Column Matte Frame) */
+    .vox-hardware-figure {
+      border-top: 12px solid var(--vox-yellow);
+    }
+
+    .vox-hardware-grid {
+      display: grid;
+      grid-template-columns: 1.06fr 0.94fr;
+      gap: 24px;
+      align-items: center;
+      margin-top: 8px;
+    }
+
+    .vox-hardware-frame {
+      background: #161614;
+      border: 2px solid var(--vox-ink);
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 220px;
+    }
+
+    .vox-hardware-frame img {
+      width: 100%;
+      max-height: 320px;
+      height: auto;
+      object-fit: contain;
+      display: block;
+    }
+
+    .vox-hardware-meta {
+      min-width: 0;
+    }
+
+    /* 2. Horizontal Bar & Line Chart Figures (8px Accent Top Bar) */
+    .vox-chart-figure {
+      border-top: 8px solid var(--vox-yellow);
+    }
+
+    .vox-hbar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .vox-hbar-row {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      gap: 16px;
+      align-items: center;
+      padding-bottom: 12px;
+      border-bottom: 1px dotted #D5D2C8;
+    }
+
+    .vox-hbar-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .vox-hbar-label {
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--vox-muted);
+      text-align: right;
+      line-height: 1.3;
+      word-break: keep-all;
+    }
+
+    .vox-hbar-row.is-highlight .vox-hbar-label {
+      font-weight: 900;
+      color: var(--vox-ink);
+    }
+
+    .vox-hbar-track {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-left: 2px solid var(--vox-ink);
+      min-height: 36px;
+    }
+
+    .vox-hbar-fill {
+      height: 28px;
+      background: #78746C;
+      min-width: 6px;
+    }
+
+    .vox-hbar-fill.is-highlight {
+      background: var(--vox-chart-primary);
+      border-right: 5px solid var(--vox-accent);
+    }
+
+    .vox-hbar-val {
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--vox-ink);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vox-hbar-val.is-highlight {
+      background: var(--vox-yellow);
+      padding: 2px 8px;
+    }
+
+    .vox-svg-wrap {
+      width: 100%;
+      margin-top: 10px;
+      background: #FFFFFF;
+      border: 1px solid var(--vox-hairline);
+      padding: 8px;
+    }
+
+    .vox-svg-wrap svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* 3. Split Compare Zebra Table (6px Accent Top Bar + Pale Highlight Column) */
+    .vox-table-figure {
+      border-top: 6px solid var(--vox-yellow);
+    }
+
+    .vox-table-scroll {
+      overflow-x: auto;
+      margin-top: 16px;
+    }
+
+    .vox-compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #FFFFFF;
+      border: 1px solid var(--vox-hairline);
+    }
+
+    .vox-compare-table th,
+    .vox-compare-table td {
+      padding: 13px 16px;
+      text-align: left;
+      vertical-align: middle;
+      word-break: keep-all;
+    }
+
+    .vox-compare-table thead tr {
+      border-bottom: 2px solid var(--vox-ink);
+      background: #F5F3EE;
+    }
+
+    .vox-th-dim {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--vox-subtle);
+      border-right: 1px dotted var(--vox-ink);
+      width: 22%;
+    }
+
+    .vox-th-left {
+      font-family: var(--font-sans);
+      font-size: 15.5px;
+      font-weight: 900;
+      color: var(--vox-muted);
+      border-right: 1px dotted var(--vox-ink);
+      width: 39%;
+    }
+
+    .vox-th-right {
+      font-family: var(--font-sans);
+      font-size: 15.5px;
+      font-weight: 900;
+      color: var(--vox-ink);
+      background: var(--vox-yellow-pale);
+      width: 39%;
+    }
+
+    .vox-sq-yellow {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      background: var(--vox-yellow);
+      border: 1.5px solid var(--vox-ink);
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+
+    .vox-compare-table tbody tr {
+      border-bottom: 1px solid var(--vox-hairline);
+    }
+
+    .vox-compare-table tbody tr:nth-child(even) {
+      background: #FAF8F3;
+    }
+
+    .vox-td-dim {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--vox-muted);
+      border-right: 1px dotted var(--vox-ink);
+    }
+
+    .vox-td-left {
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      font-weight: 500;
+      color: var(--vox-muted);
+      border-right: 1px dotted var(--vox-ink);
+      line-height: 1.45;
+    }
+
+    .vox-td-right {
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--vox-ink);
+      background: var(--vox-pale-soft);
+      line-height: 1.45;
+    }
+
+    .vox-compare-table tbody tr:nth-child(even) .vox-td-right {
+      background: var(--vox-yellow-pale);
+    }
+
+    /* 4. Flow Diagram Cards */
+    .vox-flow-figure {
+      border-top: 6px solid var(--vox-ink);
+    }
+
+    .vox-flow-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .vox-flow-card {
+      background: #FFFFFF;
+      border-top: 3px solid var(--vox-ink);
+      border-left: 1px solid var(--vox-hairline);
+      border-right: 1px solid var(--vox-hairline);
+      border-bottom: 1px solid var(--vox-hairline);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .vox-flow-card.is-final {
+      background: var(--vox-yellow-pale);
+      border-top: 6px solid var(--vox-yellow);
+    }
+
+    .vox-flow-step-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .vox-flow-title {
+      font-family: var(--font-sans);
+      font-size: 16px;
+      font-weight: 900;
+      line-height: 1.3;
+      color: var(--vox-ink);
+      word-break: keep-all;
+    }
+
+    .vox-flow-sub {
+      margin: 4px 0 0;
+      padding-top: 8px;
+      border-top: 1px dotted #D5D2C8;
+      font-family: var(--font-serif);
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--vox-muted);
+      word-break: keep-all;
+    }
+
+    .vox-flow-takeaway {
+      margin: 16px 0 0;
+      border-left: 4px solid var(--vox-yellow);
+      padding-left: 14px;
+      font-family: var(--font-serif);
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--vox-ink);
+    }
+
+    /* 5. Stat Callout */
+    .vox-stat-figure {
+      max-width: 680px;
+      border-top: 1px solid var(--vox-hairline);
+    }
+
+    .vox-stat-number {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: clamp(40px, 6vw, 62px);
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      margin: 6px 0 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vox-stat-number span {
+      box-shadow: inset 0 -12px 0 0 var(--vox-marker);
+      padding: 0 4px;
+    }
+
+    .vox-stat-headline {
+      font-family: var(--font-sans);
+      font-size: 21px;
+      font-weight: 900;
+      line-height: 1.3;
+      margin: 0 0 6px;
+      word-break: keep-all;
+    }
+
+    .vox-stat-label {
+      font-family: var(--font-serif);
+      font-size: 15.5px;
+      color: var(--vox-muted);
+      margin: 0;
+    }
+
+    /* 6. Pull Quote / Article Highlight */
+    .vox-pullquote {
+      max-width: 680px;
+      border-top: 1px solid var(--vox-hairline);
+    }
+
+    .vox-pullquote blockquote {
+      margin: 8px 0 0;
+      font-family: var(--font-serif);
+      font-size: 19px;
+      line-height: 1.72;
+      color: var(--vox-ink);
+      word-break: keep-all;
+    }
+
+    .vox-highlight {
+      background: transparent;
+      color: var(--vox-ink);
+      font-weight: 700;
+      box-shadow: inset 0 -10px 0 0 var(--vox-marker);
+      padding: 0 2px;
+    }
+
+    /* 7. Summary Checklist (The Bottom Line) */
+    .vox-bottomline {
+      max-width: 720px;
+      border-top: 12px solid var(--vox-yellow);
+    }
+
+    .vox-check-list {
+      list-style: none;
+      padding: 0;
+      margin: 18px 0 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .vox-check-item {
+      background: #FFFFFF;
+      border: 1px solid var(--vox-hairline);
+      border-left-width: 5px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .vox-check-item.is-proven {
+      border-left-color: var(--vox-emerald);
+    }
+
+    .vox-check-item.is-key {
+      border-left-color: var(--vox-yellow);
+    }
+
+    .vox-check-item.is-caution {
+      border-left-color: var(--vox-coral);
+    }
+
+    .vox-check-icon {
+      width: 24px;
+      height: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      background: var(--vox-paper-tint);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .vox-check-item.is-key .vox-check-icon {
+      background: var(--vox-yellow);
+    }
+
+    .vox-check-text {
+      font-family: var(--font-sans);
+      font-size: 15.5px;
+      font-weight: 700;
+      line-height: 1.45;
+      color: var(--vox-ink);
+      margin-top: 2px;
+      word-break: keep-all;
+    }
+
+    /* References & Footer */
+    .vox-references {
+      max-width: 720px;
+      margin: 64px auto 0;
+      padding-top: 28px;
+      border-top: 2px solid var(--vox-ink);
+    }
+
+    .vox-ref-heading {
+      font-family: var(--font-sans);
+      font-size: 20px;
+      font-weight: 900;
+      margin: 6px 0 16px;
+    }
+
+    .vox-ref-list {
+      margin: 0;
+      padding-left: 22px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.75;
+      color: var(--vox-muted);
+    }
+
+    .vox-footer {
+      border-top: 1px solid var(--vox-hairline);
+      background: var(--vox-paper-tint);
+      padding: 28px 24px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--vox-subtle);
+    }
+
+    .vox-footer-inner {
+      max-width: 860px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    @media (max-width: 720px) {
+      .vox-para-block {
+        grid-template-columns: 1fr;
+        gap: 4px;
+      }
+      .vox-para-gutter {
+        text-align: left;
+      }
+      .vox-hbar-row {
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+      .vox-hbar-label {
+        text-align: left;
+      }
+      .vox-player-main {
+        flex-direction: column;
+      }
+      .vox-hardware-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+      }
+    }
+
+    .vox-yt-card {
+      max-width: 860px;
+      margin: 28px auto 8px;
+      padding: 0 24px;
+    }
+
+    .vox-yt-shell {
+      background: var(--vox-callout);
+      border-top: 12px solid var(--vox-yellow);
+      border-left: 1px solid var(--vox-hairline);
+      border-right: 1px solid var(--vox-hairline);
+      border-bottom: 1px solid var(--vox-hairline);
+      padding: 18px 22px 20px;
+    }
+
+    .vox-yt-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .vox-yt-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #111317;
+      border: 1px solid var(--vox-ink);
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .vox-yt-stage[hidden] {
+      display: none;
+    }
+
+    .vox-yt-stage iframe,
+    .vox-yt-stage #vox-yt-player {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .vox-yt-poster {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: block;
+      text-decoration: none;
+      color: #FFFFFF;
+      z-index: 2;
+    }
+
+    .vox-yt-poster[hidden] {
+      display: none;
+    }
+
+    .vox-yt-poster img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: brightness(0.86);
+    }
+
+    .vox-yt-poster-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: rgba(17, 19, 23, 0.42);
+      text-align: center;
+      padding: 18px;
+    }
+
+    .vox-yt-poster-cta {
+      background: var(--vox-yellow);
+      color: var(--vox-ink);
+      border: 1.5px solid var(--vox-ink);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 9px 18px;
+      letter-spacing: 0.04em;
+    }
+
+    .vox-yt-poster-note {
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, 0.92);
+      background: rgba(17, 19, 23, 0.72);
+      padding: 4px 10px;
+    }
+
+    .vox-yt-pending {
+      max-width: 860px;
+      margin: 24px auto 6px;
+      padding: 0 24px;
+    }
+
+    .vox-yt-pending-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      background: var(--vox-callout);
+      border-top: 6px solid var(--vox-yellow);
+      border-left: 1px solid var(--vox-hairline);
+      border-right: 1px solid var(--vox-hairline);
+      border-bottom: 1px solid var(--vox-hairline);
+      padding: 14px 20px;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      color: var(--vox-muted);
+    }
+
+  </style>
+</head>
+<body>
+  <header class="vox-masthead">
+    <div class="vox-masthead-inner">
+      <a href="../index.html" class="vox-brand">
+        <span class="vox-brand-ko">전자유목민의 운영체제 연구소</span>
+        <span class="vox-brand-en">ELECTRONICNOMAD&#x27;S OPERATING SYSTEM LAB</span>
+      </a>
+      <nav class="vox-nav" aria-label="아티클 섹션 이동">
+        <a href="../index.html">CHANNEL</a><a href="../../index.html">ALL ARCHIVES</a><a href="#sec-1">PROLOGUE</a><a href="#sec-2">PART 01</a><a href="#sec-3">PART 02</a><a href="#sec-4">PART 03</a><a href="#sec-5">PART 04</a><a href="#sec-6">BOTTOM LINE</a>
+      </nav>
+    </div>
+  </header>
+
+  <div id="vox-sticky-bar" class="vox-sticky-bar" aria-hidden="true">
+    <div class="vox-sticky-inner">
+      <div class="vox-sticky-left">
+        <span id="vox-sticky-part" class="vox-sticky-part">PROLOGUE</span>
+        <span class="vox-sticky-title">IBM OS/2의 40년: 80286 보호 모드에서 Windows NT의 탄생과 ArcaOS까지</span>
+      </div>
+      <div class="vox-sticky-right"><button type="button" id="vox-sticky-yt-play" class="vox-sticky-play">&#9654; WATCH</button></div>
+    </div>
+    <div id="vox-sticky-progress" class="vox-sticky-progress"></div>
+  </div>
+
+  <header id="vox-hero" class="vox-hero">
+    <div class="vox-rubric-row">
+      <span class="vox-badge-yellow">EXPLANATORY BRIEFING</span>
+      <span class="vox-kicker-mono">IBM OS/2의 역사</span>
+    </div>
+    <h1 class="vox-hero-h1"><span class="vox-dotted-baseline">IBM OS/2의 40년: 80286 보호 모드에서 Windows NT의 탄생과 ArcaOS까지</span></h1>
+    <p class="vox-hero-dek">1980년대 후반 MS-DOS의 640KiB 메모리 한계를 넘기 위해 IBM과 Microsoft가 공동 설계한 차세대 운영체제 OS/2의 탄생부터 결별, 그리고 2026년 ArcaOS로 이어지는 40년 계보를 살펴봅니다. Intel 80286 보호 모드의 물리적 족쇄와 80386 32비트 평면 모델 전환, MVDM·Win-OS/2 가상화와 객체지향 WPS, HPFS·JFS 파일시스템 구조를 경쟁 운영체제인 Windows 3.x·95·NT와 대조해 비교합니다. 아울러 금융 ATM과 뉴욕 지하철 등 미션 크리티컬 현업에서 장수한 기술적 배경과 SIQ 병목·드라이버 생태계 한계까지 함께 짚어 봅니다.</p>
+    <div class="vox-byline-bar">
+      <span>BY <strong>전자유목민의 운영체제 연구소</strong> · 2026-12-10</span>
+      <span>오디오 11:35 · 읽기 약 9분 (4,717자)</span>
+    </div>
+    <div class="vox-tags-row">
+      <span class="vox-tag">#IBM</span><span class="vox-tag">#OS/2</span><span class="vox-tag">#오에스투</span><span class="vox-tag">#Microsoft</span><span class="vox-tag">#Windows NT</span>
+    </div>
+    
+  </header>
+
+  
+
+  
+  <section class="vox-yt-card" aria-label="YouTube 영상 브리핑 플레이어">
+    <div class="vox-yt-shell">
+      <div class="vox-yt-head">
+        <span class="vox-kicker-mono">YOUTUBE BRIEFING · WATCH &amp; FOLLOW</span>
+        <div class="vox-player-controls-right">
+          <button type="button" id="vox-yt-autofollow-btn" class="vox-player-ctrl-btn is-active" title="재생 중인 문단 자동 하이라이트 및 스크롤">문단 추적 ON</button>
+          <button type="button" id="vox-yt-toggle-stage" class="vox-player-ctrl-btn">영상 접기</button>
+          <span id="vox-yt-time-label" class="vox-time-mono">00:00 / 11:35</span>
+          <a class="vox-player-ctrl-btn" style="text-decoration:none;" href="https://youtu.be/eOmlM_9MIuw" target="_blank" rel="noopener">YouTube &#8599;</a>
+        </div>
+      </div>
+      <div id="vox-yt-stage" class="vox-yt-stage">
+        <div id="vox-yt-player"></div>
+        <a id="vox-yt-poster" class="vox-yt-poster" href="https://youtu.be/eOmlM_9MIuw" target="_blank" rel="noopener" hidden>
+          <img src="thumbnail.png" alt="YouTube 에피소드 썸네일" />
+          <span class="vox-yt-poster-overlay">
+            <span class="vox-yt-poster-cta">&#9654; YouTube에서 영상 재생</span>
+            <span class="vox-yt-poster-note">GitHub Pages(HTTPS) 또는 로컬 HTTP 서버에서는 이 화면에서 바로 재생되며 문단 타임스탬프가 연동됩니다.</span>
+          </span>
+        </a>
+      </div>
+      <div id="vox-yt-scrubber" class="vox-scrubber" role="slider" tabindex="0" aria-label="영상 탐색 바" aria-valuemin="0" aria-valuemax="695" aria-valuenow="0">
+        <div id="vox-yt-scrubber-fill" class="vox-scrubber-fill"></div>
+        <span class="vox-scrubber-tick" style="left: 7.26%;" title="PART 01"></span><span class="vox-scrubber-tick" style="left: 29.05%;" title="PART 02"></span><span class="vox-scrubber-tick" style="left: 51.39%;" title="PART 03"></span><span class="vox-scrubber-tick" style="left: 72.07%;" title="PART 04"></span><span class="vox-scrubber-tick" style="left: 92.68%;" title="CONCLUSION · THE BOTTOM LINE"></span>
+      </div>
+      <div class="vox-chapter-row">
+        <button type="button" class="vox-chapter-chip" data-seek="0.00"><span class="vox-chip-time">00:00</span> PROLOGUE · BRIEFING OVERVIEW</button><button type="button" class="vox-chapter-chip" data-seek="50.46"><span class="vox-chip-time">00:50</span> PART 01</button><button type="button" class="vox-chapter-chip" data-seek="201.88"><span class="vox-chip-time">03:22</span> PART 02</button><button type="button" class="vox-chapter-chip" data-seek="357.15"><span class="vox-chip-time">05:57</span> PART 03</button><button type="button" class="vox-chapter-chip" data-seek="500.91"><span class="vox-chip-time">08:21</span> PART 04</button><button type="button" class="vox-chapter-chip" data-seek="644.14"><span class="vox-chip-time">10:44</span> CONCLUSION · THE BOTTOM LINE</button>
+      </div>
+    </div>
+  </section>
+
+  <main class="vox-main">
+    
+            <section class="vox-article-section" id="sec-1" data-sec-kicker="PROLOGUE · BRIEFING OVERVIEW" data-sec-title="IBM OS/2의 40년: 80286 보호 모드에서 Windows NT의 탄생과 ArcaOS까지">
+              
+              
+              
+                
+                <div class="vox-para-block" data-start="0.000" data-end="24.280" id="turn-1">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="0.000" title="00:00 구간부터 재생">00:00</button></div>
+                  <p class="vox-prose has-dropcap">안녕하세요, 전자유목민의 운영체제 연구소입니다. 오늘은 MS-DOS의 육백사십 키비바이트 메모리 장벽을 넘기 위해 IBM과 Microsoft가 공동 설계한 운영체제, IBM OS/2의 역사를 살펴보겠습니다. 데스크톱 시장에서는 Windows에 밀렸지만, 보호 모드 멀티태스킹의 기틀을 먼저 다진 핵심 시스템입니다.</p>
+                </div>
+                
+                
+                
+                <div class="vox-para-block" data-start="24.280" data-end="50.460" id="turn-2">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="24.280" title="00:24 구간부터 재생">00:24</button></div>
+                  <p class="vox-prose">특히 은행 현금자동입출금기와 뉴욕 지하철 같은 미션 크리티컬 현장에서 오래 살아남은 기술적 배경에 주목해야 합니다. 이번 시간에는 하드웨어 제약과 가상화, 파일시스템 설계를 Windows 진영과 대조해 비교해 보겠습니다. 아울러 구조적 병목과 결별의 이유, 그리고 ArcaOS로 이어지는 사십 년의 유산까지 짚어 보겠습니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-hardware-figure" data-beat-id="beat_004">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-badge-yellow">ARCHIVE PHOTO</span>
+          <span class="vox-kicker-mono">MISSION CRITICAL · HARDWARE</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="24.28" title="오디오 00:24 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 00:24</button>
+      </div>
+      <div class="vox-hardware-grid">
+        <div class="vox-hardware-frame">
+          <img src="images/beat_004_ibm_ps_2_atm_terminal.jpg" alt="IBM PS/2 &amp; ATM Terminal" loading="lazy" />
+        </div>
+        <div class="vox-hardware-meta">
+          <h3 class="vox-concept-term"><span class="vox-dotted-baseline">IBM PS/2 &amp; ATM Terminal</span></h3>
+          <p class="vox-concept-def">은행 ATM과 교통 제어 시스템 등 고가용성 현업에서 장기간 가동된 OS/2 기반 시스템</p>
+          <ul class="vox-concept-points"><li><span class="vox-step-circle">1</span><span>무중단 24/7 미션 크리티컬 가동</span></li><li><span class="vox-step-circle">2</span><span>안정적 프로세스 격리 및 보호</span></li><li><span class="vox-step-circle">3</span><span>현업 특화 디바이스 드라이버</span></li></ul>
+        </div>
+      </div>
+      <figcaption class="vox-fig-source">— Photo: <a class="vox-link" href="https://commons.wikimedia.org/wiki/File:IBM_PS2_P70_(2).jpg" target="_blank" rel="noopener noreferrer">Wikström, Johan</a> · <a class="vox-link" href="https://creativecommons.org/licenses/by/3.0" target="_blank" rel="noopener noreferrer">CC BY 3.0</a></figcaption>
+    </figure>
+    
+                
+            </section>
+            
+            <section class="vox-article-section" id="sec-2" data-sec-kicker="PART 01" data-sec-title="DOS의 640KiB 장벽과 80286 보호 모드의 족쇄: OS/2 1.x의 탄생">
+              
+            <header class="vox-sec-header">
+              <div class="vox-sec-kicker-row">
+                <span class="vox-brick-inline" aria-hidden="true"></span>
+                <span class="vox-kicker-mono">PART 01</span>
+                <span class="vox-sec-time-mono">00:50</span>
+              </div>
+              <h2 class="vox-sec-title">DOS의 640KiB 장벽과 80286 보호 모드의 족쇄: OS/2 1.x의 탄생</h2>
+              <p class="vox-sec-dek">IBM과 Microsoft의 JDA 체결과 80286 세그먼트·리셋 핵 한계</p>
+            </header>
+            
+              
+    <aside class="vox-section-brief" aria-label="이 파트의 핵심 논점">
+      <div class="vox-kicker-mono">KEY TAKEAWAYS · PART 01</div>
+      <ul class="vox-brief-list">
+        <li><span class="vox-step-circle">1</span><span>1985년 IBM-Microsoft JDA 체결 및 OS/2 1.0 출시</span></li><li><span class="vox-step-circle">2</span><span>80286 16비트 세그먼트(64KiB) 및 리얼 모드 복귀 불가</span></li><li><span class="vox-step-circle">3</span><span>Triple Fault 등 CPU 리셋 우회로 1ms 이상 지연 발생</span></li><li><span class="vox-step-circle">4</span><span>OS/2 1.1 PM GUI 및 1.2 HPFS·REXX 도입</span></li>
+      </ul>
+    </aside>
+    
+              
+                
+                <div class="vox-para-block" data-start="50.460" data-end="90.210" id="turn-3">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="50.460" title="00:50 구간부터 재생">00:50</button></div>
+                  <p class="vox-prose">천구백팔십오 년 팔월 IBM과 Microsoft는 MS-DOS의 육백사십 키비바이트 메모리 장벽과 리얼 모드의 제약을 넘기 위해 공동개발계약을 맺고 OS/2 개발에 착수했습니다. 기존 도스는 프로그램 하나가 전체 메모리를 독점하는 구조여서 선점형 멀티태스킹이나 메모리 보호가 불가능했습니다. 반면 OS/2는 천구백팔십칠 년 텍스트 모드의 일점영 버전을 시작으로 그래픽 인터페이스와 HPFS 파일 시스템을 차례로 도입하며 보호 모드 운영체제의 기틀을 세웠습니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-table-figure" data-beat-id="beat_008">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-brick-inline" aria-hidden="true"></span>
+          <span class="vox-kicker-mono">아키텍처 대조</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="65.28" title="오디오 01:05 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 01:05</button>
+      </div>
+      <h3 class="vox-fig-title">단일 독점 DOS vs 보호 모드 OS</h3>
+      <p class="vox-fig-dek">선점형 멀티태스킹과 메모리 보호의 부재</p>
+      <div class="vox-table-scroll">
+        <table class="vox-compare-table">
+          <thead>
+            <tr>
+              <th class="vox-th-dim">DIMENSION</th>
+              <th class="vox-th-left">기존 MS-DOS</th>
+              <th class="vox-th-right"><span class="vox-sq-yellow" aria-hidden="true"></span>보호 모드 OS/2</th>
+            </tr>
+          </thead>
+          <tbody>
+            
+            <tr>
+              <td class="vox-td-dim">메모리 점유</td>
+              <td class="vox-td-left">단일 프로그램 전체 독점</td>
+              <td class="vox-td-right">태스크별 독립 공간 격리</td>
+            </tr>
+            
+            <tr>
+              <td class="vox-td-dim">멀티태스킹</td>
+              <td class="vox-td-left">불가 (단일 작업)</td>
+              <td class="vox-td-right">선점형 멀티태스킹 지원</td>
+            </tr>
+            
+            <tr>
+              <td class="vox-td-dim">주소 한계</td>
+              <td class="vox-td-left">640 KiB 리얼 모드</td>
+              <td class="vox-td-right">최대 16 MiB 확장</td>
+            </tr>
+            
+          </tbody>
+        </table>
+      </div>
+      
+    </figure>
+    
+                
+                
+                <div class="vox-para-subhead">
+                  <span class="vox-subhead-kicker">세그먼트 64KiB 제한</span>
+                  <h3 class="vox-para-h3">Intel 80286 보호 모드</h3>
+                </div>
+                
+                <div class="vox-para-block" data-start="90.210" data-end="128.290" id="turn-4">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="90.210" title="01:30 구간부터 재생">01:30</button></div>
+                  <p class="vox-prose">핵심 기반이었던 Intel 팔공이팔육 프로세서는 이십사 비트 주소 버스로 최대 십육 메비바이트 메모리를 지원했습니다. 권한을 나누는 링 보호 계층과 메모리 구역을 정의하는 지디티 및 엘디티 테이블을 도입해, 누구나 드나들던 단층 창고를 출입 통제가 되는 대형 건물로 바꾼 셈입니다. 다만 실제로 물리적 방을 나눈 것은 아니고 하드웨어 테이블로 주소 접근 권한을 검사하는 구조이며, 단일 세그먼트 크기가 육십사 키비바이트로 묶여 대용량 데이터를 다룰 때마다 세그먼트를 교체해야 하는 제약이 남았습니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-hardware-figure" data-beat-id="beat_010">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-badge-yellow">ARCHIVE PHOTO</span>
+          <span class="vox-kicker-mono">HARDWARE ARCHIVE · 16-BIT CPU</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="90.21" title="오디오 01:30 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 01:30</button>
+      </div>
+      <div class="vox-hardware-grid">
+        <div class="vox-hardware-frame">
+          <img src="images/beat_010_intel_80286_microprocessor.jpg" alt="Intel 80286 Microprocessor" loading="lazy" />
+        </div>
+        <div class="vox-hardware-meta">
+          <h3 class="vox-concept-term"><span class="vox-dotted-baseline">Intel 80286 Microprocessor</span></h3>
+          <p class="vox-concept-def">24비트 주소 버스와 보호 모드를 도입한 OS/2 1.x의 기반 프로세서</p>
+          <ul class="vox-concept-points"><li><span class="vox-step-circle">1</span><span>24비트 주소 버스 (16 MiB)</span></li><li><span class="vox-step-circle">2</span><span>Ring 0~3 하드웨어 보호</span></li><li><span class="vox-step-circle">3</span><span>16비트 세그먼트 아키텍처</span></li></ul>
+        </div>
+      </div>
+      <figcaption class="vox-fig-source">— Photo: <a class="vox-link" href="https://commons.wikimedia.org/wiki/File:Intel_80286_die2.JPG" target="_blank" rel="noopener noreferrer">Pauli Rautakorpi</a> · <a class="vox-link" href="https://creativecommons.org/licenses/by/3.0" target="_blank" rel="noopener noreferrer">CC BY 3.0</a></figcaption>
+    </figure>
+    
+                
+                
+                <div class="vox-para-subhead">
+                  <span class="vox-subhead-kicker">리얼 모드 복귀 불가</span>
+                  <h3 class="vox-para-h3">강제 리셋과 Triple Fault</h3>
+                </div>
+                
+                <div class="vox-para-block" data-start="128.290" data-end="164.520" id="turn-5">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="128.290" title="02:08 구간부터 재생">02:08</button></div>
+                  <p class="vox-prose">더 치명적인 아키텍처의 족쇄는 팔공이팔육에 보호 모드에서 리얼 모드로 되돌아가는 명령어가 아예 없었다는 점입니다. OS/2 안에서 기존 MS-DOS 프로그램을 실행하는 호환 박스를 돌리려면, 결국 프로세서를 강제로 재부팅해 리얼 모드로 복귀시켜야 했습니다. 엔지니어들은 키보드 입력을 담당하는 팔공사이 컨트롤러에 리셋 신호를 보내거나 치명적 예외인 트리플 폴트를 의도적으로 일으켜 프로세서를 초기화하는 편법을 썼고, 이로 인해 모드 전환마다 상당한 지연이 발생했습니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-concept-box" data-beat-id="beat_019">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-badge-yellow">EXPLAINER</span>
+          <span class="vox-kicker-mono">KERNEL WORKAROUND</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="153.71" title="오디오 02:34 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 02:34</button>
+      </div>
+      <h3 class="vox-concept-term"><span class="vox-dotted-baseline">Triple Fault 리셋</span></h3>
+      <p class="vox-concept-def">이중 폴트 처리 중 다시 예외를 고의로 발생시켜 CPU가 스스로 초기화(리얼 모드 복귀)하도록 유도하는 편법</p>
+      <ul class="vox-concept-points"><li><span class="vox-step-circle">1</span><span>8042 리셋보다 빠른 우회</span></li><li><span class="vox-step-circle">2</span><span>모드 전환마다 오버헤드</span></li><li><span class="vox-step-circle">3</span><span>아키텍처 한계의 상징</span></li></ul>
+      <figcaption class="vox-fig-source">— Source: IBM OS/2 1.0-1.3 Technical Reference</figcaption>
+    </figure>
+    
+                
+                
+                <div class="vox-para-subhead">
+                  <span class="vox-subhead-kicker">요구 RAM 2MiB</span>
+                  <h3 class="vox-para-h3">80286 고수와 양사 균열</h3>
+                </div>
+                
+                <div class="vox-para-block" data-start="164.520" data-end="201.880" id="turn-6">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="164.520" title="02:45 구간부터 재생">02:45</button></div>
+                  <p class="vox-prose">하드웨어 제약에 시장 환경까지 겹치며 초기 안착은 쉽지 않았습니다. OS/2 일점영은 일점오에서 이 메비바이트의 메모리를 요구하고 삼백이십오 달러에 별매되었는데, 마침 천구백팔십칠 년과 팔십팔 년 DRAM 가격 폭등기와 맞물려 대중화에 큰 장벽이 되었습니다. 무엇보다 기존 팔공이팔육 호환성을 고수한 IBM과 삼십이 비트 팔공삼팔육으로 직행하자던 Microsoft의 아키텍처 견해 차이는, 훗날 양사가 결별하는 첫 번째 불씨가 되었습니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-table-figure" data-beat-id="beat_023">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-brick-inline" aria-hidden="true"></span>
+          <span class="vox-kicker-mono">아키텍처 갈등</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="185.68" title="오디오 03:06 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 03:06</button>
+      </div>
+      <h3 class="vox-fig-title">80286 고수 IBM vs 80386 직행 Microsoft</h3>
+      <p class="vox-fig-dek">차세대 프로세서 전략을 둘러싼 균열</p>
+      <div class="vox-table-scroll">
+        <table class="vox-compare-table">
+          <thead>
+            <tr>
+              <th class="vox-th-dim">DIMENSION</th>
+              <th class="vox-th-left">IBM</th>
+              <th class="vox-th-right"><span class="vox-sq-yellow" aria-hidden="true"></span>Microsoft</th>
+            </tr>
+          </thead>
+          <tbody>
+            
+            <tr>
+              <td class="vox-td-dim">목표 CPU</td>
+              <td class="vox-td-left">80286 호환성 고수</td>
+              <td class="vox-td-right">32비트 80386 직행</td>
+            </tr>
+            
+            <tr>
+              <td class="vox-td-dim">설계 우선순위</td>
+              <td class="vox-td-left">기존 하드웨어 보호</td>
+              <td class="vox-td-right">32비트 평면 주소 공간</td>
+            </tr>
+            
+          </tbody>
+        </table>
+      </div>
+      
+    </figure>
+    
+                
+            </section>
+            
+            <section class="vox-article-section" id="sec-3" data-sec-kicker="PART 02" data-sec-title="32비트 전환과 OS/2 2.0 코어 아키텍처: Ring 2, MVDM, 그리고 WPS">
+              
+            <header class="vox-sec-header">
+              <div class="vox-sec-kicker-row">
+                <span class="vox-brick-inline" aria-hidden="true"></span>
+                <span class="vox-kicker-mono">PART 02</span>
+                <span class="vox-sec-time-mono">03:22</span>
+              </div>
+              <h2 class="vox-sec-title">32비트 전환과 OS/2 2.0 코어 아키텍처: Ring 2, MVDM, 그리고 WPS</h2>
+              <p class="vox-sec-dek">평면 메모리 모델, IOPL 세그먼트, 가상화 및 객체지향 셸</p>
+            </header>
+            
+              
+    <aside class="vox-section-brief" aria-label="이 파트의 핵심 논점">
+      <div class="vox-kicker-mono">KEY TAKEAWAYS · PART 02</div>
+      <ul class="vox-brief-list">
+        <li><span class="vox-step-circle">1</span><span>OS/2 2.0에서 80386 32비트 평면 모델 및 페이징 도입</span></li><li><span class="vox-step-circle">2</span><span>Ring 0/3 외 Ring 2(IOPL) 세그먼트로 고속 I/O 분리</span></li><li><span class="vox-step-circle">3</span><span>MVDM과 Win-OS/2로 DOS·Windows 앱 개별 VM 격리</span></li><li><span class="vox-step-circle">4</span><span>SOM 기반 순수 객체지향 데스크톱 WPS 구현</span></li>
+      </ul>
+    </aside>
+    
+              
+                
+                <div class="vox-para-block" data-start="201.880" data-end="240.130" id="turn-7">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="201.880" title="03:22 구간부터 재생">03:22</button></div>
+                  <p class="vox-prose">Microsoft와 결별한 뒤 IBM이 1992년 사월 단독 출시한 OS/2 이점영은 팔공삼팔육 이상 CPU를 기반으로 한 본격적인 삼십이비트 선점형 멀티태스킹 운영체제였습니다. 이 시스템은 사 기비바이트 가상 주소 공간 중 하위 오백십이 메비바이트만 사용자 공간에 배정하고 나머지 삼점오 기비바이트를 커널에 할당했습니다. 넉넉한 커널 공간을 확보해 시스템 안정성과 대형 서브시스템 확장을 꾀했지만, 대용량 응용 프로그램이 쓸 주소 공간이 좁아지는 트레이드오프를 안았습니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-chart-figure" data-beat-id="beat_027">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-kicker-mono">KERNEL ALLOCATION</span>
+          <span class="vox-kicker-unit">UNIT: GiB</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="223.66" title="오디오 03:44 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 03:44</button>
+      </div>
+      <h3 class="vox-fig-title">커널에 7배 넓은 3.5 GiB를 할당한 OS/2 2.0</h3>
+      <p class="vox-fig-dek">시스템 안정성과 대형 서브시스템 확장 우선</p>
+      <div class="vox-hbar-list">
+        
+            <div class="vox-hbar-row">
+              <div class="vox-hbar-label">사용자 공간</div>
+              <div class="vox-hbar-track">
+                <div class="vox-hbar-fill" style="width: 11.1%;"></div>
+                <span class="vox-hbar-val">512 MiB</span>
+              </div>
+            </div>
+            
+            <div class="vox-hbar-row is-highlight">
+              <div class="vox-hbar-label">커널 공간</div>
+              <div class="vox-hbar-track">
+                <div class="vox-hbar-fill is-highlight" style="width: 78.0%;"></div>
+                <span class="vox-hbar-val is-highlight">3.5 GiB</span>
+              </div>
+            </div>
+            
+      </div>
+      <figcaption class="vox-fig-source">— Source: The Design of OS/2 (Deitel &amp; Kogan, 1992)</figcaption>
+    </figure>
+    
+                
+                
+                <div class="vox-para-subhead">
+                  <span class="vox-subhead-kicker">Ring 2 IOPL</span>
+                  <h3 class="vox-para-h3">중간 특권 계층과 Thunking</h3>
+                </div>
+                
+                <div class="vox-para-block" data-start="240.130" data-end="286.830" id="turn-8">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="240.130" title="04:00 구간부터 재생">04:00</button></div>
+                  <p class="vox-prose">권한 설계에서는 커널인 링 제로와 일반 앱인 링 쓰리 사이에 입출력 특권 레벨을 뜻하는 아이오피엘 계층인 링 투를 두었습니다. 건물로 치면 일반 출입자는 막되 설비 기사에게만 배관실 열쇠를 내어주어 그래픽과 프린터 서브시스템이 하드웨어 포트에 직접 접근하게 한 셈입니다. 다만 별도 공간이 아니라 CPU의 특권 비트로 접근을 통제하는 구조입니다. 여기에 기존 십육비트 세그먼트 주소와 삼십이비트 평면 주소를 변환하는 성킹 계층까지 얹히면서 하위 호환성은 지켰지만 변환 오버헤드와 드라이버 개발 난이도가 높아졌습니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-concept-box" data-beat-id="beat_029">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-badge-yellow">EXPLAINER</span>
+          <span class="vox-kicker-mono">x86 PROTECTION RING · I/O</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="240.13" title="오디오 04:00 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 04:00</button>
+      </div>
+      <h3 class="vox-concept-term"><span class="vox-dotted-baseline">Ring 2 (IOPL)</span></h3>
+      <p class="vox-concept-def">커널(Ring 0)과 일반 앱(Ring 3) 사이에서 직접 하드웨어 포트 I/O를 허용하는 중간 특권 계층</p>
+      <ul class="vox-concept-points"><li><span class="vox-step-circle">1</span><span>그래픽·프린터 서브시스템 전용</span></li><li><span class="vox-step-circle">2</span><span>커널 개입 없는 고속 포트 접근</span></li></ul>
+      <figcaption class="vox-fig-source">— Source: The Design of OS/2 (H.M. Deitel, M.S. Kogan, 1992)</figcaption>
+    </figure>
+    
+                
+                
+                <div class="vox-para-subhead">
+                  <span class="vox-subhead-kicker">V86 가상화 격리</span>
+                  <h3 class="vox-para-h3">MVDM·Win-OS/2 세션 격리</h3>
+                </div>
+                
+                <div class="vox-para-block" data-start="286.830" data-end="319.730" id="turn-9">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="286.830" title="04:47 구간부터 재생">04:47</button></div>
+                  <p class="vox-prose">하위 호환과 안정성의 결합은 가상 팔공팔육 모드를 활용한 MVDM과 Win-OS/2에서 정점을 찍었습니다. 가상 팔공팔육 모드는 삼십이비트 보호 모드 안에서 여러 개의 가상 도스 머신을 동시에 띄우는 CPU 기능입니다. 덕분에 개별 도스와 윈 십육 앱을 방화벽 쳐진 독립 세션에 격리해, 하나의 앱이 비정상 종료되어도 전체 시스템이 멈추던 Windows 삼점일과 달리 나머지 작업은 그대로 유지되었습니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-table-figure" data-beat-id="beat_037">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-brick-inline" aria-hidden="true"></span>
+          <span class="vox-kicker-mono">STABILITY COMPARISON</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="310.15" title="오디오 05:10 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 05:10</button>
+      </div>
+      <h3 class="vox-fig-title">단일 앱 크래시에도 멈추지 않는 OS/2 2.0</h3>
+      <p class="vox-fig-dek">Windows 3.1 대비 압도적인 프로세스 격리 수준</p>
+      <div class="vox-table-scroll">
+        <table class="vox-compare-table">
+          <thead>
+            <tr>
+              <th class="vox-th-dim">DIMENSION</th>
+              <th class="vox-th-left">Windows 3.1</th>
+              <th class="vox-th-right"><span class="vox-sq-yellow" aria-hidden="true"></span>OS/2 2.0 (MVDM)</th>
+            </tr>
+          </thead>
+          <tbody>
+            
+            <tr>
+              <td class="vox-td-dim">실행 구조</td>
+              <td class="vox-td-left">공유 주소 공간 기반</td>
+              <td class="vox-td-right">독립 VM 세션 격리</td>
+            </tr>
+            
+            <tr>
+              <td class="vox-td-dim">앱 오류 시</td>
+              <td class="vox-td-left">전체 시스템 마비</td>
+              <td class="vox-td-right">나머지 작업 정상 유지</td>
+            </tr>
+            
+          </tbody>
+        </table>
+      </div>
+      
+    </figure>
+    
+                
+                
+                <div class="vox-para-subhead">
+                  <span class="vox-subhead-kicker">최소 4~8MiB RAM</span>
+                  <h3 class="vox-para-h3">SOM과 WPS 객체지향 셸</h3>
+                </div>
+                
+                <div class="vox-para-block" data-start="319.730" data-end="357.150" id="turn-10">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="319.730" title="05:20 구간부터 재생">05:20</button></div>
+                  <p class="vox-prose">사용자 인터페이스에서도 시스템 객체 모델인 에스오엠 위에 올린 WPS는 파일과 프린터, 폴더를 모두 객체로 다루는 파격적인 구조를 선보였습니다. 이는 Windows 삼점일보다 한 세대 앞선 패러다임으로 후일 Windows 구십오 셸 설계에 직접적인 영향을 주었습니다. 하지만 이 모든 격리와 객체지향 계층을 감당하려면 당시 기준 사에서 팔 메비바이트 이상의 메모리가 필요했고, 십육비트와 삼십이비트 혼재 구조까지 겹치며 대중화와 드라이버 생태계 확장에 무거운 부담으로 남았습니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-concept-box" data-beat-id="beat_038">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-badge-yellow">EXPLAINER</span>
+          <span class="vox-kicker-mono">SOM · OBJECT-ORIENTED UI</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="319.73" title="오디오 05:20 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 05:20</button>
+      </div>
+      <h3 class="vox-concept-term"><span class="vox-dotted-baseline">WPS (Workplace Shell)</span></h3>
+      <p class="vox-concept-def">시스템 객체 모델(SOM) 위에서 파일, 프린터, 폴더를 모두 객체로 다루는 파격적 데스크톱 셸</p>
+      <ul class="vox-concept-points"><li><span class="vox-step-circle">1</span><span>드래그 앤 드롭 직관적 조작</span></li><li><span class="vox-step-circle">2</span><span>SOM 기반 순수 객체지향 구조</span></li></ul>
+      <figcaption class="vox-fig-source">— Source: The Design of OS/2 (H.M. Deitel, M.S. Kogan, 1992)</figcaption>
+    </figure>
+    
+                
+            </section>
+            
+            <section class="vox-article-section" id="sec-4" data-sec-kicker="PART 03" data-sec-title="HPFS·JFS 파일시스템과 미션 크리티컬 현업: ATM부터 뉴욕 지하철까지">
+              
+            <header class="vox-sec-header">
+              <div class="vox-sec-kicker-row">
+                <span class="vox-brick-inline" aria-hidden="true"></span>
+                <span class="vox-kicker-mono">PART 03</span>
+                <span class="vox-sec-time-mono">05:57</span>
+              </div>
+              <h2 class="vox-sec-title">HPFS·JFS 파일시스템과 미션 크리티컬 현업: ATM부터 뉴욕 지하철까지</h2>
+              <p class="vox-sec-dek">B-tree·Extents·저널링 혁신과 엔터프라이즈 장기 운용 사례</p>
+            </header>
+            
+              
+    <aside class="vox-section-brief" aria-label="이 파트의 핵심 논점">
+      <div class="vox-kicker-mono">KEY TAKEAWAYS · PART 03</div>
+      <ul class="vox-brief-list">
+        <li><span class="vox-step-circle">1</span><span>HPFS: B-tree 디렉터리 및 512B 섹터 Extents 할당</span></li><li><span class="vox-step-circle">2</span><span>JFS: 64비트 메타데이터 저널링 및 LVM 동적 확장 지원</span></li><li><span class="vox-step-circle">3</span><span>Warp Server Advanced SMP 및 WSeB로 최대 64 CPU(실제 16 CPU 테스트) SMP 서버 확장</span></li><li><span class="vox-step-circle">4</span><span>금융 ATM 및 뉴욕 지하철 MetroCard 등 30년 현업 운용</span></li>
+      </ul>
+    </aside>
+    
+              
+                
+                <div class="vox-para-block" data-start="357.150" data-end="392.400" id="turn-11">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="357.150" title="05:57 구간부터 재생">05:57</button></div>
+                  <p class="vox-prose">OS/2의 기술적 완성도는 파일시스템에서 뚜렷하게 드러납니다. 기존 팻 십육은 큰 클러스터 낭비와 순차 탐색 병목이 심했지만, HPFS는 도서관 분류 색인처럼 트리 구조인 비트리로 디렉터리를 관리합니다. 물론 사람이 걷는 게 아니라 디스크 헤드 이동을 줄이는 구조여서, 디스크를 팔 메비바이트 밴드로 나누고 중앙에 디렉터리를 배치했습니다. 또한 오백십이 바이트 섹터 단위 연속 할당인 익스텐트로 평균 내부 단편화를 이백오십육 바이트까지 줄였습니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-table-figure" data-beat-id="beat_043">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-brick-inline" aria-hidden="true"></span>
+          <span class="vox-kicker-mono">FILESYSTEM</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="362.21" title="오디오 06:02 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 06:02</button>
+      </div>
+      <h3 class="vox-fig-title">순차 탐색 FAT16을 넘어선 HPFS B-tree</h3>
+      <p class="vox-fig-dek">도서관 색인처럼 디렉터리 탐색 병목 해소</p>
+      <div class="vox-table-scroll">
+        <table class="vox-compare-table">
+          <thead>
+            <tr>
+              <th class="vox-th-dim">DIMENSION</th>
+              <th class="vox-th-left">FAT16</th>
+              <th class="vox-th-right"><span class="vox-sq-yellow" aria-hidden="true"></span>HPFS</th>
+            </tr>
+          </thead>
+          <tbody>
+            
+            <tr>
+              <td class="vox-td-dim">디렉터리</td>
+              <td class="vox-td-left">선형 순차 탐색</td>
+              <td class="vox-td-right">B-tree 색인 구조</td>
+            </tr>
+            
+            <tr>
+              <td class="vox-td-dim">할당 단위</td>
+              <td class="vox-td-left">대형 클러스터 낭비</td>
+              <td class="vox-td-right">512B 섹터 Extents</td>
+            </tr>
+            
+            <tr>
+              <td class="vox-td-dim">파일명</td>
+              <td class="vox-td-left">8.3 포맷 제한</td>
+              <td class="vox-td-right">최대 254자 지원</td>
+            </tr>
+            
+          </tbody>
+        </table>
+      </div>
+      <figcaption class="vox-fig-source">— Source: Inside HPFS (Microsoft Systems Journal)</figcaption>
+    </figure>
+    
+                
+                
+                <div class="vox-para-subhead">
+                  <span class="vox-subhead-kicker">1999년 2TiB 지원</span>
+                  <h3 class="vox-para-h3">JFS 저널링과 LVM 확장</h3>
+                </div>
+                
+                <div class="vox-para-block" data-start="392.400" data-end="429.730" id="turn-12">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="392.400" title="06:32 구간부터 재생">06:32</button></div>
+                  <p class="vox-prose">하지만 HPFS는 저널링이 없어 정전 시 전체 검사가 필요했고, 서버용 버전은 Microsoft 로열티 부담도 컸습니다. 이에 IBM은 1999년 워프 서버 포 이비즈니스에 육십사비트 파일시스템 JFS를 도입했습니다. 메타데이터 변경을 미리 기록하는 저널링으로 크래시 복구를 수 초로 줄이고, 최대 이 테비바이트 볼륨과 논리 볼륨 관리자인 엘브이엠의 동적 확장을 지원했습니다. 다만 초기에는 JFS 직접 부팅이 불가능한 전환기 제약도 있었습니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-concept-box" data-beat-id="beat_047">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-badge-yellow">EXPLAINER</span>
+          <span class="vox-kicker-mono">64-BIT · ENTERPRISE FS</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="402.26" title="오디오 06:42 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 06:42</button>
+      </div>
+      <h3 class="vox-concept-term"><span class="vox-dotted-baseline">JFS (Journaling File System)</span></h3>
+      <p class="vox-concept-def">IBM이 1999년 WSeB에 도입한 64비트 저널링 파일시스템</p>
+      <ul class="vox-concept-points"><li><span class="vox-step-circle">1</span><span>메타데이터 변경 사전 기록</span></li><li><span class="vox-step-circle">2</span><span>대용량 64비트 주소 공간</span></li><li><span class="vox-step-circle">3</span><span>LVM 기반 동적 볼륨 관리</span></li></ul>
+      <figcaption class="vox-fig-source">— Source: IBM Warp Server for e-business Technical Overview</figcaption>
+    </figure>
+    
+                
+                
+                <div class="vox-para-subhead">
+                  <span class="vox-subhead-kicker">1996년 서버 12.8%</span>
+                  <h3 class="vox-para-h3">ATM과 뉴욕 지하철의 심장</h3>
+                </div>
+                
+                <div class="vox-para-block" data-start="429.730" data-end="464.750" id="turn-13">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="429.730" title="07:10 구간부터 재생">07:10</button></div>
+                  <p class="vox-prose">이러한 저장소 신뢰성과 대칭형 다중 처리인 SMP 지원은 시장 지표의 흥미로운 괴리를 만들었습니다. 1996년 기준 OS/2의 데스크톱 점유율은 삼점삼 퍼센트에 그쳤지만, 서버 시장 점유율은 십이점팔 퍼센트에 달했습니다. 소비자용 앱 생태계에서는 밀렸으나, 연중무휴 가동이 필수인 금융권 에이티엠과 은행 창구 단말, 그리고 2025년 말까지 운영된 뉴욕 지하철 메트로카드 시스템의 핵심 플랫폼으로 채택된 결과입니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-hardware-figure" data-beat-id="beat_053">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-badge-yellow">ARCHIVE PHOTO</span>
+          <span class="vox-kicker-mono">HARDWARE ARCHIVE · FINANCE</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="448.25" title="오디오 07:28 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 07:28</button>
+      </div>
+      <div class="vox-hardware-grid">
+        <div class="vox-hardware-frame">
+          <img src="images/beat_053_financial_atm_terminal.jpg" alt="Financial ATM Terminal" loading="lazy" />
+        </div>
+        <div class="vox-hardware-meta">
+          <h3 class="vox-concept-term"><span class="vox-dotted-baseline">Financial ATM Terminal</span></h3>
+          <p class="vox-concept-def">OS/2 기반 무중단 제어 소프트웨어로 장기간 운용된 금융 ATM 단말</p>
+          <ul class="vox-concept-points"><li><span class="vox-step-circle">1</span><span>24시간 365일 연속 가동</span></li><li><span class="vox-step-circle">2</span><span>엄격한 메모리 보호</span></li><li><span class="vox-step-circle">3</span><span>글로벌 은행권 장기 채택</span></li></ul>
+        </div>
+      </div>
+      <figcaption class="vox-fig-source">— Photo: <a class="vox-link" href="https://commons.wikimedia.org/wiki/File:Bank_ATM_Waikanae_P1030361.jpg" target="_blank" rel="noopener noreferrer">Alan Tennyson</a> · <a class="vox-link" href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></figcaption>
+    </figure>
+    
+                
+                
+                <div class="vox-para-subhead">
+                  <span class="vox-subhead-kicker">24x365 무중단 가동</span>
+                  <h3 class="vox-para-h3">폐쇄망 인프라의 생존 논리</h3>
+                </div>
+                
+                <div class="vox-para-block" data-start="464.750" data-end="500.910" id="turn-14">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="464.750" title="07:45 구간부터 재생">07:45</button></div>
+                  <p class="vox-prose">당시 Windows 구십오와 구십팔은 십육비트 호환 구조가 섞여 장시간 연속 가동 시 시스템이 멈추는 위험이 컸습니다. 반면 OS/2는 엄격한 메모리 보호와 안정적인 파일시스템을 결합해 금융과 교통, 제조 폐쇄망에서 사실상 대체 불가능한 제어 플랫폼으로 자리 잡았습니다. 외부 인터넷과 단절된 미션 크리티컬 현장에서 엔지니어들이 최신 기능보다 예측 가능한 동작과 검증된 가동 안정성을 우선시한 전형적인 트레이드오프 사례로 볼 수 있습니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-concept-box" data-beat-id="beat_057">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-badge-yellow">EXPLAINER</span>
+          <span class="vox-kicker-mono">ENGINEERING · RELIABILITY</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="480.33" title="오디오 08:00 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 08:00</button>
+      </div>
+      <h3 class="vox-concept-term"><span class="vox-dotted-baseline">Mission-Critical Trade-off</span></h3>
+      <p class="vox-concept-def">외부 인터넷과 단절된 제어망에서 신기능 대신 검증된 안정성을 택한 설계</p>
+      <ul class="vox-concept-points"><li><span class="vox-step-circle">1</span><span>예측 가능한 결정론적 동작</span></li><li><span class="vox-step-circle">2</span><span>하드웨어·드라이버 검증 완료</span></li><li><span class="vox-step-circle">3</span><span>교체 비용 대비 압도적 신뢰</span></li></ul>
+      <figcaption class="vox-fig-source">— Source: Inside HPFS (Duncan, Microsoft Systems Journal)</figcaption>
+    </figure>
+    
+                
+            </section>
+            
+            <section class="vox-article-section" id="sec-5" data-sec-kicker="PART 04" data-sec-title="Microsoft와의 결별, SIQ 병목, 그리고 2026년 ArcaOS로 남은 유산">
+              
+            <header class="vox-sec-header">
+              <div class="vox-sec-kicker-row">
+                <span class="vox-brick-inline" aria-hidden="true"></span>
+                <span class="vox-kicker-mono">PART 04</span>
+                <span class="vox-sec-time-mono">08:21</span>
+              </div>
+              <h2 class="vox-sec-title">Microsoft와의 결별, SIQ 병목, 그리고 2026년 ArcaOS로 남은 유산</h2>
+              <p class="vox-sec-dek">NT OS/2의 변신, 생태계 고립, Workplace OS 실패와 현대 계승</p>
+            </header>
+            
+              
+    <aside class="vox-section-brief" aria-label="이 파트의 핵심 논점">
+      <div class="vox-kicker-mono">KEY TAKEAWAYS · PART 04</div>
+      <ul class="vox-brief-list">
+        <li><span class="vox-step-circle">1</span><span>1990년 Windows 3.0 성공 후 NT OS/2가 Windows NT로 전환</span></li><li><span class="vox-step-circle">2</span><span>SIQ 단일 입력 큐로 1개 GUI 앱 정지 시 전체 화면 먹통</span></li><li><span class="vox-step-circle">3</span><span>Win32 장벽과 Workplace OS(Mach 3.0) 20억 달러 실패</span></li><li><span class="vox-step-circle">4</span><span>Linux JFS 병합 및 2026년 ArcaOS 5.1.2로 계보 유지</span></li>
+      </ul>
+    </aside>
+    
+              
+                
+                <div class="vox-para-block" data-start="500.910" data-end="535.820" id="turn-15">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="500.910" title="08:21 구간부터 재생">08:21</button></div>
+                  <p class="vox-prose">1990년 Windows 삼점영이 크게 성공하자 Microsoft는 독자 노선을 택했습니다. 차세대 이식형 운영체제였던 엔티 OS/2는 윈삼십이 API 기반의 Windows 엔티로 방향을 틀었습니다. MVDM과 Win-OS/2의 뛰어난 호환성은 역설적으로 개발사들이 OS/2 전용 앱을 만들 유인을 낮췄습니다. 여기에 윈삼십이와 가상 장치 드라이버인 브이엑스디 미지원까지 겹쳐 1995년 이후 생태계 고립이 심화되었습니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-flow-figure" data-beat-id="beat_060">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-brick-inline" aria-hidden="true"></span>
+          <span class="vox-kicker-mono">노선 전환</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="507.99" title="오디오 08:28 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 08:28</button>
+      </div>
+      <h3 class="vox-fig-title">NT OS/2에서 Windows NT로의 선회</h3>
+      <div class="vox-flow-grid">
+        
+            <div class="vox-flow-card">
+              <div class="vox-flow-step-head">
+                <span class="vox-step-circle">1</span>
+                <span class="vox-kicker-mono">STEP 01</span>
+              </div>
+              <div class="vox-flow-title">Windows 3.0 흥행</div>
+              <p class="vox-flow-sub">1990년 시장 판도 변화</p>
+            </div>
+            
+            <div class="vox-flow-card">
+              <div class="vox-flow-step-head">
+                <span class="vox-step-circle">2</span>
+                <span class="vox-kicker-mono">STEP 02</span>
+              </div>
+              <div class="vox-flow-title">NT OS/2 방향 수정</div>
+              <p class="vox-flow-sub">Microsoft 독자 노선</p>
+            </div>
+            
+            <div class="vox-flow-card">
+              <div class="vox-flow-step-head">
+                <span class="vox-step-circle">3</span>
+                <span class="vox-kicker-mono">STEP 03</span>
+              </div>
+              <div class="vox-flow-title">Win32 API 채택</div>
+              <p class="vox-flow-sub">호환성 중심 재설계</p>
+            </div>
+            
+            <div class="vox-flow-card is-final">
+              <div class="vox-flow-step-head">
+                <span class="vox-step-circle">4</span>
+                <span class="vox-kicker-mono">STEP 04</span>
+              </div>
+              <div class="vox-flow-title">Windows NT 탄생</div>
+              <p class="vox-flow-sub">OS/2와의 결별 확정</p>
+            </div>
+            
+      </div>
+      <p class="vox-flow-takeaway">Win32 API를 중심에 둔 독자 운영체제 출범</p>
+      <figcaption class="vox-fig-source">— Source: Showstopper! (1994)</figcaption>
+    </figure>
+    
+                
+                
+                <div class="vox-para-subhead">
+                  <span class="vox-subhead-kicker">SIQ 단일 입력 큐</span>
+                  <h3 class="vox-para-h3">GUI 전체를 멈춘 SIQ 병목</h3>
+                </div>
+                
+                <div class="vox-para-block" data-start="535.820" data-end="571.230" id="turn-16">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="535.820" title="08:56 구간부터 재생">08:56</button></div>
+                  <p class="vox-prose">아키텍처 내부에서는 그래픽 계층인 프레젠테이션 매니저의 SIQ, 즉 단일 입력 큐가 치명적 병목이었습니다. 고속도로 차선은 여러 개인데 요금소가 하나뿐이라 앞차 한 대가 멈추면 뒷차가 모두 서는 구조와 같습니다. 다만 커널 연산 전체가 멈추는 것은 아니고, 마우스와 키보드 입력을 배분하는 단일 큐만 직렬화되어 막히는 현상입니다. 모든 앱이 큐를 공유한 OS/2는 스레드별 입력 큐를 분리한 Windows 엔티와 극명히 대조되었습니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-concept-box" data-beat-id="beat_063">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-badge-yellow">EXPLAINER</span>
+          <span class="vox-kicker-mono">GUI INPUT SUBSYSTEM</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="535.82" title="오디오 08:56 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 08:56</button>
+      </div>
+      <h3 class="vox-concept-term"><span class="vox-dotted-baseline">SIQ (Single Input Queue)</span></h3>
+      <p class="vox-concept-def">모든 GUI 애플리케이션이 마우스와 키보드 입력을 하나의 큐에서 공유하는 구조</p>
+      <ul class="vox-concept-points"><li><span class="vox-step-circle">1</span><span>Presentation Manager 핵심 계층</span></li><li><span class="vox-step-circle">2</span><span>단일 대기열 직렬 처리 방식</span></li><li><span class="vox-step-circle">3</span><span>1개 앱 정지 시 전체 입력 마비</span></li></ul>
+      <figcaption class="vox-fig-source">— Source: os2museum.com</figcaption>
+    </figure>
+    
+                
+                
+                <div class="vox-para-subhead">
+                  <span class="vox-subhead-kicker">투입 비용 20억 달러</span>
+                  <h3 class="vox-para-h3">Mach 3.0과 IPC 오버헤드</h3>
+                </div>
+                
+                <div class="vox-para-block" data-start="571.230" data-end="605.570" id="turn-17">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="571.230" title="09:31 구간부터 재생">09:31</button></div>
+                  <p class="vox-prose">IBM은 x86 종속을 벗어나려 약 이십억 달러를 투입해 마하 삼점영 마이크로커널 기반 워크플레이스 오에스를 추진했습니다. 마이크로커널은 핵심 기능만 커널에 남기고 파일시스템과 드라이버를 유저 공간 서버로 분리하는 구조입니다. 함수를 직접 호출하는 모놀리식 커널과 달리, 분리된 서버 간 통신인 아이피씨와 문맥 전환 비용이 크게 치솟았습니다. 결국 성능 저하와 설계 복잡성을 넘지 못하고 1996년 전면 취소되었습니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-table-figure" data-beat-id="beat_069">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-brick-inline" aria-hidden="true"></span>
+          <span class="vox-kicker-mono">성능 트레이드오프</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="589.61" title="오디오 09:50 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 09:50</button>
+      </div>
+      <h3 class="vox-fig-title">직접 호출 vs IPC 문맥 전환 비용</h3>
+      <p class="vox-fig-dek">모놀리식 대비 급증한 서버 간 통신 오버헤드</p>
+      <div class="vox-table-scroll">
+        <table class="vox-compare-table">
+          <thead>
+            <tr>
+              <th class="vox-th-dim">DIMENSION</th>
+              <th class="vox-th-left">모놀리식 커널</th>
+              <th class="vox-th-right"><span class="vox-sq-yellow" aria-hidden="true"></span>마이크로커널 (Mach)</th>
+            </tr>
+          </thead>
+          <tbody>
+            
+            <tr>
+              <td class="vox-td-dim">호출 방식</td>
+              <td class="vox-td-left">커널 내 함수 직접 호출</td>
+              <td class="vox-td-right">서버 간 IPC 메시지 전달</td>
+            </tr>
+            
+            <tr>
+              <td class="vox-td-dim">전환 비용</td>
+              <td class="vox-td-left">문맥 전환 오버헤드 최소</td>
+              <td class="vox-td-right">빈번한 문맥 전환으로 저하</td>
+            </tr>
+            
+          </tbody>
+        </table>
+      </div>
+      
+    </figure>
+    
+                
+                
+                <div class="vox-para-subhead">
+                  <span class="vox-subhead-kicker">2026년 3월 출시</span>
+                  <h3 class="vox-para-h3">JFS와 ArcaOS로 남은 유산</h3>
+                </div>
+                
+                <div class="vox-para-block" data-start="605.570" data-end="644.140" id="turn-18">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="605.570" title="10:06 구간부터 재생">10:06</button></div>
+                  <p class="vox-prose">데스크톱 시장은 내주었지만 OS/2의 설계 유산은 현대 시스템에 살아남았습니다. 저널링 파일시스템인 JFS 코드는 2002년 Linux 이점사점이공 커널에 병합되었고, 예외 처리와 커널 설계는 Windows 엔티로 이어졌습니다. OS/2 계보도 이컴스테이션을 거쳐 2026년 삼월 출시된 ArcaOS 오점일점이에 닿았습니다. 현대 부팅 표준인 UEFI와 대용량 파티션 방식인 GPT 지원을 개선해 지금도 레거시 산업 현장에서 상용 유지보수되고 있습니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-concept-box" data-beat-id="beat_071">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-badge-yellow">EXPLAINER</span>
+          <span class="vox-kicker-mono">MODERN KERNEL LEGACY</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="605.57" title="오디오 10:06 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 10:06</button>
+      </div>
+      <h3 class="vox-concept-term"><span class="vox-dotted-baseline">OS/2 아키텍처 유산</span></h3>
+      <p class="vox-concept-def">데스크톱 시장은 내주었으나 파일시스템과 커널 설계 원칙이 현대 OS에 이식됨</p>
+      <ul class="vox-concept-points"><li><span class="vox-step-circle">1</span><span>고성능 저널링 파일시스템</span></li><li><span class="vox-step-circle">2</span><span>구조적 예외 처리 메커니즘</span></li><li><span class="vox-step-circle">3</span><span>산업용 레거시 환경 계승</span></li></ul>
+      <figcaption class="vox-fig-source">— Source: Showstopper! (G. Pascal Zachary, 1994)</figcaption>
+    </figure>
+    
+                
+            </section>
+            
+            <section class="vox-article-section" id="sec-6" data-sec-kicker="CONCLUSION · THE BOTTOM LINE" data-sec-title="결론 및 향후 관전 포인트">
+              
+            <header class="vox-sec-header">
+              <div class="vox-sec-kicker-row">
+                <span class="vox-brick-inline" aria-hidden="true"></span>
+                <span class="vox-kicker-mono">CONCLUSION · THE BOTTOM LINE</span>
+                <span class="vox-sec-time-mono">10:44</span>
+              </div>
+              <h2 class="vox-sec-title">결론 및 향후 관전 포인트</h2>
+              <p class="vox-sec-dek">IBM OS/2의 역사</p>
+            </header>
+            
+              
+              
+                
+                <div class="vox-para-block" data-start="644.140" data-end="670.100" id="turn-19">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="644.140" title="10:44 구간부터 재생">10:44</button></div>
+                  <p class="vox-prose">IBM OS/2의 역사는 우수한 아키텍처만으로 플랫폼 패권을 지킬 수 없다는 교훈을 남겼습니다. 선점형 멀티태스킹과 견고한 파일시스템을 앞세웠지만, 드라이버 생태계와 SIQ 병목에서 Windows 진영에 밀렸습니다. 결국 운영체제의 성패는 기술적 완성도와 생태계 확장성의 균형에 달려 있습니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-table-figure" data-beat-id="beat_076">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-brick-inline" aria-hidden="true"></span>
+          <span class="vox-kicker-mono">ECOSYSTEM VS ARCHITECTURE</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="652.54" title="오디오 10:53 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 10:53</button>
+      </div>
+      <h3 class="vox-fig-title">기술 우위에도 생태계에서 밀린 OS/2</h3>
+      <p class="vox-fig-dek">OS/2의 강점과 Windows 진영과의 격차</p>
+      <div class="vox-table-scroll">
+        <table class="vox-compare-table">
+          <thead>
+            <tr>
+              <th class="vox-th-dim">DIMENSION</th>
+              <th class="vox-th-left">IBM OS/2</th>
+              <th class="vox-th-right"><span class="vox-sq-yellow" aria-hidden="true"></span>Windows 진영</th>
+            </tr>
+          </thead>
+          <tbody>
+            
+            <tr>
+              <td class="vox-td-dim">커널·파일</td>
+              <td class="vox-td-left">선점형 멀티태스킹·HPFS</td>
+              <td class="vox-td-right">초기 협력형·FAT 호환</td>
+            </tr>
+            
+            <tr>
+              <td class="vox-td-dim">입력 병목</td>
+              <td class="vox-td-left">단일 SIQ 구조적 병목</td>
+              <td class="vox-td-right">빠른 UI 응답성 개선</td>
+            </tr>
+            
+            <tr>
+              <td class="vox-td-dim">생태계</td>
+              <td class="vox-td-left">드라이버·앱 공급 부족</td>
+              <td class="vox-td-right">광범위한 서드파티 지원</td>
+            </tr>
+            
+          </tbody>
+        </table>
+      </div>
+      
+    </figure>
+    
+                
+                
+                <div class="vox-para-subhead">
+                  <span class="vox-subhead-kicker">2026년 ArcaOS</span>
+                  <h3 class="vox-para-h3">미션 크리티컬의 유산</h3>
+                </div>
+                
+                <div class="vox-para-block" data-start="670.100" data-end="695.010" id="turn-20">
+                  <div class="vox-para-gutter"><button type="button" class="vox-para-time" data-seek="670.100" title="11:10 구간부터 재생">11:10</button></div>
+                  <p class="vox-prose">그럼에도 OS/2는 금융 단말기와 교통 관제 같은 현업에서 긴 수명을 증명하며 ArcaOS로 계보를 이어가고 있습니다. 오늘날 클라우드와 임베디드 시스템을 설계할 때도 이러한 레거시 생존 원리를 되새겨 볼 가치가 충분합니다. 지금까지 전자유목민의 운영체제 연구소였습니다. 고맙습니다.</p>
+                </div>
+                
+    <figure class="vox-figure vox-bottomline" data-beat-id="beat_079">
+      <div class="vox-box-head-row">
+        <div class="vox-kicker-group">
+          <span class="vox-badge-yellow">THE BOTTOM LINE</span>
+          <span class="vox-kicker-mono">ENGINEERING TAKEAWAY</span>
+        </div>
+        <button type="button" class="vox-seek-chip" data-seek="679.84" title="오디오 11:20 지점부터 재생"><span class="vox-seek-icon" aria-hidden="true">&#9654;</span> 11:20</button>
+      </div>
+      <h3 class="vox-fig-title"><span class="vox-dotted-baseline">클라우드·임베디드 설계의 핵심 교훈</span></h3>
+      <p class="vox-fig-dek">OS/2 역사가 남긴 아키텍처 원칙</p>
+      <ul class="vox-check-list">
+        
+            <li class="vox-check-item is-proven">
+              <span class="vox-check-icon" aria-hidden="true">&#10003;</span>
+              <div>
+                <div class="vox-kicker-mono">VERIFIED</div>
+                <div class="vox-check-text">선점형 멀티태스킹·저널링의 선구적 구현</div>
+              </div>
+            </li>
+            
+            <li class="vox-check-item is-key">
+              <span class="vox-check-icon" aria-hidden="true">&#8594;</span>
+              <div>
+                <div class="vox-kicker-mono">KEY FACTOR</div>
+                <div class="vox-check-text">드라이버·개발자 생태계 확보가 성패 좌우</div>
+              </div>
+            </li>
+            
+            <li class="vox-check-item is-caution">
+              <span class="vox-check-icon" aria-hidden="true">&#10005;</span>
+              <div>
+                <div class="vox-kicker-mono">LIMITATION</div>
+                <div class="vox-check-text">SIQ 병목·폐쇄적 호환성으로 시장 고립</div>
+              </div>
+            </li>
+            
+      </ul>
+    </figure>
+    
+                
+            </section>
+            
+    
+        <section class="vox-references" aria-label="참고 문헌 및 기술 표준">
+          <div class="vox-kicker-mono">REFERENCES &amp; STANDARDS</div>
+          <h2 class="vox-ref-heading">참고 문헌 및 아키텍처 표준 레퍼런스</h2>
+          <ol class="vox-ref-list">
+            <li><span>IBM OS/2 1.0-1.3 Technical Reference</span></li><li><span>Inside OS/2 (Gordon Letwin, Microsoft Press, 1988)</span></li><li><a class="vox-link" href="https://en.wikipedia.org/wiki/OS/2" target="_blank" rel="noopener noreferrer">wikipedia.org</a></li><li><a class="vox-link" href="https://www.os2museum.com/wp/os2-history/os2-timeline/" target="_blank" rel="noopener noreferrer">os2museum.com</a></li><li><span>The Design of OS/2 (H.M. Deitel, M.S. Kogan, 1992)</span></li><li><span>IBM OS/2 2.0 Technical Library</span></li><li><span>Inside HPFS (Duncan, Microsoft Systems Journal)</span></li><li><span>IBM Warp Server for e-business Technical Overview</span></li><li><span>Showstopper! (G. Pascal Zachary, 1994)</span></li><li><span>Arca Noae ArcaOS 5.1.2 Release Notes (2026.03)</span></li><li><a class="vox-link" href="https://commons.wikimedia.org/wiki/File:IBM_PS2_P70_(2).jpg" target="_blank" rel="noopener noreferrer">[자료화면] IBM PS/2 &amp; ATM Terminal — Photo: Wikström, Johan (CC BY 3.0)</a> · <a class="vox-link" href="https://creativecommons.org/licenses/by/3.0" target="_blank" rel="noopener noreferrer">License</a></li><li><a class="vox-link" href="https://commons.wikimedia.org/wiki/File:Intel_80286_die2.JPG" target="_blank" rel="noopener noreferrer">[자료화면] Intel 80286 Microprocessor — Photo: Pauli Rautakorpi (CC BY 3.0)</a> · <a class="vox-link" href="https://creativecommons.org/licenses/by/3.0" target="_blank" rel="noopener noreferrer">License</a></li><li><span>Inside OS/2 (Gordon Letwin, 1988)</span></li><li><span>The Design of OS/2 (Deitel &amp; Kogan, 1992)</span></li><li><span>Inside HPFS (Microsoft Systems Journal)</span></li><li><a class="vox-link" href="https://commons.wikimedia.org/wiki/File:Bank_ATM_Waikanae_P1030361.jpg" target="_blank" rel="noopener noreferrer">[자료화면] Financial ATM Terminal — Photo: Alan Tennyson (CC BY-SA 4.0)</a> · <a class="vox-link" href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener noreferrer">License</a></li><li><span>Showstopper! (1994)</span></li><li><span>ArcaOS 5.1.2 Release Notes</span></li>
+          </ol>
+        </section>
+        
+  </main>
+
+  <footer class="vox-footer">
+    <div class="vox-footer-inner">
+      <span>전자유목민의 운영체제 연구소 (ELECTRONICNOMAD&#x27;S OPERATING SYSTEM LAB)</span>
+      <span>2026-12-10 · Deep-Dive Systems Engineering Briefing</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var audio = document.getElementById('vox-audio-el');
+      var video = document.getElementById('vox-video-el');
+      var playBtn = document.getElementById('vox-play-btn');
+      var playIcon = document.getElementById('vox-play-icon');
+      var stickyPlay = document.getElementById('vox-sticky-play');
+      var speedBtn = document.getElementById('vox-speed-btn');
+      var followBtn = document.getElementById('vox-autofollow-btn');
+      var toggleVideoBtn = document.getElementById('vox-toggle-video');
+      var videoDrawer = document.getElementById('vox-video-drawer');
+      var timeLabel = document.getElementById('vox-time-label');
+      var scrubber = document.getElementById('vox-scrubber');
+      var scrubberFill = document.getElementById('vox-scrubber-fill');
+      var stickyBar = document.getElementById('vox-sticky-bar');
+      var stickyPart = document.getElementById('vox-sticky-part');
+      var stickyProgress = document.getElementById('vox-sticky-progress');
+      var hero = document.getElementById('vox-hero');
+      var paraBlocks = Array.prototype.slice.call(document.querySelectorAll('.vox-para-block'));
+      var sectionEls = Array.prototype.slice.call(document.querySelectorAll('.vox-article-section'));
+
+      var speeds = [1.0, 1.25, 1.5, 1.75];
+      var speedIdx = 0;
+      var autoFollow = true;
+      var lastActivePara = null;
+      var fallbackDuration = 695.010;
+
+      function fmtTime(sec) {
+        var s = Math.max(0, Math.round(sec || 0));
+        var m = Math.floor(s / 60);
+        var r = s % 60;
+        if (m >= 60) {
+          var h = Math.floor(m / 60);
+          m = m % 60;
+          return h + ':' + (m < 10 ? '0' + m : m) + ':' + (r < 10 ? '0' + r : r);
+        }
+        return (m < 10 ? '0' + m : m) + ':' + (r < 10 ? '0' + r : r);
+      }
+
+      function getDuration() {
+        if (audio && audio.duration && isFinite(audio.duration) && audio.duration > 0) {
+          return audio.duration;
+        }
+        return fallbackDuration;
+      }
+
+      function updatePlayButtons(paused) {
+        if (playIcon) playIcon.innerHTML = paused ? '&#9654;' : '&#10074;&#10074;';
+        if (stickyPlay) {
+          stickyPlay.innerHTML = (paused ? '&#9654; LISTEN ' : '&#10074;&#10074; PAUSE ') + fmtTime(audio ? audio.currentTime : 0);
+        }
+      }
+
+      function togglePlay() {
+        if (!audio) return;
+        if (audio.paused) {
+          if (video && !video.paused) video.pause();
+          audio.play();
+        } else {
+          audio.pause();
+        }
+      }
+
+      function seekTo(targetSec) {
+        if (videoDrawer && !videoDrawer.hidden && video) {
+          video.currentTime = targetSec;
+          video.play();
+          return;
+        }
+        if (!audio) return;
+        audio.currentTime = targetSec;
+        audio.play();
+      }
+
+      if (playBtn) playBtn.addEventListener('click', togglePlay);
+      if (stickyPlay) stickyPlay.addEventListener('click', togglePlay);
+
+      if (speedBtn && audio) {
+        speedBtn.addEventListener('click', function () {
+          speedIdx = (speedIdx + 1) % speeds.length;
+          var rate = speeds[speedIdx];
+          audio.playbackRate = rate;
+          if (video) video.playbackRate = rate;
+          speedBtn.textContent = rate.toFixed(rate % 1 === 0 ? 1 : 2) + 'x';
+        });
+      }
+
+      if (followBtn) {
+        followBtn.addEventListener('click', function () {
+          autoFollow = !autoFollow;
+          followBtn.classList.toggle('is-active', autoFollow);
+          followBtn.textContent = autoFollow ? '문단 추적 ON' : '문단 추적 OFF';
+        });
+      }
+
+      if (toggleVideoBtn && videoDrawer) {
+        toggleVideoBtn.addEventListener('click', function () {
+          var willShow = videoDrawer.hidden;
+          videoDrawer.hidden = !willShow;
+          toggleVideoBtn.textContent = willShow ? '모션 영상 닫기' : '모션 영상 열기 (MP4)';
+          if (willShow && audio && !audio.paused) {
+            var t = audio.currentTime;
+            audio.pause();
+            if (video) {
+              video.currentTime = t;
+            }
+          }
+        });
+      }
+
+      if (scrubber && audio) {
+        scrubber.addEventListener('click', function (ev) {
+          var rect = scrubber.getBoundingClientRect();
+          var ratio = Math.max(0, Math.min(1, (ev.clientX - rect.left) / Math.max(rect.width, 1)));
+          seekTo(ratio * getDuration());
+        });
+      }
+
+      document.addEventListener('click', function (ev) {
+        var btn = ev.target.closest('[data-seek]');
+        if (!btn) return;
+        var sec = parseFloat(btn.getAttribute('data-seek') || '0');
+        if (!isNaN(sec)) seekTo(sec);
+      });
+
+      if (audio) {
+        audio.addEventListener('play', function () { updatePlayButtons(false); });
+        audio.addEventListener('pause', function () { updatePlayButtons(true); });
+        audio.addEventListener('timeupdate', function () {
+          var cur = audio.currentTime || 0;
+          var dur = getDuration();
+          var pct = dur > 0 ? Math.min(100, (cur / dur) * 100) : 0;
+          if (scrubberFill) scrubberFill.style.width = pct.toFixed(2) + '%';
+          if (timeLabel) timeLabel.textContent = fmtTime(cur) + ' / ' + fmtTime(dur);
+          if (!audio.paused && stickyPlay) {
+            stickyPlay.innerHTML = '&#10074;&#10074; ' + fmtTime(cur);
+          }
+
+          var active = null;
+          for (var i = 0; i < paraBlocks.length; i++) {
+            var b = paraBlocks[i];
+            var st = parseFloat(b.getAttribute('data-start') || '0');
+            var en = parseFloat(b.getAttribute('data-end') || '0');
+            if (cur >= st && cur < en) {
+              active = b;
+              break;
+            }
+          }
+          if (active !== lastActivePara) {
+            if (lastActivePara) lastActivePara.classList.remove('is-playing');
+            if (active) {
+              active.classList.add('is-playing');
+              if (autoFollow && !audio.paused) {
+                var r = active.getBoundingClientRect();
+                if (r.top < 80 || r.bottom > window.innerHeight - 60) {
+                  active.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+              }
+            }
+            lastActivePara = active;
+          }
+        });
+      }
+
+      function onScroll() {
+        var scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+        var docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        var pct = Math.max(0, Math.min(100, (scrollTop / docH) * 100));
+        if (stickyProgress) stickyProgress.style.width = pct.toFixed(2) + '%';
+
+        if (hero && stickyBar) {
+          var heroBottom = hero.getBoundingClientRect().bottom;
+          stickyBar.classList.toggle('is-visible', heroBottom < 0);
+        }
+
+        if (stickyPart && sectionEls.length) {
+          var currentKicker = sectionEls[0].getAttribute('data-sec-kicker') || 'PROLOGUE';
+          for (var i = 0; i < sectionEls.length; i++) {
+            var rect = sectionEls[i].getBoundingClientRect();
+            if (rect.top <= 140) {
+              currentKicker = sectionEls[i].getAttribute('data-sec-kicker') || currentKicker;
+            }
+          }
+          stickyPart.textContent = currentKicker;
+        }
+      }
+
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+    })();
+  </script>
+
+  <script>
+    (function () {
+      var youtubeId = "eOmlM_9MIuw";
+      var fallbackDuration = 695.010;
+      var isHttp = (window.location.protocol === 'http:' || window.location.protocol === 'https:');
+      var stage = document.getElementById('vox-yt-stage');
+      var mount = document.getElementById('vox-yt-player');
+      var posterFallback = document.getElementById('vox-yt-poster');
+      var toggleStageBtn = document.getElementById('vox-yt-toggle-stage');
+      var followBtn = document.getElementById('vox-yt-autofollow-btn');
+      var stickyPlay = document.getElementById('vox-sticky-yt-play');
+      var timeLabel = document.getElementById('vox-yt-time-label');
+      var scrubber = document.getElementById('vox-yt-scrubber');
+      var scrubberFill = document.getElementById('vox-yt-scrubber-fill');
+      var paraBlocks = Array.prototype.slice.call(document.querySelectorAll('.vox-para-block'));
+
+      var autoFollow = true;
+      var lastActivePara = null;
+      var player = null;
+      var playerReady = false;
+      var pendingSeek = null;
+
+      function fmtTime(sec) {
+        var s = Math.max(0, Math.round(sec || 0));
+        var m = Math.floor(s / 60);
+        var r = s % 60;
+        if (m >= 60) {
+          var h = Math.floor(m / 60);
+          m = m % 60;
+          return h + ':' + (m < 10 ? '0' + m : m) + ':' + (r < 10 ? '0' + r : r);
+        }
+        return (m < 10 ? '0' + m : m) + ':' + (r < 10 ? '0' + r : r);
+      }
+
+      function getDuration() {
+        if (playerReady && player && typeof player.getDuration === 'function') {
+          var d = player.getDuration();
+          if (d && isFinite(d) && d > 0) return d;
+        }
+        return fallbackDuration;
+      }
+
+      function updateFollowState(curSec, isPlaying) {
+        var dur = getDuration();
+        var pct = dur > 0 ? Math.min(100, (curSec / dur) * 100) : 0;
+        if (scrubberFill) scrubberFill.style.width = pct.toFixed(2) + '%';
+        if (timeLabel) timeLabel.textContent = fmtTime(curSec) + ' / ' + fmtTime(dur);
+        if (stickyPlay) {
+          stickyPlay.innerHTML = (isPlaying ? '&#10074;&#10074; PAUSE ' : '&#9654; WATCH ') + fmtTime(curSec);
+        }
+        var active = null;
+        for (var i = 0; i < paraBlocks.length; i++) {
+          var b = paraBlocks[i];
+          var st = parseFloat(b.getAttribute('data-start') || '0');
+          var en = parseFloat(b.getAttribute('data-end') || '0');
+          if (curSec >= st && curSec < en) {
+            active = b;
+            break;
+          }
+        }
+        if (active !== lastActivePara) {
+          if (lastActivePara) lastActivePara.classList.remove('is-playing');
+          if (active) {
+            active.classList.add('is-playing');
+            if (autoFollow && isPlaying) {
+              var r = active.getBoundingClientRect();
+              if (r.top < 80 || r.bottom > window.innerHeight - 60) {
+                active.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              }
+            }
+          }
+          lastActivePara = active;
+        }
+      }
+
+      function seekTo(targetSec) {
+        var sec = Math.max(0, Number(targetSec) || 0);
+        if (!isHttp) {
+          window.open('https://youtu.be/' + youtubeId + '?t=' + Math.floor(sec) + 's', '_blank', 'noopener');
+          updateFollowState(sec, false);
+          return;
+        }
+        if (stage && stage.hidden) {
+          stage.hidden = false;
+          if (toggleStageBtn) toggleStageBtn.textContent = '영상 접기';
+        }
+        if (playerReady && player) {
+          player.seekTo(sec, true);
+          player.playVideo();
+          updateFollowState(sec, true);
+        } else {
+          pendingSeek = sec;
+          if (stage) stage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
+
+      function toggleStickyPlay() {
+        if (!isHttp) {
+          window.open('https://youtu.be/' + youtubeId, '_blank', 'noopener');
+          return;
+        }
+        if (!playerReady || !player || typeof window.YT === 'undefined') {
+          if (stage) stage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
+        var st = player.getPlayerState();
+        if (st === window.YT.PlayerState.PLAYING) {
+          player.pauseVideo();
+        } else {
+          if (stage && stage.hidden) {
+            stage.hidden = false;
+            if (toggleStageBtn) toggleStageBtn.textContent = '영상 접기';
+          }
+          player.playVideo();
+        }
+      }
+
+      if (stickyPlay) stickyPlay.addEventListener('click', toggleStickyPlay);
+
+      if (followBtn) {
+        followBtn.addEventListener('click', function () {
+          autoFollow = !autoFollow;
+          followBtn.classList.toggle('is-active', autoFollow);
+          followBtn.textContent = autoFollow ? '문단 추적 ON' : '문단 추적 OFF';
+        });
+      }
+
+      if (toggleStageBtn && stage) {
+        toggleStageBtn.addEventListener('click', function () {
+          var willHide = !stage.hidden;
+          stage.hidden = willHide;
+          toggleStageBtn.textContent = willHide ? '영상 펼치기' : '영상 접기';
+        });
+      }
+
+      if (scrubber) {
+        scrubber.addEventListener('click', function (ev) {
+          var rect = scrubber.getBoundingClientRect();
+          var ratio = Math.max(0, Math.min(1, (ev.clientX - rect.left) / Math.max(rect.width, 1)));
+          seekTo(ratio * getDuration());
+        });
+      }
+
+      document.addEventListener('click', function (ev) {
+        var btn = ev.target.closest('[data-seek]');
+        if (!btn) return;
+        var sec = parseFloat(btn.getAttribute('data-seek') || '0');
+        if (!isNaN(sec)) seekTo(sec);
+      });
+
+      if (isHttp && mount) {
+        if (posterFallback) {
+          posterFallback.hidden = false;
+          posterFallback.addEventListener('click', function (ev) {
+            if (playerReady && player) {
+              ev.preventDefault();
+              posterFallback.hidden = true;
+              player.playVideo();
+            }
+          });
+        }
+        window.onYouTubeIframeAPIReady = function () {
+          player = new window.YT.Player('vox-yt-player', {
+            videoId: youtubeId,
+            playerVars: {
+              rel: 0,
+              modestbranding: 1,
+              playsinline: 1
+            },
+            events: {
+              onReady: function () {
+                playerReady = true;
+                if (posterFallback) posterFallback.hidden = true;
+                if (pendingSeek !== null) {
+                  var s = pendingSeek;
+                  pendingSeek = null;
+                  player.seekTo(s, true);
+                  player.playVideo();
+                }
+              },
+              onStateChange: function (ev) {
+                var playing = (ev.data === window.YT.PlayerState.PLAYING);
+                var cur = player && typeof player.getCurrentTime === 'function' ? player.getCurrentTime() : 0;
+                updateFollowState(cur || 0, playing);
+              }
+            }
+          });
+        };
+        var tag = document.createElement('script');
+        tag.src = 'https://www.youtube.com/iframe_api';
+        document.head.appendChild(tag);
+
+        window.setInterval(function () {
+          if (!playerReady || !player || typeof window.YT === 'undefined') return;
+          var playing = (player.getPlayerState() === window.YT.PlayerState.PLAYING);
+          if (playing) {
+            updateFollowState(player.getCurrentTime() || 0, true);
+          }
+        }, 250);
+      } else if (posterFallback) {
+        posterFallback.hidden = false;
+      }
+    })();
+  </script>
+
+</body>
+</html>
